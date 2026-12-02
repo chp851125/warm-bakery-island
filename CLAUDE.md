@@ -14,9 +14,9 @@
 ## Git 流程
 - main 是線上版本，禁止直接在 main 修改
 - 每個 Step 開新分支：`feat/stepN-簡短英文`（修 bug 用 `fix/`，雜務用 `chore/`）
-- 你只負責：開分支、commit、push 該分支。不 merge、不開 PR（由使用者在 GitHub 處理）
+- 你負責：開分支、commit、push、用 gh 開 PR 並 merge 到 main（使用者已授權；merge 前確認 CI 通過）
 - commit 格式：`類型: 中文簡述`（feat / fix / chore / docs）
-- 每個 Step 完成：更新本檔進度清單打勾 → commit → push
+- 每個 Step 完成：更新本檔進度清單打勾 → commit → push → 開 PR → merge
 
 ## 省 token 守則
 - 先讀本檔，只讀完成任務所需的檔案，不掃描整個專案
