@@ -42,9 +42,14 @@
 ## 目錄
 `src/core`（狀態、存檔、工具）`src/scenes`（畫面）`src/minigames` `src/data` `src/ui`
 
+## 核心模組
+- `src/core/state.ts`：store API 為 `getState` / `setState` / `replaceState` / `subscribe`
+- `src/core/save.ts`：`loadGame` / `saveGame` / `clearSave` / `exportCode` / `importCode`
+- 新增存檔欄位要同步更新 `createDefaultState` 與驗證函式；結構變動要提高 `CURRENT_VERSION` 並在 `migrate` 加遷移函式
+
 ## 進度清單
 - [x] Step 1 專案初始化與 GitHub Pages 部署
-- [ ] Step 2 存檔系統（localStorage、version、清除存檔、匯出／匯入）
+- [x] Step 2 存檔系統（localStorage、version、清除存檔、匯出／匯入）
 - [ ] Step 3 核心資料與狀態（金幣、材料、配方、等級）
 - [ ] Step 4 基本島主畫面與 UI 框架（手繪可愛風、響應式、觸控）
 - [ ] Step 5 小遊戲框架 + 揉麵糰
