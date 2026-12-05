@@ -307,3 +307,86 @@ body {
   resize: vertical;
   word-break: break-all;
 }
+
+.btn:disabled {
+  background: #f3e6cd;
+  cursor: default;
+}
+
+.row .btn {
+  flex-shrink: 0;
+}
+
+.game-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.game-bar progress {
+  flex: 1;
+  height: 18px;
+  overflow: hidden;
+  appearance: none;
+  border: 3px solid #7a4a2b;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.game-bar progress::-webkit-progress-bar {
+  background: #fff;
+}
+
+.game-bar progress::-webkit-progress-value {
+  background: #f0a95b;
+}
+
+.game-bar progress::-moz-progress-bar {
+  background: #f0a95b;
+}
+
+.game-bar b {
+  min-width: 4ch;
+}
+
+.knead-pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(300px, 45vh);
+  overflow: hidden;
+  border: 3px solid #7a4a2b;
+  border-radius: 20px;
+  background: #f0a95b;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.knead-pad:active {
+  cursor: grabbing;
+}
+
+.knead-pad:focus-visible {
+  outline: 3px dashed #5a3418;
+  outline-offset: 2px;
+}
+
+.knead-dough {
+  width: 62%;
+  pointer-events: none;
+  transition: transform 0.08s;
+}
+
+.knead-dough svg {
+  display: block;
+  width: 100%;
+  max-height: min(260px, 38vh);
+}
+
+.game-result {
+  text-align: center;
+}

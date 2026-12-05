@@ -1,7 +1,7 @@
 import { getState, subscribe, type GameState } from '../core/state'
 
 // 共用彈窗：用原生 <dialog>，Esc 關閉與焦點管理由瀏覽器處理；開啟期間隨狀態重繪內容
-export function openModal(title: string, render: (s: GameState) => string): void {
+export function openModal(title: string, render: (s: GameState) => string): HTMLDialogElement {
   const dialog = document.createElement('dialog')
   dialog.className = 'dialog modal'
   dialog.setAttribute('aria-label', title)
@@ -40,4 +40,5 @@ export function openModal(title: string, render: (s: GameState) => string): void
 
   document.body.append(dialog)
   dialog.showModal()
+  return dialog
 }

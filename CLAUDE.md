@@ -48,6 +48,7 @@
 - `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `isRecipeUnlocked` / `canCraft` / `craft` / `sell`
 - `src/data/`：`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數
 - `src/scenes/island.ts` 主畫面（島上地點清單 `SPOTS`）、`panels.ts` 各地點面板內容；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗
+- `src/minigames/`：`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`runner.ts` 扣款→遊玩→發獎→結算；新增小遊戲只需加模組並登記
 - 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
 
 ## 進度清單
@@ -55,7 +56,7 @@
 - [x] Step 2 存檔系統（localStorage、version、清除存檔、匯出／匯入）
 - [x] Step 3 核心資料與狀態（金幣、材料、配方、等級）
 - [x] Step 4 基本島主畫面與 UI 框架（手繪可愛風、響應式、觸控）
-- [ ] Step 5 小遊戲框架 + 揉麵糰
+- [x] Step 5 小遊戲框架 + 揉麵糰
 - [ ] Step 6 控制麵粉速度
 - [ ] Step 7 接巧克力球
 - [ ] Step 8 火山控溫烘焙

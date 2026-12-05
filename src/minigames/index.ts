@@ -1,0 +1,6 @@
+import type { MiniGameId } from '../data/minigames'
+import { kneading } from './kneading'
+import type { MiniGameModule } from './types'
+
+// 已實作的小遊戲；未列入者在遊戲工坊顯示「即將開放」
+export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = { kneading }

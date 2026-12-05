@@ -1,4 +1,6 @@
 import type { GameState } from '../core/state'
+import type { MiniGameId } from '../data/minigames'
+import { playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
 import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
@@ -18,6 +20,16 @@ const SPOTS: readonly Spot[] = [
   { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
 ]
 
+function openSpot(spot: Spot): void {
+  const dialog = openModal(spot.name, spot.panel)
+  dialog.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game]')
+    if (!button) return
+    dialog.close()
+    playMiniGame(button.dataset.game as MiniGameId)
+  })
+}
+
 export function mountIsland(container: HTMLElement): void {
   container.innerHTML = `
     <main class="island-screen">
@@ -32,6 +44,6 @@ export function mountIsland(container: HTMLElement): void {
   `
   container.querySelector('main')!.prepend(createHud())
   for (const spot of SPOTS) {
-    container.querySelector(`[data-spot="${spot.id}"]`)!.addEventListener('click', () => openModal(spot.name, spot.panel))
+    container.querySelector(`[data-spot="${spot.id}"]`)!.addEventListener('click', () => openSpot(spot))
   }
 }
