@@ -1,10 +1,12 @@
 import { canCraft, isRecipeUnlocked, stockValue } from '../core/economy'
 import type { GameState } from '../core/state'
+import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
-import { MINIGAMES, type MiniGame } from '../data/minigames'
+import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { OFFLINE_PARAMS } from '../data/shop'
 import { MINIGAME_MODULES } from '../minigames'
+import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
@@ -28,15 +30,35 @@ function playButton(s: GameState, g: MiniGame): string {
   return `<button type="button" class="btn" data-game="${g.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '開始'}</button>`
 }
 
-export function workshopPanel(s: GameState): string {
+function gameList(s: GameState, games: readonly MiniGame[], note: string): string {
   return list(
-    Object.values(MINIGAMES).map((g) => {
+    games.map((g) => {
       const locked = s.level < g.unlockLevel
       const detail = `花費 ${g.cost} 金幣，取得${MATERIALS[g.material].name}`
       if (locked) return row(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
       return row(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
-    '玩小遊戲收集烘焙材料。',
+    note,
+  )
+}
+
+export function workshopPanel(s: GameState): string {
+  return gameList(s, Object.values(MINIGAMES), '玩小遊戲收集烘焙材料。')
+}
+
+// 其他島上的地點：只列出該地點的小遊戲
+export function gamePanel(id: MiniGameId, note: string): (s: GameState) => string {
+  return (s) => gameList(s, [MINIGAMES[id]], note)
+}
+
+export function dockPanel(s: GameState): string {
+  return list(
+    Object.values(ISLANDS).map((i) => {
+      if (s.level < i.unlockLevel) return row(ISLAND_ICONS[i.id], i.name, i.intro, `Lv.${i.unlockLevel} 解鎖`, true)
+      const side = s.island === i.id ? '目前位置' : `<button type="button" class="btn" data-island="${i.id}">搭船</button>`
+      return row(ISLAND_ICONS[i.id], i.name, i.intro, side)
+    }),
+    '搭小船到其他島嶼逛逛。',
   )
 }
 

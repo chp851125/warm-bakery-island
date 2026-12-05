@@ -11,10 +11,10 @@ function walker(n: Npc): string {
   </div>`
 }
 
-export const islandNpcs = (): string => Object.values(NPCS).map(walker).join('')
+export const islandNpcs = (list: readonly Npc[]): string => list.map(walker).join('')
 
-export function bindIslandNpcs(root: Element): void {
-  for (const npc of Object.values(NPCS)) {
+export function bindIslandNpcs(root: Element, list: readonly Npc[]): void {
+  for (const npc of list) {
     const el = root.querySelector<HTMLElement>(`[data-walker="${npc.id}"]`)!
     const bubble = el.querySelector('.bubble')!
     let next = 0

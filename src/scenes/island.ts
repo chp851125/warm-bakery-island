@@ -1,5 +1,6 @@
-import { sell, sellAll } from '../core/economy'
-import { getState, setState, type GameState } from '../core/state'
+import { sell, sellAll, travel } from '../core/economy'
+import { getState, setState, subscribe, type GameState } from '../core/state'
+import { ISLANDS, type IslandId } from '../data/islands'
 import type { MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { playBaking, playMiniGame } from '../minigames/runner'
@@ -8,7 +9,8 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
-import { ovenPanel,shopPanel, storagePanel, workshopPanel } from './panels'
+import { BARN_ART, BERRY_GROUND, COCOA_ART, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART } from './islandArt'
+import { dockPanel, gamePanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -17,12 +19,40 @@ interface Spot {
   panel: (s: GameState) => string
 }
 
-const SPOTS: readonly Spot[] = [
-  { id: 'oven', name: '火山烤爐', art: VOLCANO_ART, panel: ovenPanel },
-  { id: 'workshop', name: '遊戲工坊', art: WORKSHOP_ART, panel: workshopPanel },
-  { id: 'shop', name: '麵包小舖', art: SHOP_ART, panel: shopPanel },
-  { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
-]
+interface Scene {
+  ground: string // 底圖與裝飾
+  spots: readonly Spot[]
+}
+
+// 碼頭沒有建築插圖：小船畫在底圖上
+const DOCK_SPOT: Spot = { id: 'dock', name: '碼頭', art: '', panel: dockPanel }
+
+const SCENES: Readonly<Record<IslandId, Scene>> = {
+  home: {
+    ground: ISLAND_BG + ISLAND_DECOR,
+    spots: [
+      { id: 'oven', name: '火山烤爐', art: VOLCANO_ART, panel: ovenPanel },
+      { id: 'workshop', name: '遊戲工坊', art: WORKSHOP_ART, panel: workshopPanel },
+      { id: 'shop', name: '麵包小舖', art: SHOP_ART, panel: shopPanel },
+      { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
+    ],
+  },
+  farm: {
+    ground: FARM_GROUND,
+    spots: [
+      { id: 'mill', name: '風車磨坊', art: MILL_ART, panel: gamePanel('sifting', '剛磨好的麵粉，幫忙挑掉雜質。') },
+      { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel('eggDrop', '母雞下蛋了，把蛋黃接好。') },
+      { id: 'barn', name: '揉麵穀倉', art: BARN_ART, panel: gamePanel('kneading', '在穀倉裡揉出彈牙的麵團。') },
+    ],
+  },
+  berry: {
+    ground: BERRY_GROUND,
+    spots: [
+      { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel('berryMemory', '找出成對的草莓。') },
+      { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('chocolateCatch', '接住樹上掉下來的巧克力球。') },
+    ],
+  },
+}
 
 // 販售後彈窗保持開啟，回報收入並把焦點放回重繪後的按鈕
 function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): boolean {
@@ -49,11 +79,19 @@ function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): boole
   return true
 }
 
+// 抵達後畫面由訂閱重繪，焦點放到新島的碼頭
+function sail(id: IslandId): void {
+  const next = travel(getState(), id)
+  if (!next) return
+  setState(() => next)
+  document.querySelector<HTMLButtonElement>('[data-spot="dock"]')?.focus()
+}
+
 function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-customer]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-customer], [data-island]')
     if (!button) return
     if ('customer' in button.dataset) return customer?.talk(dialog)
     if (button.dataset.sell) {
@@ -61,30 +99,48 @@ function openSpot(spot: Spot): void {
       return
     }
     dialog.close()
-    const { game, recipe } = button.dataset
+    const { game, recipe, island } = button.dataset
+    if (island) return sail(island as IslandId)
     if (game) playMiniGame(game as MiniGameId)
     else playBaking(recipe as RecipeId)
   })
 }
 
+function renderIsland(screen: Element, id: IslandId): void {
+  const { ground, spots } = SCENES[id]
+  const { name, walkers } = ISLANDS[id]
+  const all = [...spots, DOCK_SPOT]
+  screen.querySelector('h1')!.textContent = name
+  const island = screen.querySelector('.island')!
+  island.innerHTML = `
+    ${ground}
+    ${all.map((s) => `<button type="button" class="spot spot-${s.id}" data-spot="${s.id}">${s.art}<span>${s.name}</span></button>`).join('')}
+    ${islandNpcs(walkers)}
+    ${CLOUDS}
+  `
+  bindIslandNpcs(island, walkers)
+  for (const spot of all) {
+    island.querySelector(`[data-spot="${spot.id}"]`)!.addEventListener('click', () => openSpot(spot))
+  }
+}
+
 export function mountIsland(container: HTMLElement): void {
   container.innerHTML = `
     <main class="island-screen">
-      <h1>暖暖烘焙島</h1>
+      <h1></h1>
       <div class="island-area">
-        <div class="island">
-          ${ISLAND_BG}
-          ${ISLAND_DECOR}
-          ${SPOTS.map((s) => `<button type="button" class="spot spot-${s.id}" data-spot="${s.id}">${s.art}<span>${s.name}</span></button>`).join('')}
-          ${islandNpcs()}
-          ${CLOUDS}
-        </div>
+        <div class="island"></div>
       </div>
     </main>
   `
-  container.querySelector('main')!.prepend(createHud())
-  bindIslandNpcs(container)
-  for (const spot of SPOTS) {
-    container.querySelector(`[data-spot="${spot.id}"]`)!.addEventListener('click', () => openSpot(spot))
-  }
+  const screen = container.querySelector('main')!
+  screen.prepend(createHud())
+  let current = getState().island
+  renderIsland(screen, current)
+  // 搭船、重新開始、匯入存檔都可能換島
+  subscribe((s) => {
+    if (s.island === current) return
+    current = s.island
+    renderIsland(screen, current)
+  })
 }
