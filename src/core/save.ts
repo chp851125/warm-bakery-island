@@ -1,4 +1,4 @@
-import { createDefaultState, getState, replaceState, type GameState } from './state'
+import { createDefaultState, getState, normalizeState, replaceState, type GameState } from './state'
 
 export const SAVE_KEY = 'warm-bakery-island-save'
 export const CURRENT_VERSION = 1
@@ -24,22 +24,14 @@ function migrate(file: any): any {
   return { ...result, version: CURRENT_VERSION }
 }
 
-function isValidState(value: any): value is GameState {
-  if (typeof value !== 'object' || value === null) return false
-  return Object.keys(createDefaultState()).every((key) => {
-    const n = value[key]
-    return Number.isFinite(n) && n >= 0
-  })
-}
-
 function parseSave(json: string): ParseResult {
   try {
     const file = JSON.parse(json)
     if (!Number.isInteger(file?.version) || file.version < 1) return { ok: false, error: INVALID }
     if (file.version > CURRENT_VERSION) return { ok: false, error: '存檔版本過新' }
     const { state } = migrate(file)
-    if (!isValidState(state)) return { ok: false, error: INVALID }
-    return { ok: true, state: { ...createDefaultState(), ...state } }
+    if (typeof state !== 'object' || state === null) return { ok: false, error: INVALID }
+    return { ok: true, state: normalizeState(state) }
   } catch {
     return { ok: false, error: INVALID }
   }

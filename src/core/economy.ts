@@ -1,0 +1,56 @@
+import { LEVEL_EXP, MAX_LEVEL } from '../data/levels'
+import type { MaterialId } from '../data/materials'
+import { MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
+import { RECIPES, type RecipeId } from '../data/recipes'
+import type { GameState } from './state'
+
+export function addCoins(s: GameState, n: number): GameState {
+  return { ...s, coins: s.coins + n }
+}
+
+export function addMaterial(s: GameState, id: MaterialId, n: number): GameState {
+  return { ...s, materials: { ...s.materials, [id]: s.materials[id] + n } }
+}
+
+export function addExp(s: GameState, n: number): GameState {
+  const exp = s.exp + n
+  let level = s.level
+  while (level < MAX_LEVEL && exp >= LEVEL_EXP[level]) level++
+  return { ...s, exp, level }
+}
+
+export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {
+  const game = MINIGAMES[id]
+  if (s.level < game.unlockLevel || s.coins < game.cost) return null
+  return addCoins(s, -game.cost)
+}
+
+export function finishMiniGame(s: GameState, id: MiniGameId, success: boolean): GameState {
+  const game = MINIGAMES[id]
+  const amount = success ? Math.floor(game.baseAmount * SUCCESS_MULTIPLIER) : game.baseAmount
+  return addExp(addMaterial(s, game.material, amount), success ? game.expSuccess : game.expFail)
+}
+
+export function isRecipeUnlocked(s: GameState, recipeId: RecipeId): boolean {
+  return s.level >= RECIPES[recipeId].unlockLevel
+}
+
+function recipeCosts(recipeId: RecipeId): [MaterialId, number][] {
+  return Object.entries(RECIPES[recipeId].materials) as [MaterialId, number][]
+}
+
+export function canCraft(s: GameState, recipeId: RecipeId): boolean {
+  return isRecipeUnlocked(s, recipeId) && recipeCosts(recipeId).every(([id, n]) => s.materials[id] >= n)
+}
+
+export function craft(s: GameState, recipeId: RecipeId): GameState | null {
+  if (!canCraft(s, recipeId)) return null
+  const used = recipeCosts(recipeId).reduce((acc, [id, n]) => addMaterial(acc, id, -n), s)
+  return { ...used, products: { ...used.products, [recipeId]: used.products[recipeId] + 1 } }
+}
+
+export function sell(s: GameState, recipeId: RecipeId, count: number): GameState | null {
+  if (count <= 0 || s.products[recipeId] < count) return null
+  const sold = { ...s, products: { ...s.products, [recipeId]: s.products[recipeId] - count } }
+  return addCoins(sold, RECIPES[recipeId].price * count)
+}

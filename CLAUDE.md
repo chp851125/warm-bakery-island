@@ -14,9 +14,9 @@
 ## Git 流程
 - main 是線上版本，禁止直接在 main 修改
 - 每個 Step 開新分支：`feat/stepN-簡短英文`（修 bug 用 `fix/`，雜務用 `chore/`）
-- 你負責：開分支、commit、push、用 gh 開 PR 並 merge 到 main（使用者已授權；merge 前確認 CI 通過）
+- 你負責：開分支、commit、push、用 gh 開 PR（含標題與說明）、merge 到 main、刪除遠端與本地功能分支（使用者已長期授權，直接做完，不用詢問或等使用者提醒；merge 前確認 CI 通過）
 - commit 格式：`類型: 中文簡述`（feat / fix / chore / docs）
-- 每個 Step 完成：更新本檔進度清單打勾 → commit → push → 開 PR → merge
+- 每個 Step 完成：更新本檔進度清單打勾 → commit → push → 開 PR → merge → 刪除功能分支 → 切回 main 並 pull
 
 ## 省 token 守則
 - 先讀本檔，只讀完成任務所需的檔案，不掃描整個專案
@@ -45,12 +45,14 @@
 ## 核心模組
 - `src/core/state.ts`：store API 為 `getState` / `setState` / `replaceState` / `subscribe`
 - `src/core/save.ts`：`loadGame` / `saveGame` / `clearSave` / `exportCode` / `importCode`
-- 新增存檔欄位要同步更新 `createDefaultState` 與驗證函式；結構變動要提高 `CURRENT_VERSION` 並在 `migrate` 加遷移函式
+- `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `isRecipeUnlocked` / `canCraft` / `craft` / `sell`
+- `src/data/`：`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數
+- 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
 
 ## 進度清單
 - [x] Step 1 專案初始化與 GitHub Pages 部署
 - [x] Step 2 存檔系統（localStorage、version、清除存檔、匯出／匯入）
-- [ ] Step 3 核心資料與狀態（金幣、材料、配方、等級）
+- [x] Step 3 核心資料與狀態（金幣、材料、配方、等級）
 - [ ] Step 4 基本島主畫面與 UI 框架（手繪可愛風、響應式、觸控）
 - [ ] Step 5 小遊戲框架 + 揉麵糰
 - [ ] Step 6 控制麵粉速度
