@@ -3,6 +3,7 @@ import type { GameState } from '../core/state'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
+import { OFFLINE_PARAMS } from '../data/shop'
 import { MINIGAME_MODULES } from '../minigames'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
@@ -58,6 +59,11 @@ function sellButtons(id: RecipeId, stock: number): string {
   return `<span class="sell-actions"><button type="button" class="btn" data-sell="${id}" data-count="1"${off}>賣 1 個</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
 }
 
+function offlineNote(): string {
+  const { saleIntervalMs, maxMs } = OFFLINE_PARAMS
+  return `離開遊戲時，每 ${saleIntervalMs / 60000} 分鐘自動賣出 1 個，最多累積 ${maxMs / 3600000} 小時。`
+}
+
 export function shopPanel(s: GameState): string {
   const total = stockValue(s)
   const rows = Object.values(RECIPES).map((r) => {
@@ -66,7 +72,7 @@ export function shopPanel(s: GameState): string {
     return row(r.name, `售價 ${r.price} 金幣・庫存 ${stock}`, sellButtons(r.id, stock))
   })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
-  return `<div class="awning" aria-hidden="true"></div>${list(rows, '把烤好的成品賣給客人，換取金幣。')}${all}`
+  return `<div class="awning" aria-hidden="true"></div>${list(rows, `把烤好的成品賣給客人，換取金幣。${offlineNote()}`)}${all}`
 }
 
 export function storagePanel(s: GameState): string {

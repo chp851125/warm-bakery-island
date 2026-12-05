@@ -2,6 +2,7 @@ import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
 import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
+import { OFFLINE_PARAMS } from '../data/shop'
 import type { GameState } from './state'
 
 export function addCoins(s: GameState, n: number): GameState {
@@ -87,4 +88,18 @@ export function stockValue(s: GameState): number {
 
 export function sellAll(s: GameState): GameState {
   return RECIPE_IDS.reduce((acc, id) => sell(acc, id, acc.products[id]) ?? acc, s)
+}
+
+// 離線自動販售：依離開時間賣出庫存，依配方清單順序先賣，時間有上限
+export function sellOffline(s: GameState, elapsedMs: number): { state: GameState; sold: number; coins: number } {
+  const { saleIntervalMs, maxMs } = OFFLINE_PARAMS
+  const quota = Math.floor(Math.min(maxMs, Math.max(0, elapsedMs)) / saleIntervalMs)
+  let state = s
+  let sold = 0
+  for (const id of RECIPE_IDS) {
+    const count = Math.min(quota - sold, state.products[id])
+    state = sell(state, id, count) ?? state
+    sold += count
+  }
+  return { state, sold, coins: state.coins - s.coins }
 }
