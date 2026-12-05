@@ -1,4 +1,4 @@
-import { finishBaking, finishMiniGame, startBaking, startMiniGame } from '../core/economy'
+import { finishBaking, finishMiniGame, startBaking, startMiniGame, unlockedBetween } from '../core/economy'
 import { getState, replaceState, setState, type GameState } from '../core/state'
 import { MATERIALS } from '../data/materials'
 import { MINIGAMES, type MiniGameId } from '../data/minigames'
@@ -47,6 +47,18 @@ export function playBaking(id: RecipeId): void {
   })
 }
 
+// 升級時在結算畫面顯示新解鎖內容與里程碑粉鑽
+function levelUpNotice(before: GameState, after: GameState): string {
+  if (after.level <= before.level) return ''
+  const unlocked = unlockedBetween(before.level, after.level)
+  const gems = after.gems - before.gems
+  return `<div class="level-up">
+    <b>升級了！Lv.${after.level}</b>
+    ${unlocked.length ? `<p>解鎖：${unlocked.join('、')}</p>` : ''}
+    ${gems ? `<p>里程碑獎勵：粉鑽 +${gems}</p>` : ''}
+  </div>`
+}
+
 function playSession({ title, module, pay, finish, reward, againLabel, shortLabel }: Session): void {
   if (!pay(getState())) return
 
@@ -71,14 +83,15 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
   })
   find('close').addEventListener('click', () => dialog.close())
 
-  const showResult = (result: MiniGameResult, gained: string, exp: number) => {
+  const showResult = (result: MiniGameResult, before: GameState, after: GameState) => {
     const canReplay = pay(getState()) !== null
     find('hint').hidden = true
     stage.innerHTML = `
       <div class="game-result" role="status">
         <h3>${result.success ? '成功！' : '差一點！'}</h3>
         <p>完成度 ${result.score}%</p>
-        <p>${gained}、經驗 +${exp}</p>
+        <p>${reward(before, after)}、經驗 +${after.exp - before.exp}</p>
+        ${levelUpNotice(before, after)}
         <button type="button" class="btn" data-id="again"${canReplay ? '' : ' disabled'}>${canReplay ? againLabel : shortLabel}</button>
       </div>
     `
@@ -97,7 +110,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
     setState((s) => finish(s, result.success))
     const after = getState()
     if (dialog.isConnected && dialog.open) {
-      showResult(result, reward(before, after), after.exp - before.exp)
+      showResult(result, before, after)
     }
   }
 
