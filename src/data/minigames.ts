@@ -28,3 +28,16 @@ export const KNEADING_PARAMS = {
   maxStepDistance: 0.5, // 單次指標事件最多計入的距離，避免瞬移灌分
   keyDistance: 0.7, // 左右方向鍵交替按一下的距離
 } as const
+
+// 控制麵粉速度：速度與目標區間單位為速度表的百分比（0–100）
+export const SIFTING_PARAMS = {
+  durationMs: 12000,
+  goalMs: 6000, // 累積停留在目標區間多久算成功
+  risePerSec: 70, // 按住時每秒增加的速度
+  fallPerSec: 55, // 放開時每秒減少的速度
+  zoneWidth: 26,
+  zoneCenter: 50,
+  zoneSwing: 22, // 目標區間中心左右擺動的幅度
+  zonePeriodMs: 7000,
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const

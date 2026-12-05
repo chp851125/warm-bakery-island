@@ -387,6 +387,67 @@ body {
   max-height: min(260px, 38vh);
 }
 
+.sift-pad {
+  padding: 8px 14px 12px;
+  border: 3px solid #7a4a2b;
+  border-radius: 20px;
+  background: #f7c873;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sift-pad.is-good {
+  background: #bfe3a8;
+}
+
+.sift-pad:focus-visible {
+  outline: 3px dashed #5a3418;
+  outline-offset: 2px;
+}
+
+.sift-art {
+  display: block;
+  width: 100%;
+  height: min(200px, 30vh);
+}
+
+.sift-meter {
+  position: relative;
+  height: 28px;
+  margin: 8px 0 4px;
+  border: 3px solid #7a4a2b;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.sift-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-inline: 3px solid #5a3418;
+  background: #bfe3a8;
+}
+
+.sift-needle {
+  position: absolute;
+  top: -7px;
+  bottom: -7px;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 999px;
+  background: #e87d5a;
+  box-shadow: 0 0 0 2px #5a3418;
+}
+
+.sift-scale {
+  display: flex;
+  justify-content: space-between;
+}
+
 .game-result {
   text-align: center;
 }
