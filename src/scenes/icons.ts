@@ -34,7 +34,9 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   sifting: icon(`
     <path d="M8 22h48q-3 22-24 22T8 22Z" fill="#f7c873"/>
     <ellipse cx="32" cy="22" rx="24" ry="8" fill="#fff"/>${face(32, 32)}
-    <g fill="#fff" stroke-width="2"><circle cx="22" cy="52" r="3"/><circle cx="33" cy="57" r="3"/><circle cx="44" cy="51" r="3"/></g>`),
+    <g fill="#fff" stroke-width="2"><circle cx="22" cy="52" r="3"/><circle cx="33" cy="57" r="3"/><circle cx="44" cy="51" r="3"/></g>
+    <path d="M40 18q0-15 18-14 1 15-18 14Z" fill="#bfe3a8"/>
+    <path d="M7 19l4-9 10-1 4 10Z" fill="#a89a8e"/>`),
   chocolateCatch: icon(`
     <circle cx="20" cy="14" r="8" fill="#7a4a2b"/><circle cx="46" cy="19" r="7" fill="#7a4a2b"/>
     <path d="M7 32h50l-7 25H14Z" fill="#f0a95b"/>${face(32, 42)}`),
