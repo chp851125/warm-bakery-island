@@ -1,6 +1,6 @@
 import { LEVEL_EXP, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
-import { MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
+import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import type { GameState } from './state'
 
@@ -43,10 +43,18 @@ export function canCraft(s: GameState, recipeId: RecipeId): boolean {
   return isRecipeUnlocked(s, recipeId) && recipeCosts(recipeId).every(([id, n]) => s.materials[id] >= n)
 }
 
-export function craft(s: GameState, recipeId: RecipeId): GameState | null {
+// 開爐：消耗材料
+export function startBaking(s: GameState, recipeId: RecipeId): GameState | null {
   if (!canCraft(s, recipeId)) return null
-  const used = recipeCosts(recipeId).reduce((acc, [id, n]) => addMaterial(acc, id, -n), s)
-  return { ...used, products: { ...used.products, [recipeId]: used.products[recipeId] + 1 } }
+  return recipeCosts(recipeId).reduce((acc, [id, n]) => addMaterial(acc, id, -n), s)
+}
+
+// 出爐：發放成品與經驗，失敗仍有基本產量
+export function finishBaking(s: GameState, recipeId: RecipeId, success: boolean): GameState {
+  const { baseYield, expSuccess, expFail } = BAKING_PARAMS
+  const amount = success ? Math.floor(baseYield * SUCCESS_MULTIPLIER) : baseYield
+  const baked = { ...s, products: { ...s.products, [recipeId]: s.products[recipeId] + amount } }
+  return addExp(baked, success ? expSuccess : expFail)
 }
 
 export function sell(s: GameState, recipeId: RecipeId, count: number): GameState | null {

@@ -55,3 +55,23 @@ export const CHOCOLATE_PARAMS = {
   maxSpawnShift: 40, // 相鄰兩顆的最大水平距離
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
 } as const
+
+// 火山控溫烘焙：不花金幣，開爐時消耗配方材料；溫度單位為溫度計的百分比（0–100）
+export const BAKING_PARAMS = {
+  baseYield: 2, // 一爐的基本成品數，成功時乘上 SUCCESS_MULTIPLIER
+  expFail: 4,
+  expSuccess: 8,
+  durationMs: 18000,
+  goalMs: 8000, // 累積停留在適溫區間多久算成功
+  startTemp: 30,
+  zoneMin: 52,
+  zoneMax: 78,
+  coolPerSec: 6, // 爐溫自然下降速度
+  stokeHeat: 15, // 按一次加柴增加的熱量
+  waterHeat: 12, // 按一次灑水減少的熱量
+  lagMs: 600, // 熱量反應到溫度上的延遲，越大越慢
+  eruptEveryMs: 5000, // 火山噴發間隔
+  eruptWarnMs: 1200, // 噴發前多久出現預告
+  eruptHeat: 20,
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const

@@ -1,6 +1,7 @@
 import type { GameState } from '../core/state'
 import type { MiniGameId } from '../data/minigames'
-import { playMiniGame } from '../minigames/runner'
+import type { RecipeId } from '../data/recipes'
+import { playBaking, playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
 import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
@@ -23,10 +24,12 @@ const SPOTS: readonly Spot[] = [
 function openSpot(spot: Spot): void {
   const dialog = openModal(spot.name, spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe]')
     if (!button) return
     dialog.close()
-    playMiniGame(button.dataset.game as MiniGameId)
+    const { game, recipe } = button.dataset
+    if (game) playMiniGame(game as MiniGameId)
+    else playBaking(recipe as RecipeId)
   })
 }
 

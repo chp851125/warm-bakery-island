@@ -1,22 +1,61 @@
-import { finishMiniGame, startMiniGame } from '../core/economy'
-import { getState, replaceState, setState } from '../core/state'
+import { finishBaking, finishMiniGame, startBaking, startMiniGame } from '../core/economy'
+import { getState, replaceState, setState, type GameState } from '../core/state'
 import { MATERIALS } from '../data/materials'
 import { MINIGAMES, type MiniGameId } from '../data/minigames'
+import { RECIPES, type RecipeId } from '../data/recipes'
+import { baking } from './baking'
 import { MINIGAME_MODULES } from './index'
-import type { MiniGameResult } from './types'
+import type { MiniGameModule, MiniGameResult } from './types'
+
+interface Session {
+  title: string
+  module: MiniGameModule
+  pay: (s: GameState) => GameState | null // 開局扣金幣或材料，不足回傳 null
+  finish: (s: GameState, success: boolean) => GameState
+  reward: (before: GameState, after: GameState) => string
+  againLabel: string
+  shortLabel: string // 無法再玩一次時的按鈕文字
+}
 
 // 開啟小遊戲：扣金幣 → 遊玩 → 發放獎勵 → 結算畫面
 export function playMiniGame(id: MiniGameId): void {
   const module = MINIGAME_MODULES[id]
-  if (!module || !startMiniGame(getState(), id)) return
+  if (!module) return
   const game = MINIGAMES[id]
+  playSession({
+    title: game.name,
+    module,
+    pay: (s) => startMiniGame(s, id),
+    finish: (s, success) => finishMiniGame(s, id, success),
+    reward: (before, after) => `獲得 ${MATERIALS[game.material].name} ×${after.materials[game.material] - before.materials[game.material]}`,
+    againLabel: `再玩一次（${game.cost} 金幣）`,
+    shortLabel: '金幣不足',
+  })
+}
+
+// 火山烘焙：扣材料 → 控溫 → 出爐
+export function playBaking(id: RecipeId): void {
+  const recipe = RECIPES[id]
+  playSession({
+    title: `烘焙${recipe.name}`,
+    module: baking,
+    pay: (s) => startBaking(s, id),
+    finish: (s, success) => finishBaking(s, id, success),
+    reward: (before, after) => `獲得 ${recipe.name} ×${after.products[id] - before.products[id]}`,
+    againLabel: '再烤一爐',
+    shortLabel: '材料不足',
+  })
+}
+
+function playSession({ title, module, pay, finish, reward, againLabel, shortLabel }: Session): void {
+  if (!pay(getState())) return
 
   const dialog = document.createElement('dialog')
   dialog.className = 'dialog modal'
-  dialog.setAttribute('aria-label', game.name)
+  dialog.setAttribute('aria-label', title)
   dialog.innerHTML = `
     <div class="dialog-head">
-      <h2>${game.name}</h2>
+      <h2>${title}</h2>
       <button type="button" class="btn" data-id="close">離開</button>
     </div>
     <p data-id="hint">${module.hint}（中途離開算失敗）</p>
@@ -32,22 +71,22 @@ export function playMiniGame(id: MiniGameId): void {
   })
   find('close').addEventListener('click', () => dialog.close())
 
-  const showResult = (result: MiniGameResult, amount: number, exp: number) => {
-    const canReplay = startMiniGame(getState(), id) !== null
+  const showResult = (result: MiniGameResult, gained: string, exp: number) => {
+    const canReplay = pay(getState()) !== null
     find('hint').hidden = true
     stage.innerHTML = `
       <div class="game-result" role="status">
         <h3>${result.success ? '成功！' : '差一點！'}</h3>
         <p>完成度 ${result.score}%</p>
-        <p>獲得 ${MATERIALS[game.material].name} ×${amount}、經驗 +${exp}</p>
-        <button type="button" class="btn" data-id="again"${canReplay ? '' : ' disabled'}>${canReplay ? `再玩一次（${game.cost} 金幣）` : '金幣不足'}</button>
+        <p>${gained}、經驗 +${exp}</p>
+        <button type="button" class="btn" data-id="again"${canReplay ? '' : ' disabled'}>${canReplay ? againLabel : shortLabel}</button>
       </div>
     `
     find('again').addEventListener('click', () => void round())
   }
 
   const round = async () => {
-    const paid = startMiniGame(getState(), id)
+    const paid = pay(getState())
     if (!paid) return
     replaceState(paid)
     find('hint').hidden = false
@@ -55,10 +94,10 @@ export function playMiniGame(id: MiniGameId): void {
     const result = await module.start({ root: stage, signal: abort.signal })
     abort = null
     const before = getState()
-    setState((s) => finishMiniGame(s, id, result.success))
+    setState((s) => finish(s, result.success))
     const after = getState()
     if (dialog.isConnected && dialog.open) {
-      showResult(result, after.materials[game.material] - before.materials[game.material], after.exp - before.exp)
+      showResult(result, reward(before, after), after.exp - before.exp)
     }
   }
 
