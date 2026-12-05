@@ -1,7 +1,10 @@
 import type { MiniGameId } from '../data/minigames'
 import { berryMemory } from './berryMemory'
 import { chocolateCatch } from './chocolateCatch'
+import { cocoaCrack } from './cocoaCrack'
 import { eggDrop } from './eggDrop'
+import { eggSort } from './eggSort'
+import { flourBag } from './flourBag'
 import { kneading } from './kneading'
 import { sifting } from './sifting'
 import type { MiniGameModule } from './types'
@@ -10,7 +13,10 @@ import type { MiniGameModule } from './types'
 export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   kneading,
   sifting,
+  flourBag,
   chocolateCatch,
+  cocoaCrack,
   eggDrop,
+  eggSort,
   berryMemory,
 }
