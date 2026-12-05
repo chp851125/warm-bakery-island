@@ -203,6 +203,34 @@ body {
   display: block;
 }
 
+.row .icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.row.is-locked .icon {
+  filter: grayscale(0.8);
+  opacity: 0.6;
+}
+
+/* 窄螢幕：販售按鈕上下排列，留空間給插圖與文字 */
+@media (max-width: 480px) {
+  .row .icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .row .sell-actions {
+    flex-direction: column;
+  }
+}
+
 .row.is-locked {
   border-style: dashed;
   background: #f3e6cd;

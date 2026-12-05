@@ -5,11 +5,12 @@ import { MINIGAMES, type MiniGame } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { OFFLINE_PARAMS } from '../data/shop'
 import { MINIGAME_MODULES } from '../minigames'
+import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
-function row(name: string, detail: string, tag: string, locked = false): string {
+function row(icon: string, name: string, detail: string, tag: string, locked = false): string {
   const side = tag.startsWith('<') ? tag : `<span class="tag">${tag}</span>`
-  return `<li class="row${locked ? ' is-locked' : ''}"><div><b>${name}</b><small>${detail}</small></div>${side}</li>`
+  return `<li class="row${locked ? ' is-locked' : ''}">${icon}<div class="row-text"><b>${name}</b><small>${detail}</small></div>${side}</li>`
 }
 
 function list(rows: string[], note = ''): string {
@@ -32,8 +33,8 @@ export function workshopPanel(s: GameState): string {
     Object.values(MINIGAMES).map((g) => {
       const locked = s.level < g.unlockLevel
       const detail = `花費 ${g.cost} 金幣，取得${MATERIALS[g.material].name}`
-      if (locked) return row(g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
-      return row(g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
+      if (locked) return row(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
+      return row(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
     '玩小遊戲收集烘焙材料。',
   )
@@ -48,7 +49,7 @@ export function ovenPanel(s: GameState): string {
   return list(
     Object.values(RECIPES).map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
-      return row(r.name, recipeMaterials(r.materials), locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
+      return row(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials),locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
     }),
     '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。',
   )
@@ -67,18 +68,18 @@ function offlineNote(): string {
 export function shopPanel(s: GameState): string {
   const total = stockValue(s)
   const rows = Object.values(RECIPES).map((r) => {
-    if (!isRecipeUnlocked(s, r.id)) return row(r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
+    if (!isRecipeUnlocked(s, r.id)) return row(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
     const stock = s.products[r.id]
-    return row(r.name, `售價 ${r.price} 金幣・庫存 ${stock}`, sellButtons(r.id, stock))
+    return row(RECIPE_ICONS[r.id], r.name,`售價 ${r.price} 金幣・庫存 ${stock}`, sellButtons(r.id, stock))
   })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
   return `<div class="awning" aria-hidden="true"></div>${list(rows, `把烤好的成品賣給客人，換取金幣。${offlineNote()}`)}${all}`
 }
 
 export function storagePanel(s: GameState): string {
-  const materials = Object.values(MATERIALS).map((m) => row(m.name, '材料', `×${s.materials[m.id]}`))
+  const materials = Object.values(MATERIALS).map((m) => row(MATERIAL_ICONS[m.id], m.name, '材料', `×${s.materials[m.id]}`))
   const products = Object.values(RECIPES)
     .filter((r) => s.products[r.id] > 0)
-    .map((r) => row(r.name, '成品', `×${s.products[r.id]}`))
+    .map((r) => row(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
   return `<h3>材料</h3>${list(materials)}<h3>成品</h3>${products.length ? list(products) : '<p>還沒有成品。</p>'}`
 }
