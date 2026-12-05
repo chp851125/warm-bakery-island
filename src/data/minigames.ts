@@ -9,6 +9,8 @@ export type MiniGameId =
   | 'eggDrop'
   | 'eggSort'
   | 'berryMemory'
+  | 'cakeStack'
+  | 'pipingMemory'
 
 export interface MiniGame {
   id: MiniGameId
@@ -19,6 +21,7 @@ export interface MiniGame {
   baseAmount: number
   expFail: number
   expSuccess: number
+  hard?: boolean // 困難遊戲：花費與獎勵較高
 }
 
 export const SUCCESS_MULTIPLIER = 1.5
@@ -32,6 +35,8 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   eggDrop: { id: 'eggDrop', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
   eggSort: { id: 'eggSort', name: '雞蛋分籃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
   berryMemory: { id: 'berryMemory', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  cakeStack: { id: 'cakeStack', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
+  pipingMemory: { id: 'pipingMemory', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -122,6 +127,30 @@ export const EGG_SORT_PARAMS = {
   preview: 4, // 畫面上排隊的蛋數
   penalty: 1, // 放錯扣幾顆
   wrongLockMs: 500, // 放錯後暫停操作多久
+} as const
+
+// 疊蛋糕塔：位置、寬度、高度單位為遊戲區的百分比（0–100）
+export const CAKE_STACK_PARAMS = {
+  goalLayers: 8, // 疊幾層算成功（含底座與移動層需放得進遊戲區）
+  layerHeight: 9,
+  startWidth: 36,
+  speedPerSec: 55,
+  speedStepPerSec: 7, // 每疊一層加快多少
+  perfectOffset: 1.5, // 偏差在此以內視為對齊，不切掉
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const
+
+// 記憶擠花：記住奶油亮起的順序後照樣點一次
+export const PIPING_PARAMS = {
+  rounds: 5, // 過幾回合算成功
+  startLength: 3, // 第一回合的順序長度，之後每回合加 1
+  lives: 1, // 可失誤次數
+  leadMs: 800, // 示範開始前的停頓
+  flashMs: 480,
+  flashStepMs: 45, // 每過一回合亮燈縮短多少
+  minFlashMs: 280,
+  gapMs: 180,
+  pressMs: 200, // 玩家點擊時亮多久
 } as const
 
 // 火山控溫烘焙：不花金幣，開爐時消耗配方材料；溫度單位為溫度計的百分比（0–100）

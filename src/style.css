@@ -1143,6 +1143,70 @@ textarea {
   background: #f0a95b;
 }
 
+.stack-status {
+  margin: 6px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
+.stack-layer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid #5a3418;
+  border-radius: 8px;
+}
+
+.stack-layer[hidden] {
+  display: none;
+}
+
+.stack-layer svg {
+  height: 100%;
+}
+
+.piping-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.piping-cream {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #fff3dc;
+  touch-action: none;
+}
+
+.piping-cream:active {
+  background: #fff3dc;
+}
+
+.piping-cream svg {
+  width: 100%;
+  height: min(72px, 11vh);
+  pointer-events: none;
+}
+
+.piping-cream.is-lit {
+  background: #e87d5a;
+  transform: scale(1.05);
+}
+
+.pick-pad.is-showing .piping-cream {
+  cursor: default;
+}
+
+.pick-pad.is-bad {
+  animation: pick-bad 0.4s;
+}
+
 .pick-cell.card.is-open {
   background: #fff;
 }
@@ -1290,6 +1354,14 @@ textarea {
 
   .sort-basket {
     padding: 4px;
+  }
+
+  .piping-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .piping-cream svg {
+    height: 18vh;
   }
 
   .bake-actions {

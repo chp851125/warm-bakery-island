@@ -76,6 +76,14 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <rect x="24" y="12" width="35" height="46" rx="8" fill="#fff"/>
     <path d="M33 23l5-1-1-6 5 4 4-4-1 6 6 1q-9 6-18 0Z" fill="#6fae52"/>
     <path d="M42 53c-9-4-15-12-14-20q2-8 14-7q12-1 14 7c1 8-5 16-14 20Z" fill="#e87d5a"/>${face(42, 36)}`),
+  cakeStack: icon(`
+    <rect x="18" y="6" width="30" height="13" rx="5" fill="#f6a5c0"/>
+    <rect x="13" y="22" width="36" height="13" rx="5" fill="#fff3dc"/>
+    <rect x="7" y="38" width="50" height="21" rx="8" fill="#f7c873"/>${face(32, 46)}`),
+  pipingMemory: icon(`
+    <path d="M12 56q-9-13 9-16q-8-12 8-14q-3-9 6-15q-1 8 6 12q10 6 2 17q18 3 10 16Z" fill="#f6a5c0"/>
+    <path d="M5 7l15 3-8 14Z" fill="#bfe3a8"/>
+    <circle cx="52" cy="16" r="6" fill="#f0a95b"/>${face(32, 44)}`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
