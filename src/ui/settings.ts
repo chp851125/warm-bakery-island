@@ -107,8 +107,8 @@ export function initSettings(): void {
       resetTimer = window.setTimeout(disarmReset, CONFIRM_MS)
       return
     }
-    disarmReset()
     clearSave()
     replaceState(createDefaultState())
+    close() // 關閉設定，讓玩家看到重置後的島
   })
 }

@@ -563,3 +563,60 @@ body {
 .bake-actions .btn {
   flex: 1;
 }
+
+/* 彈窗左右留邊，保留可點擊的背景（需蓋過 .dialog 的寬高） */
+.dialog.modal {
+  width: calc(100% - 32px);
+  max-height: calc(100% - 16px);
+}
+
+/* 矮螢幕（手機橫放）：壓縮小遊戲畫面，限時操作中不必捲動 */
+@media (max-height: 480px) {
+  .dialog.modal {
+    max-width: 600px;
+    padding: 8px 12px;
+  }
+
+  .modal .dialog-head h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .modal [data-id="hint"] {
+    margin: 4px 0;
+    font-size: 13px;
+  }
+
+  .modal .game-bar {
+    margin-bottom: 4px;
+  }
+
+  .knead-pad {
+    height: 40vh;
+  }
+
+  .knead-dough svg {
+    max-height: 34vh;
+  }
+
+  .sift-pad {
+    padding: 4px 10px 6px;
+  }
+
+  .sift-art {
+    height: 18vh;
+  }
+
+  .sift-meter {
+    height: 20px;
+    margin: 6px 0 2px;
+  }
+
+  .catch-pad {
+    height: 44vh;
+  }
+
+  .bake-actions {
+    margin-top: 4px;
+  }
+}
