@@ -41,3 +41,17 @@ export const SIFTING_PARAMS = {
   zonePeriodMs: 7000,
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
 } as const
+
+// 接巧克力球：位置與寬度單位為遊戲區的百分比（0–100）
+export const CHOCOLATE_PARAMS = {
+  durationMs: 15000,
+  goalCount: 10, // 接到幾顆算成功
+  spawnMs: 850,
+  fallMs: 2200, // 從頂端落到底部的時間
+  catchY: 82, // 籃口高度
+  basketWidth: 22,
+  keySpeedPerSec: 90, // 按住方向鍵時籃子移動速度
+  spawnMargin: 8, // 掉落位置與左右邊界的最小距離
+  maxSpawnShift: 40, // 相鄰兩顆的最大水平距離
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const

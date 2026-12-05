@@ -448,6 +448,56 @@ body {
   justify-content: space-between;
 }
 
+.catch-pad {
+  position: relative;
+  height: min(320px, 46vh);
+  overflow: hidden;
+  border: 3px solid #7a4a2b;
+  border-radius: 20px;
+  background: #bfe3a8;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.catch-pad:focus-visible {
+  outline: 3px dashed #5a3418;
+  outline-offset: 2px;
+}
+
+.catch-start {
+  margin-top: 25%;
+  text-align: center;
+  font-weight: 700;
+}
+
+.catch-ball,
+.catch-basket {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.catch-ball {
+  width: 36px;
+}
+
+.catch-basket {
+  top: 88%;
+}
+
+.catch-ball svg,
+.catch-basket svg {
+  display: block;
+  width: 100%;
+}
+
+.catch-basket svg {
+  height: 52px;
+}
+
 .game-result {
   text-align: center;
 }

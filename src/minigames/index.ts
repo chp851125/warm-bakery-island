@@ -1,7 +1,8 @@
 import type { MiniGameId } from '../data/minigames'
+import { chocolateCatch } from './chocolateCatch'
 import { kneading } from './kneading'
 import { sifting } from './sifting'
 import type { MiniGameModule } from './types'
 
 // 已實作的小遊戲；未列入者在遊戲工坊顯示「即將開放」
-export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = { kneading, sifting }
+export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = { kneading, sifting, chocolateCatch }
