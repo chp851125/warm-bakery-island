@@ -1,3 +1,4 @@
+import { ISLANDS, type IslandId } from '../data/islands'
 import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
 import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
@@ -28,11 +29,17 @@ export function claimLevelRewards(s: GameState): GameState {
   return { ...s, gems, rewardedLevel: s.level }
 }
 
-// (from, to] 等級區間內新解鎖的小遊戲與配方名稱
+// (from, to] 等級區間內新解鎖的小遊戲、配方與島嶼名稱
 export function unlockedBetween(from: number, to: number): string[] {
-  return [...Object.values(MINIGAMES), ...Object.values(RECIPES)]
+  return [...Object.values(MINIGAMES), ...Object.values(RECIPES), ...Object.values(ISLANDS)]
     .filter((item) => item.unlockLevel > from && item.unlockLevel <= to)
     .map((item) => item.name)
+}
+
+// 搭船：未解鎖或已在該島時回傳 null
+export function travel(s: GameState, id: IslandId): GameState | null {
+  if (s.island === id || s.level < ISLANDS[id].unlockLevel) return null
+  return { ...s, island: id }
 }
 
 export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {

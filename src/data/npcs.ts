@@ -31,7 +31,7 @@ export const NPCS: Record<NpcId, Npc> = {
     greet: '請問今天有什麼點心？', thanks: '謝謝你，我要帶回家分享！',
   },
   cocoa: {
-    id: 'cocoa', name: '可可熊', from: [73, 83], to: [63, 86], walkMs: 8000,
+    id: 'cocoa', name: '可可熊', from: [74, 74], to: [66, 78], walkMs: 8000,
     lines: ['巧克力球，接住它！', '賣麵包可以賺金幣喔。', '呼啊……好想睡午覺。'],
     greet: '肚子餓了……有麵包嗎？', thanks: '好滿足！下次還要來。',
   },

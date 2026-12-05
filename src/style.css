@@ -171,6 +171,43 @@ body {
   top: 65%;
 }
 
+/* 碼頭：點擊範圍蓋住小船與棧橋 */
+.spot-dock {
+  right: 0;
+  bottom: -2%;
+  width: 38%;
+  height: 13%;
+  justify-content: flex-end;
+}
+
+.spot-mill {
+  left: 29%;
+  top: 14%;
+  width: 42%;
+}
+
+.spot-coop {
+  left: 11%;
+  top: 43%;
+}
+
+.spot-barn {
+  right: 11%;
+  top: 43%;
+}
+
+.spot-field {
+  left: 12%;
+  top: 27%;
+  width: 44%;
+}
+
+.spot-cocoa {
+  right: 12%;
+  top: 49%;
+  width: 44%;
+}
+
 /* 可愛角色：在建築之間的空地來回走動 */
 .npc {
   position: absolute;

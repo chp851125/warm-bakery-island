@@ -1,0 +1,102 @@
+// 其他島嶼的底圖、地點插圖與碼頭選單縮圖：座標與主島共用 360×480
+import type { IslandId } from '../data/islands'
+import { building } from './art'
+import { at, bush, DOCK, flower, tree, wave, WAVES } from './decor'
+
+const LINE = 'stroke="#5a3418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
+
+type Point = readonly [number, number]
+
+const SHORE = 'M44 96C84 40 170 30 232 48C318 56 350 138 332 214C362 292 350 380 292 424C230 476 112 470 60 420C10 372 8 296 30 238C12 180 16 132 44 96Z'
+const LAND = 'M58 108C94 62 168 52 230 68C300 76 328 142 312 214C338 290 326 366 276 406C222 450 126 448 80 402C36 360 34 298 54 240C38 188 36 142 58 108Z'
+
+const ground = (grass: string, body: string) => `
+<svg class="island-bg" viewBox="0 0 360 480" aria-hidden="true">
+  <g ${LINE}>
+    ${WAVES.map(wave).join('')}
+    <path d="${SHORE}" fill="#f7dca0"/>
+    <path d="${LAND}" fill="${grass}"/>
+    ${body}
+    ${DOCK}
+  </g>
+</svg>`
+
+const wheat = (p: Point) => at(p, `
+  <path d="M-12 8v-16M0 8v-22M12 8v-16" fill="none"/>
+  <ellipse cx="-12" cy="-12" rx="4" ry="7" fill="#f7c873"/><ellipse cy="-18" rx="4" ry="7" fill="#f7c873"/>
+  <ellipse cx="12" cy="-12" rx="4" ry="7" fill="#f7c873"/>`)
+
+const fence = (p: Point) => at(p, `
+  <path d="M-30-4h60M-30 6h60" fill="none"/>
+  <path d="M-26 12v-22l4-4l4 4v22ZM-4 12v-22l4-4l4 4v22ZM18 12v-22l4-4l4 4v22Z" fill="#fff3dc"/>`)
+
+const berry = (p: Point, scale = 1) => at(p, `
+  <path d="M0 14C-14 6-14-8-6-8q3 0 6 3q3-3 6-3c8 0 8 14-6 22Z" fill="#e87d5a"/>
+  <path d="M-8-9q8-8 16 0q-8 5-16 0Z" fill="#8fcf7e"/>
+  <path d="M-4 0h.1M4 0h.1M0 6h.1" fill="none" stroke="#fff3dc"/>`, scale)
+
+export const FARM_GROUND = ground('#d6e9a0', `
+  <path d="M180 190C160 240 205 280 180 330C165 365 205 395 240 436M112 290C150 320 220 320 252 290" fill="none" stroke="#f7dca0" stroke-width="14"/>
+  <path d="M62 330q40-14 78 6l-12 62q-36 6-62-30Z" fill="#d9a066"/>
+  ${wheat([82, 356])}${wheat([115, 362])}${wheat([96, 388])}
+  ${fence([262, 354])}${fence([234, 386])}
+  ${tree([66, 190], 0, 0.9)}${tree([296, 178], 1)}${tree([82, 118], 2, 0.8)}${tree([300, 330], 3, 0.8)}
+  ${flower([124, 180], '#fff', 1)}${flower([254, 128], '#e87d5a', 2)}${flower([160, 420], '#f7c873', 3)}${flower([302, 390], '#fff', 4)}`)
+
+export const BERRY_GROUND = ground('#c4e8b4', `
+  <path d="M118 230C150 270 214 250 230 300C244 350 180 370 188 400C196 424 220 428 240 440" fill="none" stroke="#fbe3e0" stroke-width="15"/>
+  <ellipse cx="100" cy="372" rx="38" ry="24" fill="#cfeaf2"/>
+  <path d="M82 368q7-6 14 0M104 380q7-6 14 0" fill="none" stroke="#fff"/>
+  ${bush([210, 108])}${bush([252, 140])}${bush([170, 90])}${bush([80, 296])}${bush([160, 356])}
+  ${berry([110, 100], 1.2)}${berry([290, 204])}${berry([62, 232], 0.9)}${berry([298, 372], 1.1)}
+  ${tree([80, 158], 0)}${tree([296, 150], 1, 0.85)}${tree([62, 330], 2, 0.7)}
+  ${flower([182, 190], '#fff', 1)}${flower([140, 420], '#e87d5a', 2)}${flower([264, 410], '#fff', 3)}${flower([46, 280], '#f7c873', 4)}`)
+
+export const MILL_ART = building(`
+  <path d="M34 94l10-58h32l10 58Z" fill="#fff3dc"/>
+  <path d="M40 38q20-30 40 0Z" fill="#e87d5a"/>
+  <path d="M52 94V80a8 8 0 0 1 16 0v14Z" fill="#7a4a2b"/>
+  <g transform="translate(60 38)"><g class="mill-blades">
+    <path d="M0 0L-30-22l7-9L0 0L22-30l9 7L0 0l30 22l-7 9L0 0L-22 30l-9-7Z" fill="#f7c873"/>
+  </g><circle r="6" fill="#e87d5a"/></g>`)
+
+export const COOP_ART = building(`
+  <rect x="20" y="44" width="64" height="50" rx="6" fill="#f7c873"/>
+  <path d="M12 48L52 14l40 34Z" fill="#e87d5a"/>
+  <path d="M38 94V74a14 14 0 0 1 28 0v20Z" fill="#7a4a2b"/>
+  <ellipse cx="94" cy="78" rx="18" ry="15" fill="#fff"/>
+  <path d="M90 63q2-9 7-3q6-5 6 5Z" fill="#e87d5a"/>
+  <path d="M110 74l8 4l-8 4Z" fill="#f0a95b"/>
+  <path d="M102 73h.1M82 78q8 9 16 0" fill="none"/>`)
+
+export const BARN_ART = building(`
+  <path d="M20 94V46l16-22l24-12l24 12l16 22v48Z" fill="#e87d5a"/>
+  <rect x="40" y="56" width="40" height="38" rx="4" fill="#fff3dc"/>
+  <path d="M40 56l40 38M80 56L40 94" fill="none"/>
+  <circle cx="60" cy="35" r="9" fill="#f7c873"/>`)
+
+export const FIELD_ART = building(`
+  <path d="M8 94q4-34 52-34t52 34Z" fill="#d9a066"/>
+  <path d="M22 80q-12-20 8-18q2-16 14-4q16-8 14 12M64 70q-2-22 16-12q14-12 14 6q20-2 8 18" fill="#8fcf7e"/>
+  <path d="M40 90c-18-8-16-28-6-28q3 0 6 3q3-3 6-3c10 0 12 20-6 28ZM82 90c-18-8-16-28-6-28q3 0 6 3q3-3 6-3c10 0 12 20-6 28Z" fill="#e87d5a"/>
+  <path d="M60 52c-22-10-20-34-8-34q4 0 8 4q4-4 8-4c12 0 14 24-8 34Z" fill="#e87d5a"/>
+  <path d="M50 17q10-10 20 0q-10 7-20 0Z" fill="#8fcf7e"/>`)
+
+export const COCOA_ART = building(`
+  <path d="M50 94l4-44h12l4 44Z" fill="#a8704a"/>
+  <path d="M26 58C4 56 6 28 28 28C28 4 66 0 76 18c24-6 42 22 22 36c-14 12-58 12-72 4Z" fill="#8fcf7e"/>
+  <rect x="42" y="32" width="36" height="26" rx="5" fill="#f7c873"/>
+  <path d="M36 36l24-18l24 18Z" fill="#f0a95b"/>
+  <circle cx="60" cy="46" r="6" fill="#fff3dc"/>
+  <ellipse cx="22" cy="60" rx="7" ry="11" fill="#7a4a2b"/><ellipse cx="98" cy="58" rx="7" ry="11" fill="#7a4a2b"/>`)
+
+const thumb = (grass: string, body: string) => `<svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><g ${LINE}>
+  <rect x="3" y="3" width="58" height="58" rx="16" fill="#cfeaf2"/>
+  <path d="M10 40q4-22 24-20q20 0 21 20q-3 16-23 15q-20 1-22-15Z" fill="${grass}"/>
+  ${body}</g></svg>`
+
+export const ISLAND_ICONS: Readonly<Record<IslandId, string>> = {
+  home: thumb('#bfe3a8', '<path d="M18 45l10-24h8l10 24Z" fill="#a8704a"/><path d="M28 21h8l3 8q-3 4-5 0q-2 7-5 0q-2 4-4 0Z" fill="#e87d5a"/>'),
+  farm: thumb('#d6e9a0', '<path d="M20 46V30l12-12l12 12v16Z" fill="#e87d5a"/><path d="M27 46V35h10v11Z" fill="#fff3dc"/>'),
+  berry: thumb('#c4e8b4', '<path d="M32 50C16 42 17 25 26 25q3 0 6 3q3-3 6-3c9 0 10 17-6 25Z" fill="#e87d5a"/><path d="M24 23q8-9 16 0q-8 6-16 0Z" fill="#8fcf7e"/>'),
+}

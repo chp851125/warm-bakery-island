@@ -12,7 +12,7 @@ export const ISLAND_BG = `
   </g>
 </svg>`
 
-const building = (body: string) => `<svg viewBox="0 0 120 100" aria-hidden="true"><g ${LINE}>${body}</g></svg>`
+export const building = (body: string) => `<svg viewBox="0 0 120 100" aria-hidden="true"><g ${LINE}>${body}</g></svg>`
 
 export const VOLCANO_ART = building(`
   <path d="M8 94L40 32q20 10 40 0l32 62Z" fill="#a8704a"/>

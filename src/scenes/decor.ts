@@ -4,18 +4,18 @@ const LINE = 'stroke="#5a3418" stroke-width="3" stroke-linejoin="round" stroke-l
 type Point = readonly [number, number]
 
 // 外層負責定位，內層才能套 CSS 動畫而不蓋掉位置
-const at = ([x, y]: Point, body: string, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`
+export const at = ([x, y]: Point, body: string, scale = 1) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`
 
 const delay = (i: number) => `style="animation-delay:-${i * 0.7}s"`
 
-const tree = (p: Point, i: number, scale = 1) => at(p, `
+export const tree = (p: Point, i: number, scale = 1) => at(p, `
   <path d="M-4 0v-14h8V0Z" fill="#a8704a"/>
   <g class="sway" ${delay(i)}>
     <path d="M-16-14c-10-4-8-18 2-18c0-14 26-16 28-2c12 0 14 18 2 21c-8 5-24 5-32-1Z" fill="#8fcf7e"/>
     <circle cx="-6" cy="-24" r="2.5" fill="#e87d5a"/><circle cx="9" cy="-31" r="2.5" fill="#e87d5a"/>
   </g>`, scale)
 
-const flower = (p: Point, color: string, i: number) => at(p, `
+export const flower = (p: Point, color: string, i: number) => at(p, `
   <g class="sway" ${delay(i)}>
     <path d="M0 6v-7" fill="none"/>
     <path d="M0-12q6-3 5 3q5 5-2 6q-3 5-6 0q-7-1-2-6q-1-6 5-3Z" fill="${color}" stroke-width="2"/>
@@ -32,7 +32,7 @@ const WINDMILL = at([83, 126], `
   <g transform="translate(0 -44)"><g class="mill-blades">${[20, 110, 200, 290].map(blade).join('')}</g>
     <circle r="5" fill="#f7c873"/></g>`)
 
-const bush = (p: Point) => at(p, `
+export const bush = (p: Point) => at(p, `
   <path d="M-14 6c-8-2-6-14 3-13c1-10 20-10 21 0c10-1 12 12 3 13Z" fill="#8fcf7e"/>
   <circle cx="-7" r="3" fill="#e87d5a" stroke-width="2"/><circle cx="3" cy="-6" r="3" fill="#e87d5a" stroke-width="2"/>
   <circle cx="9" cy="2" r="3" fill="#e87d5a" stroke-width="2"/>`)
@@ -48,7 +48,7 @@ const MILK_STAND = at([298, 398], `
   <path d="M-14-15v-11l3-4v-5h8v5l3 4v11Z" fill="#fff"/><path d="M-12-35h10" fill="none" stroke="#e87d5a"/>
   <path d="M6-15v-10h11v10Z" fill="#fff"/><path d="M17-23q6 0 4 6h-4" fill="none"/>`, 0.85)
 
-const DOCK = `
+export const DOCK = `
   <path d="M226 442h22v34h-22ZM248 454h30v20h-30Z" fill="#d9a066"/>
   <path d="M226 452h22M226 463h22M259 454v20" fill="none" stroke-width="2"/>
   ${at([310, 458], `<g class="bob">
@@ -59,9 +59,9 @@ const DOCK = `
     <circle cx="-6" cy="3" r="3" fill="#fff3dc" stroke-width="2"/><circle cx="10" cy="3" r="3" fill="#fff3dc" stroke-width="2"/>
   </g>`)}`
 
-const WAVES: readonly Point[] = [[4, 330], [326, 118], [52, 466], [150, 476], [6, 66], [322, 410]]
+export const WAVES: readonly Point[] = [[4, 330], [326, 118], [52, 466], [150, 476], [6, 66], [322, 410]]
 
-const wave = (p: Point, i: number) =>
+export const wave = (p: Point, i: number) =>
   at(p, `<path class="wave" ${delay(i)} d="M0 0q7-7 14 0t14 0" fill="none" stroke="#fff"/>`)
 
 export const ISLAND_DECOR = `
