@@ -30,6 +30,7 @@ function parseSave(json: string): ParseResult {
     if (!Number.isInteger(file?.version) || file.version < 1) return { ok: false, error: INVALID }
     if (file.version > CURRENT_VERSION) return { ok: false, error: '存檔版本過新' }
     const { state } = migrate(file)
+    if (typeof state !== 'object' || state === null) return { ok: false, error: INVALID }
     return { ok: true, state: normalizeState(state) }
   } catch {
     return { ok: false, error: INVALID }
