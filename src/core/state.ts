@@ -1,12 +1,14 @@
 import { MAX_LEVEL } from '../data/levels'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { RECIPES, type RecipeId } from '../data/recipes'
+import { claimLevelRewards } from './economy'
 
 export interface GameState {
   coins: number
   gems: number
   level: number
   exp: number
+  rewardedLevel: number // 已領過里程碑粉鑽的最高等級
   materials: Record<MaterialId, number>
   products: Record<RecipeId, number> // 已烘焙、尚未賣出的成品庫存
 }
@@ -21,6 +23,7 @@ export function createDefaultState(): GameState {
     gems: 0,
     level: 1,
     exp: 0,
+    rewardedLevel: 1,
     materials: zeroRecord(MATERIALS),
     products: zeroRecord(RECIPES),
   }
@@ -44,14 +47,16 @@ function normalizeRecord<K extends string>(raw: unknown, defaults: Record<K, num
 export function normalizeState(raw: unknown): GameState {
   const base = createDefaultState()
   if (!isObject(raw)) return base
-  return {
+  // 舊存檔沒有 rewardedLevel，讀取時補發已達成的里程碑
+  return claimLevelRewards({
     coins: toCount(raw.coins, base.coins),
     gems: toCount(raw.gems, base.gems),
     level: Math.min(MAX_LEVEL, Math.max(1, toCount(raw.level, base.level))),
     exp: toCount(raw.exp, base.exp),
+    rewardedLevel: Math.max(1, toCount(raw.rewardedLevel, base.rewardedLevel)),
     materials: normalizeRecord(raw.materials, base.materials),
     products: normalizeRecord(raw.products, base.products),
-  }
+  })
 }
 
 type Listener = (state: GameState) => void

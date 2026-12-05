@@ -1,4 +1,4 @@
-import { LEVEL_EXP, MAX_LEVEL } from '../data/levels'
+import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
 import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
@@ -16,7 +16,22 @@ export function addExp(s: GameState, n: number): GameState {
   const exp = s.exp + n
   let level = s.level
   while (level < MAX_LEVEL && exp >= LEVEL_EXP[level]) level++
-  return { ...s, exp, level }
+  return claimLevelRewards({ ...s, exp, level })
+}
+
+// 補發尚未領過的里程碑粉鑽，重複呼叫不會重發
+export function claimLevelRewards(s: GameState): GameState {
+  if (s.rewardedLevel >= s.level) return s
+  let gems = s.gems
+  for (let level = s.rewardedLevel + 1; level <= s.level; level++) gems += LEVEL_GEMS[level] ?? 0
+  return { ...s, gems, rewardedLevel: s.level }
+}
+
+// (from, to] 等級區間內新解鎖的小遊戲與配方名稱
+export function unlockedBetween(from: number, to: number): string[] {
+  return [...Object.values(MINIGAMES), ...Object.values(RECIPES)]
+    .filter((item) => item.unlockLevel > from && item.unlockLevel <= to)
+    .map((item) => item.name)
 }
 
 export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {
