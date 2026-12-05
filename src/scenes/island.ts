@@ -7,7 +7,8 @@ import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
-import { ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
+import { CLOUDS, ISLAND_DECOR } from './decor'
+import { ovenPanel,shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -73,8 +74,10 @@ export function mountIsland(container: HTMLElement): void {
       <div class="island-area">
         <div class="island">
           ${ISLAND_BG}
+          ${ISLAND_DECOR}
           ${SPOTS.map((s) => `<button type="button" class="spot spot-${s.id}" data-spot="${s.id}">${s.art}<span>${s.name}</span></button>`).join('')}
           ${islandNpcs()}
+          ${CLOUDS}
         </div>
       </div>
     </main>
