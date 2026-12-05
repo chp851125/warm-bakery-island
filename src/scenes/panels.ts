@@ -1,8 +1,8 @@
-import { isRecipeUnlocked } from '../core/economy'
+import { canCraft, isRecipeUnlocked } from '../core/economy'
 import type { GameState } from '../core/state'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame } from '../data/minigames'
-import { RECIPES } from '../data/recipes'
+import { RECIPES, type RecipeId } from '../data/recipes'
 import { MINIGAME_MODULES } from '../minigames'
 
 // tag 為純文字時包成標籤，按鈕則直接放入
@@ -38,13 +38,18 @@ export function workshopPanel(s: GameState): string {
   )
 }
 
+function bakeButton(s: GameState, id: RecipeId): string {
+  const short = !canCraft(s, id)
+  return `<button type="button" class="btn" data-recipe="${id}"${short ? ' disabled' : ''}>${short ? '材料不足' : '烘焙'}</button>`
+}
+
 export function ovenPanel(s: GameState): string {
   return list(
     Object.values(RECIPES).map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
-      return row(r.name, recipeMaterials(r.materials), locked ? `Lv.${r.unlockLevel} 解鎖` : '即將開放', locked)
+      return row(r.name, recipeMaterials(r.materials), locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
     }),
-    '用材料在火山烤爐烘焙成品。',
+    '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。',
   )
 }
 
