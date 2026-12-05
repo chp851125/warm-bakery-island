@@ -2,6 +2,7 @@ import './style.css'
 import { loadGame, readSavedAt, saveGame } from './core/save'
 import { getState, replaceState, subscribe } from './core/state'
 import { mountIsland } from './scenes/island'
+import { initDevMode } from './ui/dev'
 import { settleOffline } from './ui/offline'
 import { initSettings } from './ui/settings'
 
@@ -36,4 +37,5 @@ window.addEventListener('pagehide', saveNow)
 
 mountIsland(document.querySelector<HTMLDivElement>('#app')!)
 initSettings()
+initDevMode()
 if (savedAt !== null) settleOffline(savedAt)

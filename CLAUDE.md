@@ -70,7 +70,7 @@
 - `src/core/save.ts`：`loadGame` / `readSavedAt` / `saveGame` / `clearSave` / `exportCode` / `importCode`
 - `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `claimLevelRewards` / `unlockedBetween` / `isRecipeUnlocked` / `canCraft` / `startBaking` / `finishBaking` / `sell` / `sellAll` / `sellOffline` / `stockValue`
 - `src/data/`：`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`shop.ts` 離線販售參數、`islands.ts` 島嶼（解鎖等級與島上角色）
-- `src/scenes/island.ts` 主畫面（各島地點清單 `SCENES`，其他島的底圖與插圖在 `islandArt.ts`）、`panels.ts` 各地點面板內容、`icons.ts` 選單插圖（新增材料／遊戲／配方要補圖示）、`npcs.ts` 島上角色與小舖客人（圖在 `npcArt.ts`、台詞與走動路線在 `data/npcs.ts`）；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗、`offline.ts` 離線販售結算
+- `src/scenes/island.ts` 主畫面（各島地點清單 `SCENES`，其他島的底圖與插圖在 `islandArt.ts`）、`panels.ts` 各地點面板內容、`icons.ts` 選單插圖（新增材料／遊戲／配方要補圖示）、`npcs.ts` 島上角色與小舖客人（圖在 `npcArt.ts`、台詞與走動路線在 `data/npcs.ts`）；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗、`offline.ts` 離線販售結算、`dev.ts` 開發模式（網址帶 `?dev`，數量在 `data/dev.ts`）
 - `src/minigames/`：`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`runner.ts` 扣款→遊玩→發獎→結算（`playMiniGame` 小遊戲、`playBaking` 烘焙，`baking.ts` 不列入清單）；新增小遊戲只需加模組並登記
 - 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
 
@@ -93,7 +93,7 @@
 - [x] Step 16 可愛角色 NPC（島上走動、店面客人、點擊會說話）
 - [x] Step 17 島上內容擴充（裝飾與動態：風車、樹木花叢、雲、海浪、小船碼頭）
 - [x] Step 18 其他島嶼（碼頭搭船切換；建議先做農場島與莓果島，依等級解鎖）
-- [ ] Step 19 開發模式（網址加 `?dev` 開啟：升級、金幣／粉鑽／材料）
+- [x] Step 19 開發模式（網址加 `?dev` 開啟：升級、金幣／粉鑽／材料）
 - [ ] Step 20 版面與操作（網頁不出現捲軸的 RWD、自訂捲軸、禁止反白、手機不下滑）
 - [ ] Step 21 功能面板改卡片式
 - [ ] Step 22 新增簡單小遊戲 3 款
