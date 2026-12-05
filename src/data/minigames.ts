@@ -17,7 +17,7 @@ export const SUCCESS_MULTIPLIER = 1.5
 
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  sifting: { id: 'sifting', name: '控制麵粉速度', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  sifting: { id: 'sifting', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
   chocolateCatch: { id: 'chocolateCatch', name: '接巧克力球', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
 }
 
@@ -29,16 +29,16 @@ export const KNEADING_PARAMS = {
   keyDistance: 0.7, // 左右方向鍵交替按一下的距離
 } as const
 
-// 控制麵粉速度：速度與目標區間單位為速度表的百分比（0–100）
+// 篩麵粉挑雜質：麵粉篩分成格子，物件隨機出現、逾時消失
 export const SIFTING_PARAMS = {
-  durationMs: 12000,
-  goalMs: 6000, // 累積停留在目標區間多久算成功
-  risePerSec: 70, // 按住時每秒增加的速度
-  fallPerSec: 55, // 放開時每秒減少的速度
-  zoneWidth: 26,
-  zoneCenter: 50,
-  zoneSwing: 22, // 目標區間中心左右擺動的幅度
-  zonePeriodMs: 7000,
+  durationMs: 15000,
+  goalCount: 10, // 挑出幾個雜質算成功
+  columns: 4,
+  rows: 3,
+  spawnMs: 600,
+  lifeMs: 2000, // 物件停留時間
+  flourChance: 0.35, // 出現麵粉塊的機率，其餘平分給小石子與葉子
+  penalty: 1, // 點到麵粉塊扣幾個
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
 } as const
 
