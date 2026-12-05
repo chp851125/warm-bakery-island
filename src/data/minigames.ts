@@ -1,6 +1,14 @@
 import type { MaterialId } from './materials'
 
-export type MiniGameId = 'kneading' | 'sifting' | 'chocolateCatch' | 'eggDrop' | 'berryMemory'
+export type MiniGameId =
+  | 'kneading'
+  | 'sifting'
+  | 'flourBag'
+  | 'chocolateCatch'
+  | 'cocoaCrack'
+  | 'eggDrop'
+  | 'eggSort'
+  | 'berryMemory'
 
 export interface MiniGame {
   id: MiniGameId
@@ -18,8 +26,11 @@ export const SUCCESS_MULTIPLIER = 1.5
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
   sifting: { id: 'sifting', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  flourBag: { id: 'flourBag', name: '裝麵粉袋', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
   chocolateCatch: { id: 'chocolateCatch', name: '接巧克力球', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  cocoaCrack: { id: 'cocoaCrack', name: '敲可可果', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
   eggDrop: { id: 'eggDrop', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  eggSort: { id: 'eggSort', name: '雞蛋分籃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
   berryMemory: { id: 'berryMemory', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
 }
 
@@ -82,6 +93,35 @@ export const BERRY_PARAMS = {
   previewMs: 2000, // 開局先讓玩家看牌，不計時
   mismatchMs: 800, // 配錯時停留多久再蓋回
   maxFrameMs: 50,
+} as const
+
+// 裝麵粉袋：按住倒粉、放開停止；高度單位為麵粉袋的百分比（0–100）
+export const FLOUR_BAG_PARAMS = {
+  durationMs: 20000,
+  goalCount: 5, // 裝好幾袋算成功
+  fillPerSec: 55,
+  targetMin: 45, // 目標線高度在此範圍內隨機
+  targetMax: 85,
+  tolerance: 8, // 與目標線差距在此以內算裝好
+  restMs: 600, // 放開後展示結果多久再換下一袋
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const
+
+// 敲可可果：連點敲開
+export const COCOA_PARAMS = {
+  durationMs: 15000,
+  goalCount: 5, // 敲開幾顆算成功
+  minHits: 6, // 每顆需要的敲擊次數在此範圍內隨機
+  maxHits: 10,
+} as const
+
+// 雞蛋分籃：依顏色把蛋放進左右籃子
+export const EGG_SORT_PARAMS = {
+  durationMs: 20000,
+  goalCount: 15, // 分對幾顆算成功
+  preview: 4, // 畫面上排隊的蛋數
+  penalty: 1, // 放錯扣幾顆
+  wrongLockMs: 500, // 放錯後暫停操作多久
 } as const
 
 // 火山控溫烘焙：不花金幣，開爐時消耗配方材料；溫度單位為溫度計的百分比（0–100）

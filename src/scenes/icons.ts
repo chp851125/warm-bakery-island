@@ -51,6 +51,19 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <g fill="#fff" stroke-width="2"><circle cx="22" cy="52" r="3"/><circle cx="33" cy="57" r="3"/><circle cx="44" cy="51" r="3"/></g>
     <path d="M40 18q0-15 18-14 1 15-18 14Z" fill="#bfe3a8"/>
     <path d="M7 19l4-9 10-1 4 10Z" fill="#a89a8e"/>`),
+  flourBag: icon(`
+    <path d="M14 26h36q-4 6-1 13q5 11 1 16q-4 4-18 4t-18-4q-4-5 1-16q3-7-1-13Z" fill="#fff3dc"/>
+    <path d="M17 37h30" fill="none" stroke="#e87d5a" stroke-dasharray="4 5"/>
+    <path d="M30 5l20 6-5 12-18-9Z" fill="#f0a95b"/>
+    <path d="M28 17l-2 7" fill="none" stroke="#fff" stroke-width="5"/>${face(32, 44)}`),
+  cocoaCrack: icon(`
+    <path d="M5 40q9-20 27-20t27 20q-9 19-27 19T5 40Z" fill="#f0a95b"/>
+    <path d="M32 21l-4 6 6 4-3 4" fill="none"/>
+    <path d="M14 6l6 9M32 4v10M50 6l-6 9" fill="none" stroke="#e87d5a" stroke-width="4"/>${face(32, 42)}`),
+  eggSort: icon(`
+    <path d="M18 8c7 0 12 11 12 17 0 7-5 10-12 10S6 32 6 25C6 19 11 8 18 8Z" fill="#fff"/>
+    <path d="M46 8c7 0 12 11 12 17 0 7-5 10-12 10s-12-3-12-10c0-6 5-17 12-17Z" fill="#c98a55"/>
+    <path d="M6 38h52q-4 20-26 20T6 38Z" fill="#bfe3a8"/>${face(32, 44)}`),
   chocolateCatch: icon(`
     <circle cx="20" cy="14" r="8" fill="#7a4a2b"/><circle cx="46" cy="19" r="7" fill="#7a4a2b"/>
     <path d="M7 32h50l-7 25H14Z" fill="#f0a95b"/>${face(32, 42)}`),
