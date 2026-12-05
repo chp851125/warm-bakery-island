@@ -34,7 +34,7 @@ function gameList(s: GameState, games: readonly MiniGame[], note: string): strin
   return cards(
     games.map((g) => {
       const locked = s.level < g.unlockLevel
-      const detail = `花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}`
+      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}`
       if (locked) return card(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
       return card(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
