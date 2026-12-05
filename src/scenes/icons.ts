@@ -24,7 +24,21 @@ const CHOCOLATE = icon(`
   <circle cx="32" cy="34" r="23" fill="#7a4a2b"/>
   <path d="M18 24q4-7 12-8" fill="none" stroke="#f7c873"/>${face(32, 34, '#fff3dc')}`)
 
-export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = { dough: DOUGH, flour: FLOUR, chocolate: CHOCOLATE }
+const EGG = icon(`<path d="M32 7c13 0 23 21 23 32 0 13-10 19-23 19S9 52 9 39C9 28 19 7 32 7Z" fill="#fff"/>${face(32, 37)}`)
+
+const STRAWBERRY = icon(`
+  <path d="M32 58C18 52 7 39 8 27q2-12 24-10q22-2 24 10c1 12-10 25-24 31Z" fill="#e87d5a"/>
+  <path d="M18 17l9-3-2-9 7 6 7-6-2 9 9 3q-14 8-28 0Z" fill="#6fae52"/>
+  <g fill="#fff3dc" stroke="none"><circle cx="18" cy="28" r="2"/><circle cx="46" cy="28" r="2"/><circle cx="32" cy="49" r="2"/></g>
+  ${face(32, 33)}`)
+
+export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
+  dough: DOUGH,
+  flour: FLOUR,
+  chocolate: CHOCOLATE,
+  egg: EGG,
+  strawberry: STRAWBERRY,
+}
 
 export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   kneading: icon(`
@@ -40,6 +54,15 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   chocolateCatch: icon(`
     <circle cx="20" cy="14" r="8" fill="#7a4a2b"/><circle cx="46" cy="19" r="7" fill="#7a4a2b"/>
     <path d="M7 32h50l-7 25H14Z" fill="#f0a95b"/>${face(32, 42)}`),
+  eggDrop: icon(`
+    <path d="M17 7l6 6 5-5 4 7q-3 9-13 6-6-5-2-14Z" fill="#fff"/>
+    <circle cx="41" cy="22" r="8" fill="#f7c873"/>
+    <path d="M7 34h50q-3 24-25 24T7 34Z" fill="#bfe3a8"/>${face(32, 42)}`),
+  berryMemory: icon(`
+    <rect x="5" y="10" width="31" height="42" rx="7" transform="rotate(-10 20 31)" fill="#f0a95b"/>
+    <rect x="24" y="12" width="35" height="46" rx="8" fill="#fff"/>
+    <path d="M33 23l5-1-1-6 5 4 4-4-1 6 6 1q-9 6-18 0Z" fill="#6fae52"/>
+    <path d="M42 53c-9-4-15-12-14-20q2-8 14-7q12-1 14 7c1 8-5 16-14 20Z" fill="#e87d5a"/>${face(42, 36)}`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
@@ -52,6 +75,18 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
   chocoBread: icon(`
     <path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/>
     <path d="M13 27q7-12 19-12t19 12q-5 7-10 0q-4 9-10 1q-6 8-9-1q-4 6-9 0Z" fill="#7a4a2b"/>${face(32, 40)}`),
+  pineappleBun: icon(`
+    <path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/>
+    <path d="M10 33q6-18 22-18t22 18q-22 9-44 0Z" fill="#f7c873"/>
+    <path d="M19 21l16 15M32 16l16 15M45 21L29 36M32 16L16 31" fill="none" stroke-width="2"/>${face(32, 41)}`),
+  croissant: icon(`
+    <path d="M4 48q0-14 13-17l6 19q-9 7-19-2ZM60 48q0-14-13-17l-6 19q9 7 19-2Z" fill="#f0a95b"/>
+    <path d="M14 34q4-18 18-18t18 18l-7 19q-11 5-22 0Z" fill="#f7c873"/>
+    <path d="M22 21l3 8M42 21l-3 8" fill="none"/>${face(32, 37)}`),
+  strawberryBread: icon(`
+    <path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/>
+    <path d="M13 27q7-12 19-12t19 12q-5 7-10 0q-4 9-10 1q-6 8-9-1q-4 6-9 0Z" fill="#f6a5c0"/>
+    <path d="M32 24q-9-5-8-12 8-5 16 0 1 7-8 12Z" fill="#e87d5a"/>${face(32, 40)}`),
   sponge: icon(`
     <rect x="9" y="25" width="46" height="30" rx="8" fill="#f7c873"/>
     <path d="M9 33q0-12 12-12h22q12 0 12 12q-6 7-11 0q-6 7-12 0q-6 7-12 0q-5 7-11 0Z" fill="#fff"/>
@@ -65,4 +100,9 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
     <path d="M8 24h38v31M46 24l10-10" fill="none"/>
     <g fill="#f7c873" stroke="none"><circle cx="24" cy="19" r="2.5"/><circle cx="37" cy="18" r="2.5"/><circle cx="46" cy="19" r="2"/></g>
     ${face(27, 37, '#fff3dc')}`),
+  strawberryCake: icon(`
+    <rect x="9" y="25" width="46" height="30" rx="8" fill="#f6a5c0"/>
+    <path d="M9 33q0-12 12-12h22q12 0 12 12q-6 7-11 0q-6 7-12 0q-6 7-12 0q-5 7-11 0Z" fill="#fff"/>
+    <g fill="#e87d5a"><path d="M20 23q-8-5-6-10 6-4 12 0 2 5-6 10ZM44 23q-8-5-6-10 6-4 12 0 2 5-6 10ZM32 20q-8-6-6-11 6-4 12 0 2 5-6 11Z"/></g>
+    ${face(32, 43)}`),
 }
