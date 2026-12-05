@@ -633,6 +633,67 @@ body {
   height: 52px;
 }
 
+.egg-pad {
+  background: #fff3dc;
+}
+
+.egg,
+.egg-yolk,
+.egg-bowl {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.egg {
+  width: 52px;
+}
+
+.egg-yolk {
+  width: 34px;
+}
+
+.egg-yolk[hidden] {
+  display: none;
+}
+
+.egg-bowl {
+  top: 87%;
+}
+
+.egg svg,
+.egg-yolk svg,
+.egg-bowl svg {
+  display: block;
+  width: 100%;
+}
+
+.egg-bowl svg {
+  height: 56px;
+}
+
+.egg-status {
+  position: absolute;
+  inset: auto 0 38%;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.pick-cell.card {
+  height: min(92px, 14vh);
+  background: #f0a95b;
+}
+
+.pick-cell.card.is-open {
+  background: #fff;
+}
+
+.pick-cell.card.is-matched {
+  background: #bfe3a8;
+}
+
 .game-result {
   text-align: center;
 }
@@ -739,6 +800,18 @@ body {
 
   .catch-pad {
     height: 44vh;
+  }
+
+  .pick-cell.card {
+    height: 13vh;
+  }
+
+  .egg {
+    width: 36px;
+  }
+
+  .egg-bowl svg {
+    height: 36px;
   }
 
   .bake-actions {

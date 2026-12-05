@@ -1,6 +1,6 @@
 import type { MaterialId } from './materials'
 
-export type MiniGameId = 'kneading' | 'sifting' | 'chocolateCatch'
+export type MiniGameId = 'kneading' | 'sifting' | 'chocolateCatch' | 'eggDrop' | 'berryMemory'
 
 export interface MiniGame {
   id: MiniGameId
@@ -19,6 +19,8 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
   sifting: { id: 'sifting', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
   chocolateCatch: { id: 'chocolateCatch', name: '接巧克力球', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  eggDrop: { id: 'eggDrop', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  berryMemory: { id: 'berryMemory', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -54,6 +56,32 @@ export const CHOCOLATE_PARAMS = {
   spawnMargin: 8, // 掉落位置與左右邊界的最小距離
   maxSpawnShift: 40, // 相鄰兩顆的最大水平距離
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const
+
+// 打蛋接蛋黃：碗左右來回移動，算準時機打蛋；位置單位為遊戲區的百分比（0–100）
+export const EGG_PARAMS = {
+  durationMs: 20000,
+  goalCount: 8, // 接到幾顆算成功
+  fallMs: 700, // 蛋黃從打蛋處落到碗口的時間
+  dropY: 16, // 蛋的高度
+  catchY: 80, // 碗口高度
+  bowlWidth: 24,
+  catchRatio: 0.8, // 蛋黃落在碗寬的多少比例內算接到
+  minSpeedPerSec: 50, // 碗每次打蛋後在此範圍內換速度
+  maxSpeedPerSec: 80,
+  eggMinX: 30,
+  eggMaxX: 70,
+  maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const
+
+// 摘草莓翻翻牌：翻開兩張相同的牌就配對成功
+export const BERRY_PARAMS = {
+  durationMs: 40000,
+  pairs: 6, // 最多 6（圖案種類數）
+  columns: 4,
+  previewMs: 2000, // 開局先讓玩家看牌，不計時
+  mismatchMs: 800, // 配錯時停留多久再蓋回
+  maxFrameMs: 50,
 } as const
 
 // 火山控溫烘焙：不花金幣，開爐時消耗配方材料；溫度單位為溫度計的百分比（0–100）
