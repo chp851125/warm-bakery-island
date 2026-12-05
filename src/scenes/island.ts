@@ -1,6 +1,7 @@
-import type { GameState } from '../core/state'
+import { sell, sellAll } from '../core/economy'
+import { getState, setState, type GameState } from '../core/state'
 import type { MiniGameId } from '../data/minigames'
-import type { RecipeId } from '../data/recipes'
+import { RECIPES, type RecipeId } from '../data/recipes'
 import { playBaking, playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
@@ -21,11 +22,36 @@ const SPOTS: readonly Spot[] = [
   { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
 ]
 
+// 販售後彈窗保持開啟，回報收入並把焦點放回重繪後的按鈕
+function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
+  const target = button.dataset.sell as RecipeId | 'all'
+  const count = Number(button.dataset.count)
+  const before = getState()
+  const next = target === 'all' ? sellAll(before) : sell(before, target, count)
+  if (!next) return
+  const buttons = () => [...dialog.querySelectorAll<HTMLButtonElement>('[data-sell]')]
+  const index = buttons().indexOf(button)
+  setState(() => next)
+  const again = buttons()[index]
+  const focus = again && !again.disabled ? again : dialog.querySelector<HTMLButtonElement>('[data-id="close"]')
+  focus?.focus()
+  let status = dialog.querySelector('[role="status"]')
+  if (!status) {
+    status = document.createElement('p')
+    status.className = 'sell-status'
+    status.setAttribute('role', 'status')
+    dialog.append(status)
+  }
+  const sold = target === 'all' ? '全部成品' : `${RECIPES[target].name} ×${count}`
+  status.textContent = `賣出${sold}，獲得 ${next.coins - before.coins} 金幣！`
+}
+
 function openSpot(spot: Spot): void {
   const dialog = openModal(spot.name, spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell]')
     if (!button) return
+    if (button.dataset.sell) return handleSell(dialog, button)
     dialog.close()
     const { game, recipe } = button.dataset
     if (game) playMiniGame(game as MiniGameId)

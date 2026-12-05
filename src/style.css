@@ -317,6 +317,34 @@ body {
   flex-shrink: 0;
 }
 
+.awning {
+  height: 28px;
+  margin-top: 8px;
+  border: 3px solid #5a3418;
+  border-radius: 16px 16px 4px 4px;
+  background: repeating-linear-gradient(90deg, #e87d5a 0 24px, #fff3dc 24px 48px);
+}
+
+.sell-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.sell-actions .btn {
+  padding: 8px 12px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.sell-status {
+  margin: 8px 0 0;
+  text-align: center;
+  font-weight: 700;
+}
+
 .game-bar {
   display: flex;
   align-items: center;

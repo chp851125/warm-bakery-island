@@ -62,3 +62,14 @@ export function sell(s: GameState, recipeId: RecipeId, count: number): GameState
   const sold = { ...s, products: { ...s.products, [recipeId]: s.products[recipeId] - count } }
   return addCoins(sold, RECIPES[recipeId].price * count)
 }
+
+const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[]
+
+// 全部庫存可賣得的金幣
+export function stockValue(s: GameState): number {
+  return RECIPE_IDS.reduce((sum, id) => sum + RECIPES[id].price * s.products[id], 0)
+}
+
+export function sellAll(s: GameState): GameState {
+  return RECIPE_IDS.reduce((acc, id) => sell(acc, id, acc.products[id]) ?? acc, s)
+}

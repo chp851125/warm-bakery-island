@@ -1,13 +1,13 @@
-import { canCraft, isRecipeUnlocked } from '../core/economy'
+import { canCraft, isRecipeUnlocked, stockValue } from '../core/economy'
 import type { GameState } from '../core/state'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { MINIGAME_MODULES } from '../minigames'
 
-// tag 為純文字時包成標籤，按鈕則直接放入
+// tag 為純文字時包成標籤，HTML（按鈕）則直接放入
 function row(name: string, detail: string, tag: string, locked = false): string {
-  const side = tag.startsWith('<button') ? tag : `<span class="tag">${tag}</span>`
+  const side = tag.startsWith('<') ? tag : `<span class="tag">${tag}</span>`
   return `<li class="row${locked ? ' is-locked' : ''}"><div><b>${name}</b><small>${detail}</small></div>${side}</li>`
 }
 
@@ -53,13 +53,20 @@ export function ovenPanel(s: GameState): string {
   )
 }
 
+function sellButtons(id: RecipeId, stock: number): string {
+  const off = stock > 0 ? '' : ' disabled'
+  return `<span class="sell-actions"><button type="button" class="btn" data-sell="${id}" data-count="1"${off}>賣 1 個</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
+}
+
 export function shopPanel(s: GameState): string {
-  return list(
-    Object.values(RECIPES)
-      .filter((r) => isRecipeUnlocked(s, r.id))
-      .map((r) => row(r.name, `售價 ${r.price} 金幣`, `庫存 ${s.products[r.id]}`)),
-    '販售功能即將開放。',
-  )
+  const total = stockValue(s)
+  const rows = Object.values(RECIPES).map((r) => {
+    if (!isRecipeUnlocked(s, r.id)) return row(r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
+    const stock = s.products[r.id]
+    return row(r.name, `售價 ${r.price} 金幣・庫存 ${stock}`, sellButtons(r.id, stock))
+  })
+  const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
+  return `<div class="awning" aria-hidden="true"></div>${list(rows, '把烤好的成品賣給客人，換取金幣。')}${all}`
 }
 
 export function storagePanel(s: GameState): string {
