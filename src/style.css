@@ -446,63 +446,68 @@ textarea {
   background: rgba(90, 52, 24, 0.55);
 }
 
-.list {
+/* 功能面板：卡片式清單 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   margin: 8px 0;
   padding: 0;
   list-style: none;
 }
 
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  padding: 8px 12px;
-  border: 3px solid #7a4a2b;
-  border-radius: 16px;
-  background: #fff;
+.cards-small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.row small {
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 3px solid #7a4a2b;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(122, 74, 43, 0.25);
+  text-align: center;
+}
+
+.item .icon {
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #fff3dc;
+}
+
+.cards-small .icon {
+  width: 52px;
+  height: 52px;
+}
+
+.item small {
   display: block;
 }
 
-.row .icon {
-  flex-shrink: 0;
-  width: 56px;
-  height: 56px;
+/* 同一排卡片高度不同時，按鈕與標籤對齊底部 */
+.item > :last-child {
+  margin-top: auto;
 }
 
-.row-text {
-  flex: 1;
-  min-width: 0;
+.item.is-locked {
+  border-style: dashed;
+  background: #f3e6cd;
+  box-shadow: none;
 }
 
-.row.is-locked .icon {
+.item.is-locked .icon {
   filter: grayscale(0.8);
   opacity: 0.6;
 }
 
-/* 窄螢幕：販售按鈕上下排列，留空間給插圖與文字 */
-@media (max-width: 480px) {
-  .row .icon {
-    width: 46px;
-    height: 46px;
-  }
-
-  .row .sell-actions {
-    flex-direction: column;
-  }
-}
-
-.row.is-locked {
-  border-style: dashed;
-  background: #f3e6cd;
-}
-
 .tag {
-  flex-shrink: 0;
   padding: 2px 10px;
   border-radius: 999px;
   background: #bfe3a8;
@@ -609,10 +614,6 @@ textarea {
   cursor: default;
 }
 
-.row .btn {
-  flex-shrink: 0;
-}
-
 .awning {
   height: 28px;
   margin-top: 8px;
@@ -623,12 +624,45 @@ textarea {
 
 .sell-actions {
   display: flex;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 6px;
 }
 
 .sell-actions .btn {
-  padding: 8px 12px;
+  padding: 8px 10px;
+}
+
+.item .btn {
+  padding-inline: 12px;
+}
+
+/* 手機：圖示縮小；寬的橫向矮螢幕多排一欄 */
+@media (max-width: 480px) {
+  .item .icon {
+    width: 58px;
+    height: 58px;
+  }
+
+  .cards-small .icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 560px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cards-small {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .item .icon {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .btn-block {

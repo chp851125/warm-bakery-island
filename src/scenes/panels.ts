@@ -10,13 +10,13 @@ import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
-function row(icon: string, name: string, detail: string, tag: string, locked = false): string {
+function card(icon: string, name: string, detail: string, tag: string, locked = false): string {
   const side = tag.startsWith('<') ? tag : `<span class="tag">${tag}</span>`
-  return `<li class="row${locked ? ' is-locked' : ''}">${icon}<div class="row-text"><b>${name}</b><small>${detail}</small></div>${side}</li>`
+  return `<li class="item${locked ? ' is-locked' : ''}">${icon}<b>${name}</b><small>${detail}</small>${side}</li>`
 }
 
-function list(rows: string[], note = ''): string {
-  return `${note ? `<p>${note}</p>` : ''}<ul class="list">${rows.join('')}</ul>`
+function cards(items: string[], note = '', extra = ''): string {
+  return `${note ? `<p>${note}</p>` : ''}<ul class="cards${extra}">${items.join('')}</ul>`
 }
 
 function recipeMaterials(materials: Partial<Record<MaterialId, number>>): string {
@@ -31,12 +31,12 @@ function playButton(s: GameState, g: MiniGame): string {
 }
 
 function gameList(s: GameState, games: readonly MiniGame[], note: string): string {
-  return list(
+  return cards(
     games.map((g) => {
       const locked = s.level < g.unlockLevel
-      const detail = `花費 ${g.cost} 金幣，取得${MATERIALS[g.material].name}`
-      if (locked) return row(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
-      return row(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
+      const detail = `花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}`
+      if (locked) return card(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
+      return card(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
     note,
   )
@@ -52,11 +52,11 @@ export function gamePanel(id: MiniGameId, note: string): (s: GameState) => strin
 }
 
 export function dockPanel(s: GameState): string {
-  return list(
+  return cards(
     Object.values(ISLANDS).map((i) => {
-      if (s.level < i.unlockLevel) return row(ISLAND_ICONS[i.id], i.name, i.intro, `Lv.${i.unlockLevel} 解鎖`, true)
+      if (s.level < i.unlockLevel) return card(ISLAND_ICONS[i.id], i.name, i.intro, `Lv.${i.unlockLevel} 解鎖`, true)
       const side = s.island === i.id ? '目前位置' : `<button type="button" class="btn" data-island="${i.id}">搭船</button>`
-      return row(ISLAND_ICONS[i.id], i.name, i.intro, side)
+      return card(ISLAND_ICONS[i.id], i.name, i.intro, side)
     }),
     '搭小船到其他島嶼逛逛。',
   )
@@ -68,10 +68,10 @@ function bakeButton(s: GameState, id: RecipeId): string {
 }
 
 export function ovenPanel(s: GameState): string {
-  return list(
+  return cards(
     Object.values(RECIPES).map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
-      return row(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials),locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
+      return card(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials),locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
     }),
     '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。',
   )
@@ -90,18 +90,18 @@ function offlineNote(): string {
 export function shopPanel(s: GameState): string {
   const total = stockValue(s)
   const rows = Object.values(RECIPES).map((r) => {
-    if (!isRecipeUnlocked(s, r.id)) return row(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
+    if (!isRecipeUnlocked(s, r.id)) return card(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
     const stock = s.products[r.id]
-    return row(RECIPE_ICONS[r.id], r.name,`售價 ${r.price} 金幣・庫存 ${stock}`, sellButtons(r.id, stock))
+    return card(RECIPE_ICONS[r.id], r.name,`售價 ${r.price} 金幣<br>庫存 ${stock}`, sellButtons(r.id, stock))
   })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
-  return `<div class="awning" aria-hidden="true"></div>${list(rows, `把烤好的成品賣給客人，換取金幣。${offlineNote()}`)}${all}`
+  return `<div class="awning" aria-hidden="true"></div>${cards(rows, `把烤好的成品賣給客人，換取金幣。${offlineNote()}`)}${all}`
 }
 
 export function storagePanel(s: GameState): string {
-  const materials = Object.values(MATERIALS).map((m) => row(MATERIAL_ICONS[m.id], m.name, '材料', `×${s.materials[m.id]}`))
+  const materials = Object.values(MATERIALS).map((m) => card(MATERIAL_ICONS[m.id], m.name, '材料', `×${s.materials[m.id]}`))
   const products = Object.values(RECIPES)
     .filter((r) => s.products[r.id] > 0)
-    .map((r) => row(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
-  return `<h3>材料</h3>${list(materials)}<h3>成品</h3>${products.length ? list(products) : '<p>還沒有成品。</p>'}`
+    .map((r) => card(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
+  return `<h3>材料</h3>${cards(materials, '', ' cards-small')}<h3>成品</h3>${products.length ? cards(products, '', ' cards-small') : '<p>還沒有成品。</p>'}`
 }
