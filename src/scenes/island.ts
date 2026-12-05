@@ -5,6 +5,7 @@ import { RECIPES, type RecipeId } from '../data/recipes'
 import { playBaking, playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
+import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
@@ -23,12 +24,12 @@ const SPOTS: readonly Spot[] = [
 ]
 
 // 販售後彈窗保持開啟，回報收入並把焦點放回重繪後的按鈕
-function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
+function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): boolean {
   const target = button.dataset.sell as RecipeId | 'all'
   const count = Number(button.dataset.count)
   const before = getState()
   const next = target === 'all' ? sellAll(before) : sell(before, target, count)
-  if (!next) return
+  if (!next) return false
   const buttons = () => [...dialog.querySelectorAll<HTMLButtonElement>('[data-sell]')]
   const index = buttons().indexOf(button)
   setState(() => next)
@@ -44,14 +45,20 @@ function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): void 
   }
   const sold = target === 'all' ? '全部成品' : `${RECIPES[target].name} ×${count}`
   status.textContent = `賣出${sold}，獲得 ${next.coins - before.coins} 金幣！`
+  return true
 }
 
 function openSpot(spot: Spot): void {
-  const dialog = openModal(spot.name, spot.panel)
+  const customer = spot.id === 'shop' ? createCustomer() : null
+  const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-customer]')
     if (!button) return
-    if (button.dataset.sell) return handleSell(dialog, button)
+    if ('customer' in button.dataset) return customer?.talk(dialog)
+    if (button.dataset.sell) {
+      if (handleSell(dialog, button)) customer?.thank(dialog)
+      return
+    }
     dialog.close()
     const { game, recipe } = button.dataset
     if (game) playMiniGame(game as MiniGameId)
@@ -67,11 +74,13 @@ export function mountIsland(container: HTMLElement): void {
         <div class="island">
           ${ISLAND_BG}
           ${SPOTS.map((s) => `<button type="button" class="spot spot-${s.id}" data-spot="${s.id}">${s.art}<span>${s.name}</span></button>`).join('')}
+          ${islandNpcs()}
         </div>
       </div>
     </main>
   `
   container.querySelector('main')!.prepend(createHud())
+  bindIslandNpcs(container)
   for (const spot of SPOTS) {
     container.querySelector(`[data-spot="${spot.id}"]`)!.addEventListener('click', () => openSpot(spot))
   }

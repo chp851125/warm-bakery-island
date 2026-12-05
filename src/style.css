@@ -171,6 +171,126 @@ body {
   top: 65%;
 }
 
+/* 可愛角色：在建築之間的空地來回走動 */
+.npc {
+  position: absolute;
+  left: var(--x1);
+  top: var(--y1);
+  width: 14%;
+  animation: npc-walk var(--walk) ease-in-out infinite alternate;
+}
+
+.npc:hover,
+.npc:focus-within,
+.npc.is-talking {
+  z-index: 1;
+  animation-play-state: paused;
+}
+
+.npc-body {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.npc-body svg {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 100%;
+  animation: npc-hop 0.6s ease-in-out infinite alternate;
+}
+
+.npc-body:focus-visible {
+  outline: 3px dashed #5a3418;
+  border-radius: 16px;
+}
+
+.bubble {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 10px;
+  border: 3px solid #5a3418;
+  border-radius: 16px;
+  background: #fff;
+  color: #5a3418;
+  font-size: 14px;
+}
+
+.bubble b {
+  display: block;
+  color: #7a4a2b;
+  font-size: 12px;
+}
+
+.npc .bubble {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  width: max-content;
+  max-width: 160px;
+  pointer-events: none;
+}
+
+.npc .bubble:empty {
+  display: none;
+}
+
+.npc-left .bubble {
+  left: 0;
+}
+
+.npc-right .bubble {
+  right: 0;
+}
+
+.customer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.customer .npc-body {
+  flex: 0 0 64px;
+}
+
+.customer .bubble {
+  flex: 1;
+}
+
+@keyframes npc-walk {
+  to {
+    left: var(--x2);
+    top: var(--y2);
+  }
+}
+
+@keyframes npc-hop {
+  from {
+    transform: scale(1.04, 0.96);
+  }
+  to {
+    transform: translateY(-5%) scale(0.98, 1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .npc,
+  .npc-body svg {
+    animation: none;
+  }
+}
+
+/* 矮螢幕（手機橫放）的小舖客人縮小 */
+@media (max-height: 480px) {
+  .customer .npc-body {
+    flex-basis: 44px;
+  }
+}
+
 .modal {
   width: calc(100% - 32px);
   max-height: calc(100% - 32px);
