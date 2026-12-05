@@ -1,11 +1,14 @@
 import { isRecipeUnlocked } from '../core/economy'
 import type { GameState } from '../core/state'
 import { MATERIALS, type MaterialId } from '../data/materials'
-import { MINIGAMES } from '../data/minigames'
+import { MINIGAMES, type MiniGame } from '../data/minigames'
 import { RECIPES } from '../data/recipes'
+import { MINIGAME_MODULES } from '../minigames'
 
+// tag 為純文字時包成標籤，按鈕則直接放入
 function row(name: string, detail: string, tag: string, locked = false): string {
-  return `<li class="row${locked ? ' is-locked' : ''}"><div><b>${name}</b><small>${detail}</small></div><span class="tag">${tag}</span></li>`
+  const side = tag.startsWith('<button') ? tag : `<span class="tag">${tag}</span>`
+  return `<li class="row${locked ? ' is-locked' : ''}"><div><b>${name}</b><small>${detail}</small></div>${side}</li>`
 }
 
 function list(rows: string[], note = ''): string {
@@ -18,11 +21,18 @@ function recipeMaterials(materials: Partial<Record<MaterialId, number>>): string
     .join('、')
 }
 
+function playButton(s: GameState, g: MiniGame): string {
+  const poor = s.coins < g.cost
+  return `<button type="button" class="btn" data-game="${g.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '開始'}</button>`
+}
+
 export function workshopPanel(s: GameState): string {
   return list(
     Object.values(MINIGAMES).map((g) => {
       const locked = s.level < g.unlockLevel
-      return row(g.name, `花費 ${g.cost} 金幣，取得${MATERIALS[g.material].name}`, locked ? `Lv.${g.unlockLevel} 解鎖` : '即將開放', locked)
+      const detail = `花費 ${g.cost} 金幣，取得${MATERIALS[g.material].name}`
+      if (locked) return row(g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
+      return row(g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
     '玩小遊戲收集烘焙材料。',
   )
