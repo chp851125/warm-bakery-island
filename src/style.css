@@ -183,7 +183,7 @@ body {
 .npc:hover,
 .npc:focus-within,
 .npc.is-talking {
-  z-index: 1;
+  z-index: 3; /* 氣泡要蓋過雲 */
   animation-play-state: paused;
 }
 
@@ -277,9 +277,88 @@ body {
   }
 }
 
+/* 島上裝飾動態 */
+.island-bg {
+  pointer-events: none;
+}
+
+.island-clouds {
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.mill-blades {
+  animation: mill-spin 9s linear infinite;
+}
+
+.sway {
+  animation: sway 2.4s ease-in-out infinite alternate;
+}
+
+.bob {
+  animation: bob 1.8s ease-in-out infinite alternate;
+}
+
+.wave {
+  animation: wave-drift 3s ease-in-out infinite alternate;
+}
+
+.cloud {
+  animation: cloud-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes mill-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(3px) rotate(4deg);
+  }
+}
+
+@keyframes wave-drift {
+  from {
+    transform: translateX(-6px);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-16px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .npc,
-  .npc-body svg {
+  .npc-body svg,
+  .mill-blades,
+  .sway,
+  .bob,
+  .wave,
+  .cloud {
     animation: none;
   }
 }
