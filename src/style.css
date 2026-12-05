@@ -1,15 +1,42 @@
+/* 整頁固定不捲動：不出現捲軸、手機不下拉回彈、文字不可反白 */
+html,
 body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
   margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   background: #fff3dc;
   color: #5a3418;
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
+/* 匯出／匯入代碼框仍需能選字 */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+#app {
+  height: 100%;
+}
+
 .island-screen {
+  position: relative;
   box-sizing: border-box;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 520px; /* 矮螢幕（手機橫放）改為整頁捲動 */
+  height: 100%;
+  overflow: hidden;
+  touch-action: pinch-zoom;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -96,6 +123,7 @@ body {
   position: relative;
   width: min(100cqw, 75cqh, 600px);
   aspect-ratio: 3 / 4;
+  container-type: inline-size;
 }
 
 .island-bg {
@@ -127,7 +155,8 @@ body {
 }
 
 .spot span {
-  padding: 4px 12px;
+  font-size: clamp(11px, 4.3cqw, 16px); /* 隨島嶼大小縮放，小畫面不互相蓋住 */
+  padding: 0.25em 0.75em;
   border: 3px solid #5a3418;
   border-radius: 999px;
   background: #fff3dc;
@@ -513,6 +542,7 @@ body {
 }
 
 .overlay {
+  touch-action: pinch-zoom;
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -533,6 +563,8 @@ body {
   max-width: 440px;
   max-height: 100%;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
   padding: 16px;
   border: 3px solid #5a3418;
   border-radius: 24px;
@@ -1066,4 +1098,51 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+}
+
+/* 矮的橫向螢幕（手機橫放）：標題移到左側，讓島嶼用滿高度 */
+@media (max-height: 520px) and (orientation: landscape) {
+  .island-screen {
+    gap: 4px;
+    padding-block: max(6px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-bottom));
+  }
+
+  .island-screen h1 {
+    position: absolute;
+    top: 50%;
+    left: max(12px, env(safe-area-inset-left));
+    max-width: 5em;
+    font-size: 22px;
+  }
+}
+
+/* 自訂捲軸 */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+::-webkit-scrollbar-track {
+  margin-block: 16px; /* 避開彈窗圓角 */
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: #f0a95b padding-box;
+  box-shadow: inset 0 0 0 2px #7a4a2b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #e87d5a;
+}
+
+/* Firefox：Chromium 若設了標準屬性會蓋掉上面的樣式，所以要分開 */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #f0a95b transparent;
+  }
 }
