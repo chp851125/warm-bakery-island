@@ -5,13 +5,220 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 }
 
-.title-screen {
-  min-height: 100vh;
+.island-screen {
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 520px; /* 矮螢幕（手機橫放）改為整頁捲動 */
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: linear-gradient(#cfeaf2, #9fd3e0);
+}
+
+.island-screen h1 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(22px, 5vh, 36px);
+}
+
+/* 右側留白給固定的設定按鈕 */
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  padding-right: 92px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 3px solid #5a3418;
+  border-radius: 999px;
+  background: #fff3dc;
+}
+
+.chip svg {
+  width: 22px;
+  height: 22px;
+}
+
+.exp {
+  position: relative;
+  width: 110px;
+  height: 18px;
+  overflow: hidden;
+  border: 3px solid #7a4a2b;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.exp-fill {
+  height: 100%;
+  background: #f7c873;
+  transition: width 0.3s;
+}
+
+.exp span {
+  position: absolute;
+  inset: 0;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 島嶼固定 3:4，依剩餘空間的寬或高縮放 */
+.island-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.island {
+  position: relative;
+  width: min(100cqw, 75cqh, 600px);
+  aspect-ratio: 3 / 4;
+}
+
+.island-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.spot {
+  position: absolute;
+  width: 38%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #5a3418;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.15s;
+}
+
+.spot svg {
+  width: 100%;
+}
+
+.spot span {
+  padding: 4px 12px;
+  border: 3px solid #5a3418;
+  border-radius: 999px;
+  background: #fff3dc;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .spot:hover {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+.spot:active {
+  transform: scale(0.96);
+}
+
+.spot:focus-visible {
+  outline: 3px dashed #5a3418;
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+
+.spot-oven {
+  left: 29%;
+  top: 14%;
+  width: 42%;
+}
+
+.spot-workshop {
+  left: 11%;
+  top: 42%;
+}
+
+.spot-shop {
+  right: 11%;
+  top: 42%;
+}
+
+.spot-storage {
+  left: 31%;
+  top: 65%;
+}
+
+.modal {
+  width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  color: #5a3418;
+}
+
+.modal::backdrop {
+  background: rgba(90, 52, 24, 0.55);
+}
+
+.list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 3px solid #7a4a2b;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.row small {
+  display: block;
+}
+
+.row.is-locked {
+  border-style: dashed;
+  background: #f3e6cd;
+}
+
+.tag {
+  flex-shrink: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #bfe3a8;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.is-locked .tag {
+  background: #f7c873;
 }
 
 .btn {
