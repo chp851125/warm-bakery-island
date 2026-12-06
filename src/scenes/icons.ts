@@ -102,6 +102,22 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   honeyFlower: icon(`
     <g fill="#f6a5c0"><circle cx="32" cy="15" r="11"/><circle cx="49" cy="28" r="11"/><circle cx="43" cy="49" r="11"/><circle cx="21" cy="49" r="11"/><circle cx="15" cy="28" r="11"/></g>
     <circle cx="32" cy="33" r="18" fill="#f7c873"/>${face(32, 31)}`),
+  ovenBell: icon(`
+    <path d="M10 46q2-28 22-32q20 4 22 32Z" fill="#f7c873"/>
+    <rect x="6" y="46" width="52" height="9" rx="4.5" fill="#f0a95b"/>
+    <path d="M6 14l7 5M58 14l-7 5M32 4v6" fill="none"/>${face(32, 34)}`),
+  riverDodge: icon(`
+    <path d="M4 40q14-8 28 0t28 0v18H4Z" fill="#7a4a2b"/>
+    <path d="M10 26h44q-4 22-22 22T10 26Z" fill="#f0a95b"/>
+    <path d="M32 26V8l14 12Z" fill="#fff3dc"/>${face(32, 32)}`),
+  eggCount: icon(`
+    <path d="M6 40q0 16 26 16t26-16Z" fill="#c98f56"/>
+    <path d="M32 8c9 0 16 14 16 22 0 8-7 12-16 12s-16-4-16-12C16 22 23 8 32 8Z" fill="#fff"/>${face(32, 28)}`),
+  berryOdd: icon(`
+    <path d="M17 58C8 54 2 45 3 36q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#e87d5a"/>
+    <path d="M47 58c-9-4-15-13-14-22q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#f4b39c"/>
+    <path d="M10 29l6-2-1-6 5 4 5-4-1 6 6 2q-10 5-20 0Z" fill="#6fae52"/>
+    <path d="M40 29l6-2-1-6 5 4 5-4-1 6 6 2q-10 5-20 0Z" fill="#6fae52"/>${face(17, 42)}`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {

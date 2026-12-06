@@ -14,6 +14,10 @@ export type MiniGameId =
   | 'pipingMemory'
   | 'milkMix'
   | 'honeyFlower'
+  | 'ovenBell'
+  | 'riverDodge'
+  | 'eggCount'
+  | 'berryOdd'
 
 export interface MiniGame {
   id: MiniGameId
@@ -43,6 +47,10 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   pipingMemory: { id: 'pipingMemory', island: 'berry', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
   milkMix: { id: 'milkMix', island: 'farm', name: '牛奶裝桶', unlockLevel: 4, cost: 20, material: 'milk', baseAmount: 2, expFail: 5, expSuccess: 9 },
   honeyFlower: { id: 'honeyFlower', island: 'cocoa', name: '採花蜜', unlockLevel: 6, cost: 20, material: 'honey', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  ovenBell: { id: 'ovenBell', island: 'home', name: '烤爐叮叮鈴', unlockLevel: 2, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 6 },
+  riverDodge: { id: 'riverDodge', island: 'cocoa', name: '巧克力河閃石頭', unlockLevel: 5, cost: 30, material: 'chocolate', baseAmount: 4, expFail: 7, expSuccess: 14, hard: true },
+  eggCount: { id: 'eggCount', island: 'farm', name: '數數小雞蛋', unlockLevel: 5, cost: 20, material: 'egg', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  berryOdd: { id: 'berryOdd', island: 'berry', name: '找不同草莓', unlockLevel: 6, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -197,4 +205,48 @@ export const HONEY_PARAMS = {
   columns: 4,
   flowers: 12, // 一片花田的朵數，採完換下一片
   penaltyMs: 1500, // 點錯扣的時間
+} as const
+
+// 烤爐叮叮鈴：小鈴隨機響起，在時限內點下去
+export const BELL_PARAMS = {
+  rounds: 6,
+  goalCount: 4, // 叮到幾次算成功
+  minWaitMs: 1200,
+  maxWaitMs: 3200,
+  windowMs: 700, // 響起後多久內點才算數
+} as const
+
+// 巧克力河閃石頭：位置、高度單位為遊戲區的百分比（0–100）
+export const DODGE_PARAMS = {
+  durationMs: 20000,
+  lanes: 3,
+  lives: 3,
+  spawnMs: 800, // 石頭出現間隔，隨時間縮短
+  fallMs: 1800, // 從頂端落到底部的時間
+  hitY: 70, // 小船所在高度（石頭經過此區間且同水道算撞到）
+  maxFrameMs: 50,
+} as const
+
+// 數數小雞蛋：雞窩亮起幾顆蛋，記住後選出數量
+export const EGG_COUNT_PARAMS = {
+  rounds: 8,
+  goalCount: 6, // 答對幾回合算成功
+  columns: 4,
+  rows: 2,
+  startEggs: 2, // 蛋數從這裡開始，每兩回合上限加 1
+  maxEggs: 7,
+  showMs: 1300, // 蛋顯示多久（隨回合略縮短）
+} as const
+
+// 找不同草莓：一堆草莓裡點出顏色不同的那顆；亮度差單位為 %
+export const BERRY_ODD_PARAMS = {
+  durationMs: 25000,
+  goalCount: 10, // 找到幾次算成功
+  startSize: 2, // 每邊幾顆，每 growEvery 次加 1 直到 maxSize
+  maxSize: 5,
+  growEvery: 2,
+  startDiff: 22,
+  minDiff: 7,
+  diffStep: 2,
+  penaltyMs: 1500,
 } as const
