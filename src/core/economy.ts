@@ -1,3 +1,4 @@
+import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { ISLANDS, type IslandId } from '../data/islands'
 import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
@@ -31,9 +32,9 @@ export function claimLevelRewards(s: GameState): GameState {
   return { ...s, gems, rewardedLevel: s.level }
 }
 
-// (from, to] 等級區間內新解鎖的小遊戲、配方與島嶼名稱
+// (from, to] 等級區間內新解鎖的小遊戲、配方、島嶼與裝飾名稱
 export function unlockedBetween(from: number, to: number): string[] {
-  return [...Object.values(MINIGAMES), ...Object.values(RECIPES), ...Object.values(ISLANDS)]
+  return [...Object.values(MINIGAMES), ...Object.values(RECIPES), ...Object.values(ISLANDS), ...Object.values(DECORATIONS)]
     .filter((item) => item.unlockLevel > from && item.unlockLevel <= to)
     .map((item) => item.name)
 }
@@ -42,6 +43,13 @@ export function unlockedBetween(from: number, to: number): string[] {
 export function travel(s: GameState, id: IslandId): GameState | null {
   if (s.island === id || s.level < ISLANDS[id].unlockLevel) return null
   return { ...s, island: id }
+}
+
+// 買裝飾：未解鎖、金幣不足或已擁有時回傳 null
+export function buyDecoration(s: GameState, id: DecorationId): GameState | null {
+  const { unlockLevel, price } = DECORATIONS[id]
+  if (s.decorations.includes(id) || s.level < unlockLevel || s.coins < price) return null
+  return addCoins({ ...s, decorations: [...s.decorations, id] }, -price)
 }
 
 export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {
@@ -78,7 +86,11 @@ export function startBaking(s: GameState, recipeId: RecipeId): GameState | null 
 export function finishBaking(s: GameState, recipeId: RecipeId, success: boolean): GameState {
   const { baseYield, expSuccess, expFail } = BAKING_PARAMS
   const amount = success ? Math.floor(baseYield * SUCCESS_MULTIPLIER) : baseYield
-  const baked = { ...s, products: { ...s.products, [recipeId]: s.products[recipeId] + amount } }
+  const baked = {
+    ...s,
+    products: { ...s.products, [recipeId]: s.products[recipeId] + amount },
+    baked: { ...s.baked, [recipeId]: s.baked[recipeId] + amount },
+  }
   return addExp(baked, success ? expSuccess : expFail)
 }
 

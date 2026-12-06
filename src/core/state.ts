@@ -1,3 +1,4 @@
+import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { ISLANDS, type IslandId } from '../data/islands'
 import { MAX_LEVEL } from '../data/levels'
 import { MATERIALS, type MaterialId } from '../data/materials'
@@ -16,6 +17,8 @@ export interface GameState {
   products: Record<RecipeId, number> // 已烘焙、尚未賣出的成品庫存
   island: IslandId // 目前所在的島
   orders: Order[] // 訂單板上的客人訂單
+  baked: Record<RecipeId, number> // 圖鑑：各麵包累計烘焙數量
+  decorations: DecorationId[] // 已買下並擺在主島的裝飾
 }
 
 function zeroRecord<K extends string>(source: Record<K, unknown>): Record<K, number> {
@@ -33,6 +36,8 @@ export function createDefaultState(): GameState {
     products: zeroRecord(RECIPES),
     island: 'home',
     orders: [],
+    baked: zeroRecord(RECIPES),
+    decorations: [],
   })
 }
 
@@ -72,10 +77,23 @@ function toOrders(value: unknown, level: number): Order[] {
   return orders
 }
 
+// 舊存檔沒有圖鑑紀錄，手上的庫存視為烤過
+function toBaked(value: unknown, products: Record<RecipeId, number>): Record<RecipeId, number> {
+  const baked = normalizeRecord(value, zeroRecord(RECIPES))
+  for (const id of Object.keys(baked) as RecipeId[]) baked[id] = Math.max(baked[id], products[id])
+  return baked
+}
+
+function toDecorations(value: unknown): DecorationId[] {
+  const list: unknown[] = Array.isArray(value) ? value : []
+  return Object.values(DECORATIONS).map((d) => d.id).filter((id) => list.includes(id))
+}
+
 export function normalizeState(raw: unknown): GameState {
   const base = createDefaultState()
   if (!isObject(raw)) return base
   const level = Math.min(MAX_LEVEL, Math.max(1, toCount(raw.level, base.level)))
+  const products = normalizeRecord(raw.products, base.products)
   // 舊存檔沒有 rewardedLevel，讀取時補發已達成的里程碑
   return fillOrders(claimLevelRewards({
     coins: toCount(raw.coins, base.coins),
@@ -84,9 +102,11 @@ export function normalizeState(raw: unknown): GameState {
     exp: toCount(raw.exp, base.exp),
     rewardedLevel: Math.max(1, toCount(raw.rewardedLevel, base.rewardedLevel)),
     materials: normalizeRecord(raw.materials, base.materials),
-    products: normalizeRecord(raw.products, base.products),
+    products,
     island: toIsland(raw.island, level),
     orders: toOrders(raw.orders, level),
+    baked: toBaked(raw.baked, products),
+    decorations: toDecorations(raw.decorations),
   }))
 }
 
