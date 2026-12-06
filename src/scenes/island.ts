@@ -11,11 +11,11 @@ import { levelUpNotice, playBaking, playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
-import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
+import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
 import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
+import { starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -35,9 +35,6 @@ const DOCK_SPOT: Spot = { id: 'dock', name: '碼頭', art: '', panel: dockPanel 
 // 畫面下方的工具列，不佔島上空間
 const TOOLS: readonly (Spot & { label: string })[] = [
   { id: 'guide', label: '找材料', name: '材料去哪找', art: '', panel: guidePanel },
-  { id: 'codex', label: '圖鑑', name: '麵包圖鑑', art: '', panel: codexPanel },
-  { id: 'decor', label: '佈置', name: '島嶼佈置', art: '', panel: decorPanel },
-  { id: 'gems', label: '粉鑽店', name: '粉鑽商店', art: '', panel: gemShopPanel },
 ]
 
 const SCENES: Readonly<Record<IslandId, Scene>> = {
@@ -49,6 +46,9 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'shop', name: '麵包小舖', art: SHOP_ART, panel: shopPanel },
       { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
       { id: 'orders', name: '訂單板', art: ORDER_BOARD_ART, panel: ordersPanel },
+      { id: 'gems', name: '粉鑽商店', art: GEM_ART, panel: gemShopPanel },
+      { id: 'codex', name: '麵包圖鑑', art: CODEX_ART, panel: codexPanel },
+      { id: 'decor', name: '島嶼佈置', art: DECOR_ART, panel: decorPanel },
     ],
   },
   cocoa: {
@@ -154,11 +154,15 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars]')
     if (!button) return
     if (button.dataset.filter) {
       setFilter(button.dataset.panel!, button.dataset.filter)
       dialog.dispatchEvent(new Event('refresh'))
+      return
+    }
+    if (button.dataset.stars) {
+      openModal('熟練度星級', starsPanel(button.dataset.stars as RecipeId))
       return
     }
     if ('customer' in button.dataset) return customer?.talk(dialog)

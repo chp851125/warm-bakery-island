@@ -48,3 +48,28 @@ export const STORAGE_ART = building(`
   <path d="M68 94q-8-34 10-46l-4-12h22l-4 12q18 12 10 46Z" fill="#fff3dc"/>
   <path d="M78 48h14M78 70q7 8 14 0" fill="none"/>
   <rect x="28" y="26" width="30" height="26" rx="4" fill="#f7c873"/>`)
+
+// 粉鑽店：粉紅水晶小屋
+export const GEM_ART = building(`
+  <path d="M18 94V50h84v44Z" fill="#fff3dc"/>
+  <path d="M10 52L60 18l50 34Z" fill="#f6a5c0"/>
+  <path d="M60 4l12 12l-12 14l-12-14Z" fill="#cfeaf2"/><path d="M48 16h24M60 4v26" fill="none" stroke-width="2"/>
+  <path d="M46 94V70a14 14 0 0 1 28 0v24Z" fill="#7a4a2b"/>
+  <path d="M26 64l6-8l6 8l-6 8Z" fill="#cfeaf2" stroke-width="2"/><path d="M82 64l6-8l6 8l-6 8Z" fill="#f6a5c0" stroke-width="2"/>`)
+
+// 圖鑑館：書本造型的小屋
+export const CODEX_ART = building(`
+  <path d="M14 92V40q46-16 92 0v52Z" fill="#d9a066"/>
+  <path d="M60 30v62" fill="none"/>
+  <path d="M22 46q20-8 34 0v38q-14-8-34 0Zm42 0q14-8 34 0v38q-20-8-34 0Z" fill="#fff3dc"/>
+  <path d="M28 56q12-4 22 0M28 66q12-4 22 0M70 56q12-4 22 0M70 66q12-4 22 0" fill="none" stroke-width="2"/>
+  <circle cx="60" cy="20" r="11" fill="#f7c873"/><path d="M60 14v7l5 3" fill="none" stroke-width="2"/>`)
+
+// 佈置工坊：花盆與小鏟子
+export const DECOR_ART = building(`
+  <path d="M16 94V56h88v38Z" fill="#bfe3a8"/>
+  <path d="M10 58L60 22l50 36Z" fill="#e87d5a"/>
+  <path d="M44 94V74a16 16 0 0 1 32 0v20Z" fill="#a8704a"/>
+  <g fill="#f6a5c0"><circle cx="30" cy="50" r="6"/><circle cx="90" cy="50" r="6"/></g>
+  <g fill="#f7c873"><circle cx="30" cy="50" r="2.5" stroke="none"/><circle cx="90" cy="50" r="2.5" stroke="none"/></g>
+  <path d="M86 90l18-30" fill="none" stroke-width="5"/><path d="M98 54l10-2l-2 12Z" fill="#cfeaf2"/>`)
