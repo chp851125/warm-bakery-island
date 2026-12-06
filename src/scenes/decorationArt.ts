@@ -37,6 +37,13 @@ const ART: Readonly<Record<DecorationId, string>> = {
     <path d="M0 2v-30" fill="none" stroke-width="5"/>
     <circle cy="-42" r="17" fill="#ffdd55" opacity=".3" stroke="none"/>
     <path d="M0-56l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z" fill="#ffdd55"/>`,
+  sunflower: `<path d="M0 2v-30" fill="none" stroke-width="4"/><path d="M0-12q-12-2-12-10q10 0 12 10ZM0-8q12-2 12-10q-10 0-12 10Z" fill="#8fcf7e" stroke-width="2"/><g class="sway"><circle cy="-36" r="13" fill="#ffdd55"/><circle cy="-36" r="6" fill="#7a4a2b"/></g>`,
+  signpost: `<path d="M0 2v-44" fill="none" stroke-width="6"/><path d="M-4-38h22l6 6l-6 6H-4Z" fill="#f0a95b"/><path d="M4-22h-22l-6 6l6 6H4Z" fill="#d9a066"/>`,
+  picnic: `<path d="M-26-2l6-14h40l6 14Z" fill="#e87d5a"/><path d="M-14-14l-3 12M0-14v12M14-14l3 12" fill="none" stroke="#fff3dc" stroke-width="3"/><circle cx="-6" cy="-18" r="6" fill="#f0a95b"/><circle cx="10" cy="-19" r="5" fill="#f6a5c0"/>`,
+  scarecrow: `<path d="M0 2v-38M-20-24h40" fill="none" stroke-width="5"/><circle cy="-42" r="10" fill="#f7dca0"/><path d="M-12-48q12-14 24 0Z" fill="#f0a95b"/><circle cx="-3" cy="-42" r="1.5" fill="#5a3418"/><circle cx="3" cy="-42" r="1.5" fill="#5a3418"/>`,
+  pond: `<ellipse cy="-4" rx="28" ry="11" fill="#cfeaf2"/><ellipse cx="-8" cy="-5" rx="7" ry="3" fill="#8fcf7e" stroke-width="2"/><g class="bob"><circle cx="-8" cy="-12" r="5" fill="#8fcf7e" stroke-width="2"/></g>`,
+  crystalTree: `<path d="M-4 2v-18h8v18Z" fill="#a8704a"/><path d="M0-60l14 22l-8 20H-6l-8-20Z" fill="#cfeaf2"/><path d="M-14-38l-12 10l8 12ZM14-38l12 10l-8 12Z" fill="#f6a5c0" stroke-width="2"/>`,
+  starTent: `<path d="M-28 2L0-40L28 2Z" fill="#5a5ea0"/><path d="M-6 2l6-20l6 20Z" fill="#fff3dc" stroke-width="2"/><path d="M-12-14l2 4l4 1l-3 3l1 4l-4-2l-4 2l1-4l-3-3l4-1Z" fill="#ffdd55" stroke-width="1.5"/>`,
 }
 
 export function decorationLayer(owned: readonly DecorationId[]): string {

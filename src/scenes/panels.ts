@@ -19,16 +19,19 @@ import { FOOT_MARK } from '../ui/modal'
 // extra 放卡片右側（熟練度星級欄）
 function card(icon: string, name: string, detail: string, tag: string, locked = false, extra = ''): string {
   const side = tag.startsWith('<') ? tag : `<span class="tag">${tag}</span>`
-  const cls = `item${locked ? ' is-locked' : ''}${extra ? ' has-stars' : ''}`
-  return `<li class="${cls}">${icon}<b>${name}</b><small>${detail}</small>${side}${extra}</li>`
+  return `<li class="item${locked ? ' is-locked' : ''}">${icon}<b>${name}</b>${extra}<small>${detail}</small>${side}</li>`
 }
 
 // 分類篩選：目前選項只存在畫面上，不進存檔
 type Filter = 'all' | 'bread' | 'cake' | 'ready'
+type StarFilter = 'any' | 's0' | 's12' | 's34' | 's5'
 const filters: Record<'oven' | 'shop', Filter> = { oven: 'all', shop: 'all' }
+const starFilters: Record<'oven' | 'shop', StarFilter> = { oven: 'any', shop: 'any' }
 
 export function setFilter(panel: string, value: string): void {
-  if (panel in filters) filters[panel as 'oven' | 'shop'] = value as Filter
+  if (!(panel in filters)) return
+  if (value.startsWith('s') && value !== 'all') starFilters[panel as 'oven' | 'shop'] = value as StarFilter
+  else filters[panel as 'oven' | 'shop'] = value as Filter
 }
 
 function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
@@ -36,27 +39,42 @@ function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
   const chips = options.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${filters[panel] === v}">${label}</button>`,
   )
-  return `<div class="filters" role="group" aria-label="分類">${chips.join('')}</div>`
+  const starOptions: [StarFilter, string][] = [['any', '任何星'], ['s0', '無星'], ['s12', '1–2★'], ['s34', '3–4★'], ['s5', '滿星']]
+  const starChips = starOptions.map(
+    ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${starFilters[panel] === v}">${label}</button>`,
+  )
+  return `<div class="filters" role="group" aria-label="分類">${chips.join('')}<span class="filter-gap"></span>${starChips.join('')}</div>`
 }
 
-function matches(panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
+const STAR_RANGE: Record<StarFilter, [number, number]> = { any: [0, 5], s0: [0, 0], s12: [1, 2], s34: [3, 4], s5: [5, 5] }
+
+function matches(s: GameState, panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
   const f = filters[panel]
-  return f === 'all' || (f === 'ready' ? ready : r.type === f)
+  const [lo, hi] = STAR_RANGE[starFilters[panel]]
+  const stars = masteryStars(s, r.id)
+  return (f === 'all' || (f === 'ready' ? ready : r.type === f)) && stars >= lo && stars <= hi
 }
 
-// 各星級售價一覽（目前星數標亮）
+// 卡片上只放五顆星，有星數才亮；點下去才開星級視窗
 function starColumn(s: GameState, id: RecipeId): string {
   const n = masteryStars(s, id)
-  const rows = MASTERY.thresholds.map((_, i) => {
-    const star = i + 1
-    return `<li class="${star <= n ? 'on' : ''}${star === n ? ' cur' : ''}">${star}★ ${priceAtStars(id, star)}</li>`
-  })
-  return `<ul class="star-col" aria-label="熟練度 ${n} 星">${rows.join('')}</ul>`
+  const stars = [1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'on' : ''}">★</span>`).join('')
+  return `<button type="button" class="star-btn" data-stars="${id}" aria-label="${RECIPES[id].name}熟練度 ${n} 星，點開看詳情">${stars}</button>`
 }
 
-function nextStarNote(s: GameState, id: RecipeId): string {
-  const left = bakesToNextStar(s, id)
-  return left === null ? '熟練度已滿星！' : `再烤 ${left} 個升星（售價 ${priceAtStars(id, masteryStars(s, id) + 1)}）`
+// 星級視窗：各星級售價、目前星數、還差幾次升星
+export function starsPanel(id: RecipeId): (s: GameState) => string {
+  return (s) => {
+    const n = masteryStars(s, id)
+    const left = bakesToNextStar(s, id)
+    const rows = MASTERY.thresholds.map((need, i) => {
+      const star = i + 1
+      return `<li class="item star-row${star <= n ? ' is-on' : ''}"><b>${'★'.repeat(star)}</b><small>累計烘焙 ${need} 個</small><span class="tag">售價 ${priceAtStars(id, star)}</span></li>`
+    })
+    const base = `<li class="item star-row${n === 0 ? ' is-on' : ''}"><b>☆ 無星</b><small>剛開始學</small><span class="tag">售價 ${priceAtStars(id, 0)}</span></li>`
+    const note = left === null ? '熟練度已滿星，太厲害了！' : `已烤 ${s.baked[id]} 個，再烤 ${left} 個升到 ${n + 1} 星（售價 ${priceAtStars(id, n + 1)}）。`
+    return `<div class="star-hero">${RECIPE_ICONS[id]}<p>${note}</p></div><ul class="star-table">${base}${rows.join('')}</ul>`
+  }
 }
 
 function cards(items: string[], note = '', extra = ''): string {
@@ -145,11 +163,11 @@ function bakeButton(s: GameState, id: RecipeId): string {
 
 export function ovenPanel(s: GameState): string {
   const rows = Object.values(RECIPES)
-    .filter((r) => matches('oven', r, isRecipeUnlocked(s, r.id) && canCraft(s, r.id)))
+    .filter((r) => matches(s, 'oven', r, isRecipeUnlocked(s, r.id) && canCraft(s, r.id)))
     .map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
       if (locked) return card(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials), `Lv.${r.unlockLevel} 解鎖`, true)
-      const detail = `${recipeMaterials(r.materials)}<br>${nextStarNote(s, r.id)}${shortageNote(s, r.materials)}`
+      const detail = `${recipeMaterials(r.materials)}${shortageNote(s, r.materials)}`
       return card(RECIPE_ICONS[r.id], r.name, detail, bakeButton(s, r.id), false, starColumn(s, r.id))
     })
   const body = rows.length ? cards(rows, '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。') : '<p>這個分類現在沒有可烘焙的麵包。</p>'
@@ -164,11 +182,11 @@ function sellButtons(id: RecipeId, stock: number): string {
 export function shopPanel(s: GameState): string {
   const total = stockValue(s)
   const rows = Object.values(RECIPES)
-    .filter((r) => matches('shop', r, s.products[r.id] > 0))
+    .filter((r) => matches(s, 'shop', r, s.products[r.id] > 0))
     .map((r) => {
       if (!isRecipeUnlocked(s, r.id)) return card(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
       const stock = s.products[r.id]
-      const detail = `售價 ${unitPrice(s, r.id)} 金幣<br>庫存 ${stock}<br>${nextStarNote(s, r.id)}`
+      const detail = `售價 ${unitPrice(s, r.id)} 金幣<br>庫存 ${stock}`
       return card(RECIPE_ICONS[r.id], r.name, detail, sellButtons(r.id, stock), false, starColumn(s, r.id))
     })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
@@ -202,7 +220,7 @@ export function codexPanel(s: GameState): string {
   const found = recipes.filter((r) => s.baked[r.id] > 0).length
   const rows = recipes.map((r) => {
     const count = s.baked[r.id]
-    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${unitPrice(s, r.id)} 金幣<br>${nextStarNote(s, r.id)}`, `累計烤了 ${count} 個`, false, starColumn(s, r.id))
+    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${unitPrice(s, r.id)} 金幣`, `累計烤了 ${count} 個`, false, starColumn(s, r.id))
     const unknown = `<span class="silhouette">${RECIPE_ICONS[r.id]}</span>`
     const locked = !isRecipeUnlocked(s, r.id)
     return card(unknown, '？？？', locked ? '還不會做這個配方' : '到火山烤爐烤一次就能收錄', locked ? `Lv.${r.unlockLevel} 解鎖` : '尚未收錄', true)

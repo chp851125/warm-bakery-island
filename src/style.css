@@ -1457,35 +1457,29 @@ textarea {
   }
 }
 
-/* 自訂捲軸 */
-::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+/* 隱藏捲軸：仍可滾輪、觸控與滑鼠拖曳捲動 */
+* {
+  scrollbar-width: none;
 }
 
-::-webkit-scrollbar-track {
-  margin-block: 16px; /* 避開彈窗圓角 */
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* 全站不可反白（輸入框除外） */
+* {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+::selection {
   background: transparent;
 }
 
-::-webkit-scrollbar-thumb {
-  min-height: 32px;
-  border: 3px solid transparent;
-  border-radius: 999px;
-  background: #f0a95b padding-box;
-  box-shadow: inset 0 0 0 2px #7a4a2b;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: #e87d5a;
-}
-
-/* Firefox：Chromium 若設了標準屬性會蓋掉上面的樣式，所以要分開 */
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: #f0a95b transparent;
-  }
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* 牛奶裝桶 */
@@ -1637,7 +1631,7 @@ textarea {
 
 .chip {
   min-height: 36px;
-  padding: 4px 14px;
+  padding: 4px 10px;
   border: 3px solid #7a4a2b;
   border-radius: 999px;
   background: #fff;
@@ -1653,41 +1647,77 @@ textarea {
   box-shadow: 0 3px 0 rgba(122, 74, 43, 0.35);
 }
 
-/* 熟練度：卡片右側直式星級，每顆星旁標示該星級售價 */
-.item.has-stars {
-  position: relative;
-  padding-right: 46px;
+/* 熟練度：卡片只放一排星星（有星數才亮），點開看詳情 */
+.star-btn {
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
-.star-col {
-  position: absolute;
-  top: 8px;
-  right: 6px;
+.star-btn span {
+  color: #e3d3b0;
+}
+
+.star-btn span.on {
+  color: #f0a020;
+  text-shadow: 0 1px 0 #7a4a2b;
+}
+
+.star-btn:active {
+  transform: scale(0.94);
+}
+
+.filter-gap {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.star-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.star-hero .icon {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+
+.star-table {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin: 0;
+  gap: 6px;
+  margin: 8px 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
-  line-height: 1.1;
-  text-align: left;
 }
 
-.star-col li {
-  color: #c9b48e;
-  white-space: nowrap;
+.star-row {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #f3e6cd;
+  box-shadow: none;
 }
 
-.star-col li.on {
+.star-row.is-on {
+  background: #fff;
+}
+
+.star-row.is-on b {
   color: #d9822b;
 }
 
-.star-col li.cur {
-  padding: 0 3px;
-  border-radius: 8px;
-  background: #f7c873;
-  color: #5a3418;
+.star-row small {
+  flex: 1;
 }
 
 .item small {
@@ -1899,3 +1929,22 @@ textarea {
 .maze-svg { display: block; width: 100%; border: 3px solid #7a4a2b; border-radius: 12px; background: #fff3dc; }
 .maze-bee { transition: transform 0.08s; }
 .maze-keys { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
+
+/* 主島新增建築：粉鑽店、圖鑑館、佈置工坊 */
+.spot-gems {
+  right: 7%;
+  top: 20%;
+  width: 21%;
+}
+
+.spot-codex {
+  left: 66%;
+  top: 59%;
+  width: 20%;
+}
+
+.spot-decor {
+  left: 40%;
+  top: 41%;
+  width: 20%;
+}
