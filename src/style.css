@@ -16,7 +16,9 @@ body {
   -webkit-tap-highlight-color: transparent;
   background: #fff3dc;
   color: #5a3418;
-  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  font-family: "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", "Yu Gothic UI", "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 /* 匯出／匯入代碼框仍需能選字 */
@@ -1579,4 +1581,115 @@ textarea {
 
 .berry-cell {
   background: #bfe3a8;
+}
+
+/* 面板彈窗：標題與底部固定，中間內容區捲動 */
+.panel-modal[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-modal .dialog-head {
+  flex: none;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.panel-body.is-dragging {
+  cursor: grabbing;
+}
+
+.panel-foot {
+  flex: none;
+}
+
+.panel-foot:not(:empty) {
+  padding-top: 8px;
+}
+
+.panel-status {
+  flex: none;
+}
+
+.panel-status:empty {
+  display: none;
+}
+
+/* 分類篩選列：捲動時停在內容區頂端 */
+.filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+  background: #fff3dc;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 3px solid #7a4a2b;
+  border-radius: 999px;
+  background: #fff;
+  color: #5a3418;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chip[aria-pressed="true"] {
+  background: #f7c873;
+  box-shadow: 0 3px 0 rgba(122, 74, 43, 0.35);
+}
+
+/* 熟練度：卡片右側直式星級，每顆星旁標示該星級售價 */
+.item.has-stars {
+  position: relative;
+  padding-right: 46px;
+}
+
+.star-col {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.star-col li {
+  color: #c9b48e;
+  white-space: nowrap;
+}
+
+.star-col li.on {
+  color: #d9822b;
+}
+
+.star-col li.cur {
+  padding: 0 3px;
+  border-radius: 8px;
+  background: #f7c873;
+  color: #5a3418;
+}
+
+.item small {
+  font-size: 14px;
 }
