@@ -24,9 +24,9 @@ function card(icon: string, name: string, detail: string, tag: string, locked = 
 
 // 分類篩選：目前選項只存在畫面上，不進存檔
 type Filter = 'all' | 'bread' | 'cake' | 'ready'
-type StarFilter = 'any' | 's0' | 's1' | 's2' | 's3' | 's4' | 's5'
 const filters: Record<'oven' | 'shop', Filter> = { oven: 'all', shop: 'all' }
-const starFilters: Record<'oven' | 'shop', StarFilter> = { oven: 'any', shop: 'any' }
+// 星級篩選是多選：空集合＝不限
+const starFilters: Record<'oven' | 'shop', Set<number>> = { oven: new Set(), shop: new Set() }
 
 // 材料查詢的篩選：全部／某座島／魔法（粉鑽商店）
 let guideFilter = 'all'
@@ -37,8 +37,11 @@ export function setFilter(panel: string, value: string): void {
     return
   }
   if (!(panel in filters)) return
-  if (value.startsWith('s') && value !== 'all') starFilters[panel as 'oven' | 'shop'] = value as StarFilter
-  else filters[panel as 'oven' | 'shop'] = value as Filter
+  const key = panel as 'oven' | 'shop'
+  if (value.startsWith('star')) {
+    const n = Number(value.slice(4))
+    if (!starFilters[key].delete(n)) starFilters[key].add(n)
+  } else filters[key] = value as Filter
 }
 
 function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
@@ -46,19 +49,16 @@ function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
   const chips = options.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${filters[panel] === v}">${label}</button>`,
   )
-  const starOptions: [StarFilter, string][] = [['any', '任何星'], ['s0', '無星'], ['s1', '1★'], ['s2', '2★'], ['s3', '3★'], ['s4', '4★'], ['s5', '5★']]
-  const starChips = starOptions.map(
-    ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${starFilters[panel] === v}">${label}</button>`,
+  const starChips = [0, 1, 2, 3, 4, 5].map(
+    (n) => `<button type="button" class="chip chip-star" data-filter="star${n}" data-panel="${panel}" aria-pressed="${starFilters[panel].has(n)}">${n}星</button>`,
   )
-  return `<div class="filters" role="group" aria-label="分類">${chips.join('')}<span class="filter-gap"></span>${starChips.join('')}</div>`
+  return `<div class="filters" role="group" aria-label="分類與星級">${chips.join('')}${starChips.join('')}</div>`
 }
-
 
 function matches(s: GameState, panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
   const f = filters[panel]
   const sf = starFilters[panel]
-  const stars = masteryStars(s, r.id)
-  return (f === 'all' || (f === 'ready' ? ready : r.type === f)) && (sf === 'any' || stars === Number(sf.slice(1)))
+  return (f === 'all' || (f === 'ready' ? ready : r.type === f)) && (sf.size === 0 || sf.has(masteryStars(s, r.id)))
 }
 
 // 卡片上只放五顆星，有星數才亮；點下去才開星級視窗
@@ -102,7 +102,7 @@ function gameList(s: GameState, games: readonly MiniGame[], note: string): strin
   return cards(
     games.map((g) => {
       const locked = s.level < g.unlockLevel
-      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}`
+      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}${g.hard ? '<br>成功有機會掉粉鑽或魔法材料' : ''}`
       if (locked) return card(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
       return card(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
@@ -120,7 +120,7 @@ const gamesFor = (id: MaterialId) => Object.values(MINIGAMES).filter((g) => g.ma
 const islandOf = (id: MaterialId) => ISLANDS[gamesFor(id)[0].island]
 
 // 材料的來源：魔法材料在粉鑽商店，其餘是島嶼名稱
-const sourceOf = (id: MaterialId) => (MATERIALS[id].magic ? '粉鑽商店' : islandOf(id).name)
+const sourceOf = (id: MaterialId) => (MATERIALS[id].magic ? '粉鑽商店或困難遊戲掉落' : islandOf(id).name)
 
 // 材料去哪找：每種材料的島嶼與小遊戲，可直接搭船過去
 function guideBar(): string {
@@ -128,7 +128,7 @@ function guideBar(): string {
   const chips = options.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="guide" aria-pressed="${guideFilter === v}">${label}</button>`,
   )
-  return `<div class="filters" role="group" aria-label="島嶼">${chips.join('')}</div>`
+  return `<div class="filters filters-wrap" role="group" aria-label="島嶼">${chips.join('')}</div>`
 }
 
 export function guidePanel(s: GameState): string {

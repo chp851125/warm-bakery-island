@@ -6,7 +6,7 @@ import { MATERIALS, type MaterialId } from '../data/materials'
 import { MASTERY } from '../data/mastery'
 import { NPCS, type NpcId } from '../data/npcs'
 import { ORDER_PARAMS, type Order } from '../data/orders'
-import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
+import { BAKING_PARAMS, HARD_DROPS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import type { GameState } from './state'
 
@@ -72,10 +72,18 @@ export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {
   return addCoins(s, -game.cost)
 }
 
-export function finishMiniGame(s: GameState, id: MiniGameId, success: boolean): GameState {
+const MAGIC_IDS = (Object.keys(MATERIALS) as MaterialId[]).filter((id) => MATERIALS[id].magic)
+
+// rand 可注入以便測試；困難遊戲成功時才有機率掉落粉鑽與魔法材料
+export function finishMiniGame(s: GameState, id: MiniGameId, success: boolean, rand: () => number = Math.random): GameState {
   const game = MINIGAMES[id]
   const amount = success ? Math.floor(game.baseAmount * SUCCESS_MULTIPLIER) : game.baseAmount
-  return addExp(addMaterial(s, game.material, amount), success ? game.expSuccess : game.expFail)
+  let next = addMaterial(s, game.material, amount)
+  if (success && game.hard) {
+    if (rand() < HARD_DROPS.gemChance) next = { ...next, gems: next.gems + HARD_DROPS.gems }
+    if (rand() < HARD_DROPS.magicChance && MAGIC_IDS.length) next = addMaterial(next, MAGIC_IDS[Math.floor(rand() * MAGIC_IDS.length)], HARD_DROPS.magicAmount)
+  }
+  return addExp(next, success ? game.expSuccess : game.expFail)
 }
 
 export function isRecipeUnlocked(s: GameState, recipeId: RecipeId): boolean {
