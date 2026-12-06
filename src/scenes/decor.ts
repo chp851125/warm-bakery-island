@@ -55,6 +55,21 @@ export const DOCK = `
     <circle cx="-6" cy="3" r="3" fill="#fff3dc" stroke-width="2"/><circle cx="10" cy="3" r="3" fill="#fff3dc" stroke-width="2"/>
   </g>`)}`
 
+// 主島的空地裝飾：池塘、長椅、路燈（只放在建築之間與下方的空地）
+const POND = at([284, 338], `
+  <ellipse rx="34" ry="20" fill="#cfeaf2"/>
+  <path d="M-16-2q6-5 12 0M6 5q5-4 10 0" fill="none" stroke="#fff" stroke-width="2"/>
+  <ellipse cx="16" cy="-7" rx="8" ry="4.500" fill="#8fcf7e" stroke-width="2"/>`)
+
+const BENCH = at([98, 420], `
+  <path d="M-16 2v9M16 2v9" fill="none"/>
+  <rect x="-22" y="-6" width="44" height="9" rx="4" fill="#d9a066"/>
+  <rect x="-22" y="-18" width="44" height="9" rx="4" fill="#a8704a"/>`)
+
+const lamp = (p: Point) => at(p, `
+  <path d="M0 12V-20" fill="none" stroke-width="4"/>
+  <circle cy="-27" r="8" fill="#ffe56a"/>`)
+
 export const WAVES: readonly Point[] = [[4, 330], [326, 118], [52, 466], [150, 476], [6, 66], [322, 410]]
 
 export const wave = (p: Point, i: number) =>
@@ -68,6 +83,9 @@ export const ISLAND_DECOR = `
     ${tree([266, 92], 0)}${tree([292, 118], 1, 0.8)}${tree([122, 70], 2, 0.75)}
     ${tree([42, 222], 3, 0.9)}${tree([322, 238], 4)}
     ${MILK_STAND}
+    ${POND}${BENCH}${lamp([206, 414])}${lamp([38, 408])}
+    ${bush([150, 418])}${bush([62, 424])}${bush([318, 296])}
+    ${flower([126, 436], '#f6a5c0', 6)}${flower([176, 438], '#fff', 7)}${flower([236, 300], '#f7c873', 8)}${flower([320, 372], '#f6a5c0', 9)}
     ${DOCK}
     ${flower([112, 150], '#e87d5a', 1)}${flower([250, 176], '#f7c873', 2)}${flower([181, 218], '#fff', 3)}
     ${flower([34, 300], '#f7c873', 4)}${flower([318, 192], '#e87d5a', 5)}

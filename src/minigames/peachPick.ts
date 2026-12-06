@@ -46,7 +46,7 @@ export const peachPick: MiniGameModule = {
         resolve({ success: correct >= P.goalCount, score: score() })
       }
       const next = () => {
-        if (round >= P.rounds) return finish()
+        if (round >= P.rounds || correct >= P.goalCount) return finish()
         const gap = Math.max(P.minGap, P.startGap - round * 1.6)
         const sizes = [P.baseSize + gap * 2, P.baseSize + gap, P.baseSize].sort(() => Math.random() - 0.5)
         biggest = sizes.indexOf(Math.max(...sizes))

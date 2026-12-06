@@ -33,6 +33,20 @@ export type MiniGameId =
   | 'sliceFruit'
   | 'jamStir'
   | 'brickBreak'
+  | 'colorWord'
+  | 'cookieRun'
+  | 'arrowDash'
+  | 'balloonPop'
+  | 'drumLane'
+  | 'cakeSlot'
+  | 'hayHanoi'
+  | 'jarMatch'
+  | 'sugarSlide'
+  | 'cherryShadow'
+  | 'icingTrace'
+  | 'peachSeesaw'
+  | 'cloudHop'
+  | 'sugarClaw'
 
 export interface MiniGame {
   id: MiniGameId
@@ -44,16 +58,15 @@ export interface MiniGame {
   baseAmount: number
   expFail: number
   expSuccess: number
-  hard?: boolean // 困難遊戲：花費與獎勵較高
 }
 
 export const SUCCESS_MULTIPLIER = 1.5
 
-// 困難遊戲成功時的稀有掉落機率：粉鑽、隨機魔法材料各自獨立判定，刻意設低，讓玩家慢慢湊
+// 困難模式成功時的稀有掉落機率：粉鑽、隨機魔法材料各自獨立判定，刻意設低，讓玩家慢慢湊
 export const HARD_DROPS = { gemChance: 0.15, gems: 1, magicChance: 0.12, magicAmount: 1 } as const
 
-// 每款一般小遊戲都能開「挑戰模式」：花費加倍、完成度要夠高、限時，成功才有機會掉稀有素材（困難遊戲本身就有掉落）
-export const CHALLENGE = { costMultiplier: 2, minScore: 90, timeLimitMs: 35000 } as const
+// 每款小遊戲都有一般與困難兩種玩法：困難花費相同，但限時、完成度要夠高，成功才有機會掉稀有素材
+export const CHALLENGE = { minScore: 90, timeLimitMs: 40000 } as const
 
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', island: 'home', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
@@ -64,12 +77,12 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   eggDrop: { id: 'eggDrop', island: 'farm', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
   eggSort: { id: 'eggSort', island: 'farm', name: '雞蛋分籃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
   berryMemory: { id: 'berryMemory', island: 'berry', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
-  cakeStack: { id: 'cakeStack', island: 'farm', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
-  pipingMemory: { id: 'pipingMemory', island: 'berry', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
+  cakeStack: { id: 'cakeStack', island: 'farm', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13 },
+  pipingMemory: { id: 'pipingMemory', island: 'berry', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15 },
   milkMix: { id: 'milkMix', island: 'farm', name: '牛奶裝桶', unlockLevel: 4, cost: 20, material: 'milk', baseAmount: 2, expFail: 5, expSuccess: 9 },
   honeyFlower: { id: 'honeyFlower', island: 'cocoa', name: '採花蜜', unlockLevel: 6, cost: 20, material: 'honey', baseAmount: 2, expFail: 6, expSuccess: 11 },
   ovenBell: { id: 'ovenBell', island: 'home', name: '烤爐叮叮鈴', unlockLevel: 2, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 6 },
-  riverDodge: { id: 'riverDodge', island: 'cocoa', name: '巧克力河閃石頭', unlockLevel: 5, cost: 30, material: 'chocolate', baseAmount: 4, expFail: 7, expSuccess: 14, hard: true },
+  riverDodge: { id: 'riverDodge', island: 'cocoa', name: '巧克力河閃石頭', unlockLevel: 5, cost: 30, material: 'chocolate', baseAmount: 4, expFail: 7, expSuccess: 14 },
   eggCount: { id: 'eggCount', island: 'farm', name: '數數小雞蛋', unlockLevel: 5, cost: 20, material: 'egg', baseAmount: 2, expFail: 5, expSuccess: 9 },
   butterChurn: { id: 'butterChurn', island: 'farm', name: '攪奶油', unlockLevel: 7, cost: 20, material: 'butter', baseAmount: 2, expFail: 6, expSuccess: 11 },
   applePick: { id: 'applePick', island: 'orchard', name: '搖樹摘蘋果', unlockLevel: 8, cost: 30, material: 'apple', baseAmount: 2, expFail: 8, expSuccess: 14 },
@@ -80,12 +93,26 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   cupShuffle: { id: 'cupShuffle', island: 'cocoa', name: '巧克力杯子找找', unlockLevel: 6, cost: 20, material: 'chocolate', baseAmount: 2, expFail: 6, expSuccess: 11 },
   milkRhythm: { id: 'milkRhythm', island: 'farm', name: '擠牛奶節拍', unlockLevel: 6, cost: 20, material: 'milk', baseAmount: 2, expFail: 6, expSuccess: 11 },
   berryOrder: { id: 'berryOrder', island: 'berry', name: '草莓照順序點', unlockLevel: 7, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
-  bakeFlip: { id: 'bakeFlip', island: 'home', name: '烤盤翻翻', unlockLevel: 5, cost: 25, material: 'dough', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
-  honeyMaze: { id: 'honeyMaze', island: 'cocoa', name: '蜜蜂迷宮', unlockLevel: 7, cost: 30, material: 'honey', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
+  bakeFlip: { id: 'bakeFlip', island: 'home', name: '烤盤翻翻', unlockLevel: 5, cost: 25, material: 'dough', baseAmount: 4, expFail: 7, expSuccess: 13 },
+  honeyMaze: { id: 'honeyMaze', island: 'cocoa', name: '蜜蜂迷宮', unlockLevel: 7, cost: 30, material: 'honey', baseAmount: 4, expFail: 8, expSuccess: 15 },
   lemonMath: { id: 'lemonMath', island: 'orchard', name: '檸檬算數', unlockLevel: 8, cost: 30, material: 'lemon', baseAmount: 2, expFail: 8, expSuccess: 14 },
   sliceFruit: { id: 'sliceFruit', island: 'orchard', name: '切櫻桃', unlockLevel: 9, cost: 30, material: 'cherry', baseAmount: 2, expFail: 8, expSuccess: 15 },
   jamStir: { id: 'jamStir', island: 'berry', name: '攪藍莓果醬', unlockLevel: 6, cost: 25, material: 'blueberry', baseAmount: 2, expFail: 6, expSuccess: 11 },
   brickBreak: { id: 'brickBreak', island: 'cocoa', name: '巧克力打磚塊', unlockLevel: 4, cost: 20, material: 'chocolate', baseAmount: 3, expFail: 5, expSuccess: 10 },
+  colorWord: { id: 'colorWord', island: 'cocoa', name: '可可糖衣配色', unlockLevel: 2, cost: 12, material: 'chocolate', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  cookieRun: { id: 'cookieRun', island: 'cocoa', name: '餅乾小兵快跑', unlockLevel: 5, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  cakeSlot: { id: 'cakeSlot', island: 'farm', name: '蛋糕拉霸機', unlockLevel: 5, cost: 15, material: 'egg', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  hayHanoi: { id: 'hayHanoi', island: 'farm', name: '搬麥桿堆', unlockLevel: 6, cost: 20, material: 'egg', baseAmount: 3, expFail: 6, expSuccess: 11 },
+  icingTrace: { id: 'icingTrace', island: 'berry', name: '描糖霜線', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  jarMatch: { id: 'jarMatch', island: 'berry', name: '果醬罐消消樂', unlockLevel: 7, cost: 25, material: 'blueberry', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  peachSeesaw: { id: 'peachSeesaw', island: 'orchard', name: '蜜桃蹺蹺板', unlockLevel: 8, cost: 30, material: 'peach', baseAmount: 2, expFail: 8, expSuccess: 14 },
+  cherryShadow: { id: 'cherryShadow', island: 'orchard', name: '櫻桃影子配對', unlockLevel: 9, cost: 30, material: 'cherry', baseAmount: 2, expFail: 8, expSuccess: 15 },
+  cloudHop: { id: 'cloudHop', island: 'cloud', name: '雲朵跳跳', unlockLevel: 10, cost: 35, material: 'marshmallow', baseAmount: 2, expFail: 9, expSuccess: 16 },
+  balloonPop: { id: 'balloonPop', island: 'cloud', name: '戳彩色氣球', unlockLevel: 10, cost: 35, material: 'marshmallow', baseAmount: 2, expFail: 9, expSuccess: 16 },
+  sugarClaw: { id: 'sugarClaw', island: 'cloud', name: '糖果夾夾樂', unlockLevel: 11, cost: 35, material: 'sugar', baseAmount: 2, expFail: 10, expSuccess: 17 },
+  sugarSlide: { id: 'sugarSlide', island: 'cloud', name: '糖塊滑滑樂', unlockLevel: 11, cost: 35, material: 'sugar', baseAmount: 3, expFail: 10, expSuccess: 18 },
+  drumLane: { id: 'drumLane', island: 'cloud', name: '雲端打鼓', unlockLevel: 12, cost: 40, material: 'sugar', baseAmount: 2, expFail: 10, expSuccess: 18 },
+  arrowDash: { id: 'arrowDash', island: 'cloud', name: '方向快打', unlockLevel: 12, cost: 40, material: 'marshmallow', baseAmount: 2, expFail: 10, expSuccess: 18 },
   applePour: { id: 'applePour', island: 'orchard', name: '倒蘋果汁', unlockLevel: 8, cost: 30, material: 'apple', baseAmount: 2, expFail: 8, expSuccess: 14 },
 }
 
@@ -432,4 +459,22 @@ export const BRICK_PARAMS = {
   speed: 260, // 球速 px/秒
   paddleWidthPct: 22,
   goalRatio: 0.8, // 打碎幾成磚塊算成功
+} as const
+
+// 輕量小遊戲參數（kit 骨架）：goal 為達標數量，timeMs 為時限
+export const KIT_PARAMS = {
+  colorWord: { goal: 10, timeMs: 25000 },
+  cookieRun: { goal: 8, timeMs: 30000, jumpSpeed: 165, gravity: 380, obstacleSpeed: 48, spawnMinMs: 1100, spawnMaxMs: 1900 },
+  arrowDash: { goal: 14, timeMs: 20000 },
+  balloonPop: { goal: 10, timeMs: 25000, spawnMs: 650, riseSec: 3.2, switchEvery: 4 },
+  drumLane: { goal: 12, notes: 18, timeMs: 30000, spawnMs: 750, fallSec: 1.6, zone: [66, 94] },
+  cakeSlot: { goal: 3, rounds: 5, stepMs: 240, timeMs: 45000 },
+  hayHanoi: { disks: 3, timeMs: 45000 },
+  jarMatch: { goal: 30, timeMs: 30000, size: 5 },
+  sugarSlide: { size: 3, scramble: 14, timeMs: 50000 },
+  cherryShadow: { goal: 8, timeMs: 25000 },
+  icingTrace: { timeMs: 25000, tolerance: 16 },
+  peachSeesaw: { goal: 12, timeMs: 30000, power: 170, noiseMs: 1200, noise: 28 },
+  cloudHop: { goal: 5, timeMs: 30000, reach: 16 },
+  sugarClaw: { goal: 5, timeMs: 30000, dropMs: 700, tolerance: 8 },
 } as const

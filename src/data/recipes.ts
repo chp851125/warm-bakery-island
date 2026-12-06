@@ -53,6 +53,12 @@ export type RecipeId =
   | 'blueberryCake'
   | 'berryParfait'
   | 'orchardCake'
+  | 'marshmallowCookie'
+  | 'cloudBun'
+  | 'sugarDonut'
+  | 'sugarCookie'
+  | 'cottonCake'
+  | 'skyCake'
 
 export interface Recipe {
   id: RecipeId
@@ -110,6 +116,12 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   blueberryCake: { id: 'blueberryCake', name: '藍莓蛋糕', type: 'cake', unlockLevel: 9, materials: { flour: 3, egg: 2, blueberry: 3 }, price: 310, intro: '紫藍色的果醬夾心蛋糕。' },
   berryParfait: { id: 'berryParfait', name: '雙莓鮮奶油蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 2, milk: 2, strawberry: 2, blueberry: 2 }, price: 430, intro: '草莓與藍莓一起裝飾。' },
   orchardCake: { id: 'orchardCake', name: '果園豐收蛋糕', type: 'cake', unlockLevel: 15, materials: { flour: 3, egg: 2, cherry: 1, blueberry: 1, apple: 1, peach: 1 }, price: 640, intro: '把果園的收穫全放上去。' },
+  marshmallowCookie: { id: 'marshmallowCookie', name: '棉花糖餅乾', type: 'bread', unlockLevel: 10, materials: { flour: 2, butter: 1, marshmallow: 2 }, price: 270, intro: '中間夾著軟綿綿的棉花糖。' },
+  cloudBun: { id: 'cloudBun', name: '雲朵麵包', type: 'bread', unlockLevel: 10, materials: { dough: 2, milk: 1, marshmallow: 2 }, price: 255, intro: '白白胖胖，像飄在天上的雲。' },
+  sugarDonut: { id: 'sugarDonut', name: '糖霜甜甜圈', type: 'bread', unlockLevel: 11, materials: { dough: 3, egg: 1, sugar: 2 }, price: 300, intro: '淋滿亮晶晶的糖霜。' },
+  sugarCookie: { id: 'sugarCookie', name: '糖霜餅乾', type: 'bread', unlockLevel: 11, materials: { flour: 2, butter: 1, sugar: 2 }, price: 290, intro: '表面畫著可愛的糖霜圖案。' },
+  cottonCake: { id: 'cottonCake', name: '棉花糖蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 3, egg: 2, marshmallow: 3 }, price: 430, intro: '軟綿綿的雲朵蛋糕。' },
+  skyCake: { id: 'skyCake', name: '雲端夢幻蛋糕', type: 'cake', unlockLevel: 15, materials: { flour: 3, egg: 2, milk: 1, marshmallow: 2, sugar: 2 }, price: 700, intro: '把雲朵島的甜蜜全部疊起來。' },
   appleBread: { id: 'appleBread', name: '蘋果麵包', type: 'bread', unlockLevel: 8, materials: { dough: 2, apple: 2 }, price: 200, intro: '包著肉桂蘋果丁的暖心麵包。' },
   lemonCookie: { id: 'lemonCookie', name: '檸檬餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, butter: 1, lemon: 1 }, price: 230, intro: '清爽酸香，一口接一口。' },
   applePie: { id: 'applePie', name: '蘋果派', type: 'cake', unlockLevel: 9, materials: { flour: 2, butter: 1, apple: 3 }, price: 290, intro: '格子酥皮下滿滿的蘋果內餡。' },

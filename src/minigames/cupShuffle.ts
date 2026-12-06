@@ -57,7 +57,7 @@ export const cupShuffle: MiniGameModule = {
 
       const play = async () => {
         find('start').hidden = true
-        while (round < P.rounds && !ended) {
+        while (round < P.rounds && correct < P.goalCount && !ended) {
           draw()
           ball = Math.floor(Math.random() * 3)
           cups.forEach((c, i) => {

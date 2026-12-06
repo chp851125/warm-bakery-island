@@ -30,6 +30,8 @@ const SHAPES = {
     shore: 'M60 90C110 30 230 36 290 70C340 100 320 170 292 200C262 230 262 250 296 270C350 310 350 390 290 428C230 466 110 466 60 420C10 372 14 296 30 240C16 180 20 130 60 90Z',
     land: 'M74 110C118 62 226 66 276 92C312 112 298 166 272 194C240 226 244 262 280 286C322 318 320 380 274 410C222 444 120 446 78 406C38 366 42 300 54 244C42 192 42 144 74 110Z',
   },
+  // 雲朵島：大朵的蓬蓬雲
+  cloud: { shore: scallop(150, 190, 8, 26), land: scallop(136, 176, 8, 22) },
   // 果園島：愛心形
   orchard: {
     shore: 'M180 120C150 40 40 60 40 170C40 290 160 380 180 452C200 380 320 290 320 170C320 60 210 40 180 120Z',
@@ -37,11 +39,11 @@ const SHAPES = {
   },
 } as const
 
-const ground = (grass: string, shape: { shore: string; land: string }, body: string) => `
+const ground = (grass: string, shape: { shore: string; land: string }, body: string, shore = '#f7dca0') => `
 <svg class="island-bg" viewBox="0 0 360 480" aria-hidden="true">
   <g ${LINE}>
     ${WAVES.map(wave).join('')}
-    <path d="${shape.shore}" fill="#f7dca0"/>
+    <path d="${shape.shore}" fill="${shore}"/>
     <path d="${shape.land}" fill="${grass}"/>
     ${body}
     ${DOCK}
@@ -105,6 +107,36 @@ export const ORCHARD_GROUND = ground('#f4e8b0', SHAPES.orchard, `
   ${apple([70, 200])}${apple([114, 212], 0.9)}${lemon([250, 206])}${lemon([292, 190], 0.9)}${apple([210, 380], 0.9)}
   ${bush([140, 330])}${bush([226, 310])}
   ${flower([122, 280], '#f9b4a0', 1)}${flower([238, 280], '#fff', 2)}${flower([180, 120], '#e87d5a', 3)}${flower([200, 410], '#f7c873', 4)}`)
+
+const puff = (p: Point, s = 1) => at(p, '<path d="M-24 8c-12 0-12-16 1-16c1-13 20-15 24-4c9-9 24-2 20 8c11 1 10 12-1 12Z" fill="#e3effa" stroke-width="2.5"/>', s)
+const star = (p: Point, s = 1) => at(p, '<path d="M0-9l3 6l6.500 1l-5 4.500l1.500 6.500L0 5l-6 3.500L-4.500 2L-9.500-2l6.500-1Z" fill="#ffe56a" stroke-width="2.500"/>', s)
+
+export const CLOUD_GROUND = ground('#ffffff', SHAPES.cloud, `
+  <path d="M60 170a120 120 0 0 1 240 0" fill="none" stroke="#f6a5c0" stroke-width="7"/>
+  <path d="M72 170a108 108 0 0 1 216 0" fill="none" stroke="#f7c873" stroke-width="7"/>
+  <path d="M84 170a96 96 0 0 1 192 0" fill="none" stroke="#bfe3a8" stroke-width="7"/>
+  ${puff([86, 330])}${puff([278, 340], 0.8)}${puff([60, 250], 0.7)}${puff([306, 238], 0.7)}${puff([180, 410], 0.9)}
+  ${star([56, 120])}${star([300, 118], 0.8)}${star([180, 330], 0.7)}${star([118, 400], 0.8)}
+  ${flower([74, 296], '#f6a5c0', 1)}${flower([290, 300], '#f7c873', 2)}${flower([150, 440], '#fff', 3)}`, '#e9f2fb')
+
+export const CLOUDHILL_ART = building(`
+  <path d="M10 92a16 16 0 0 1 4-30q2-24 28-22q14-18 36-4q26 2 26 28a16 16 0 0 1 4 28Z" fill="#fff"/>
+  <path d="M50 92V74a10 10 0 0 1 20 0v18Z" fill="#cfeaf2"/>
+  <path d="M60 42V14" fill="none" stroke-width="4"/><path d="M60 14h20l-5 7 5 7H60Z" fill="#f6a5c0"/>
+  <g stroke="none" fill="#5a3418"><circle cx="34" cy="64" r="3"/><circle cx="86" cy="64" r="3"/></g>`)
+
+export const SUGAR_ART = building(`
+  <rect x="16" y="42" width="88" height="52" rx="10" fill="#fdf6ff"/>
+  <path d="M8 46L60 8l52 38Z" fill="#f6a5c0"/>
+  <path d="M44 94V74a16 16 0 0 1 32 0v20Z" fill="#cfeaf2"/>
+  <g fill="#fff" stroke="none"><circle cx="30" cy="40" r="3"/><circle cx="60" cy="30" r="3"/><circle cx="88" cy="40" r="3"/><circle cx="44" cy="22" r="2.500"/><circle cx="76" cy="22" r="2.500"/></g>
+  <path d="M24 58h14M82 58h14" fill="none" stroke-width="3"/>`)
+
+export const DRUM_ART = building(`
+  <path d="M30 6l22 22M90 6L68 28" fill="none" stroke-width="5"/>
+  <ellipse cx="60" cy="44" rx="44" ry="15" fill="#fff3dc"/>
+  <path d="M16 44v32q0 16 44 16t44-16V44q0 15-44 15T16 44Z" fill="#f6a5c0"/>
+  <path d="M16 64l11 13l11-13l11 13l11-13l11 13l11-13l11 13l11-13" fill="none" stroke-width="3"/>`)
 
 export const APPLE_ART = building(`
   <path d="M56 94l4-34h8l4 34Z" fill="#a8704a"/>
@@ -205,6 +237,7 @@ export const ISLAND_ICONS: Readonly<Record<IslandId, string>> = {
   cocoa: thumb('#e3d3a8', '<path d="M32 18C46 26 46 44 32 52C18 44 18 26 32 18Z" fill="#a8704a"/><path d="M32 23v24" fill="none"/><path d="M32 18q8-10 16-4q-8 8-16 4Z" fill="#8fcf7e"/>'),
   farm: thumb('#d6e9a0', '<path d="M20 46V30l12-12l12 12v16Z" fill="#e87d5a"/><path d="M27 46V35h10v11Z" fill="#fff3dc"/>'),
   orchard: thumb('#f4e8b0', '<path d="M32 50C14 38 16 22 25 22q4 0 7 4q3-4 7-4c9 0 11 16-7 28Z" fill="#f9b4a0"/><path d="M32 26q3-9 11-8q-3 8-11 8Z" fill="#8fcf7e"/>'),
+  cloud: thumb('#e9f2fb', '<path d="M16 46a8 8 0 0 1 0-16q2-10 14-8q10-5 16 4a7 7 0 0 1 0 14Z" fill="#fff"/><path d="M24 22l2 4l4 1l-3 3l1 4l-4-2l-4 2l1-4l-3-3l4-1Z" fill="#ffe56a" stroke-width="2"/>'),
   berry: thumb('#c4e8b4', '<path d="M32 50C16 42 17 25 26 25q3 0 6 3q3-3 6-3c9 0 10 17-6 25Z" fill="#e87d5a"/><path d="M24 23q8-9 16 0q-8 6-16 0Z" fill="#8fcf7e"/>'),
 }
 

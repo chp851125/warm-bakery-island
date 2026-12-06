@@ -2002,3 +2002,272 @@ textarea {
 .brick { border: 2px solid #5a3418; border-radius: 6px; }
 .brick-paddle { border: 3px solid #5a3418; border-radius: 999px; background: #f0a95b; }
 .brick-ball svg { display: block; width: 100%; height: 100%; }
+
+/* 烘焙材料不足：紅字標示 */
+.lack { color: #d63c28; font-weight: 700; }
+
+/* 遊玩中離開的二次確認 */
+.leave-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(90, 52, 24, 0.6);
+}
+
+.leave-confirm > div {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  border: 3px solid #5a3418;
+  border-radius: 24px;
+  background: #fff3dc;
+  text-align: center;
+}
+
+/* 雲朵島 */
+.spot-cloudhill { left: 12%; top: 24%; width: 34%; }
+.spot-sugar { right: 12%; top: 26%; width: 34%; }
+.spot-drum { left: 33%; top: 50%; width: 34%; }
+
+/* 輕量小遊戲（kit） */
+.kit-pad {
+  position: relative;
+  height: min(300px, 42vh);
+  overflow: hidden;
+  border: 3px solid #7a4a2b;
+  border-radius: 20px;
+  background: #cfeaf2;
+  font-weight: 700;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.kit-sprite {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.kit-sprite.hit {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.kit-sprite svg {
+  display: block;
+  width: 100%;
+}
+
+.kit-word {
+  display: grid;
+  height: 55%;
+  place-items: center;
+  font-size: min(84px, 16vh);
+  background: #fff3dc;
+}
+
+.kit-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+
+.kit-choices .btn {
+  padding: 10px 0;
+  font-size: 22px;
+}
+
+.kit-queue {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  height: 45%;
+  align-items: center;
+  font-size: 34px;
+  background: #fff3dc;
+}
+
+.kit-queue span {
+  opacity: 0.55;
+}
+
+.kit-queue .is-now {
+  font-size: 58px;
+  opacity: 1;
+  color: #e87d5a;
+}
+
+.run-pad {
+  background: linear-gradient(#cfeaf2 0 82%, #bfe3a8 82%);
+}
+
+.balloon-pad {
+  background: #e8f4fb;
+}
+
+.drum-pad {
+  background: repeating-linear-gradient(90deg, #cfeaf2 0 25%, #e8f4fb 25% 50%);
+}
+
+.drum-zone {
+  position: absolute;
+  inset: auto 0 auto 0;
+  border-block: 3px dashed #e87d5a;
+  background: rgba(240, 169, 91, 0.3);
+}
+
+.slot-reels {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.slot-reel {
+  display: grid;
+  width: 22%;
+  height: 90px;
+  place-items: center;
+  border: 3px solid #5a3418;
+  border-radius: 16px;
+  background: #fff;
+  font-size: 52px;
+}
+
+.slot-reel.is-stopped {
+  background: #fff3dc;
+  box-shadow: inset 0 0 0 4px #f7c873;
+}
+
+.slot-stop {
+  display: block;
+  margin: 18px auto 0;
+  padding: 10px 40px;
+  font-size: 24px;
+}
+
+.hanoi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 100%;
+  padding: 10px;
+  gap: 8px;
+}
+
+.hanoi-peg {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding-bottom: 6px;
+  border: 3px solid #7a4a2b;
+  border-radius: 16px;
+  background: #fff3dc;
+  cursor: pointer;
+}
+
+.hanoi-peg::before {
+  position: absolute;
+  inset: 8px auto 0 50%;
+  width: 8px;
+  margin-left: -4px;
+  border-radius: 4px;
+  background: #a8704a;
+  content: "";
+}
+
+.hanoi-peg.is-picked {
+  background: #ffe9b0;
+  box-shadow: 0 0 0 3px #e87d5a;
+}
+
+.hanoi-peg i {
+  z-index: 1;
+  height: 22px;
+  margin-top: 4px;
+  border: 3px solid #5a3418;
+  border-radius: 999px;
+  background: #f0a95b;
+}
+
+.jar-grid,
+.slide-grid {
+  padding: 8px;
+}
+
+.jar-grid .pick-cell {
+  height: min(52px, 8vh);
+  padding: 2px;
+  border-width: 2px;
+  background: #fff;
+}
+
+.slide-tile {
+  height: min(78px, 11vh);
+  font-size: 30px;
+  color: #5a3418;
+  background: #f6a5c0;
+}
+
+.slide-tile.is-ok {
+  background: #bfe3a8;
+}
+
+.slide-blank {
+  display: block;
+}
+
+.shadow-box {
+  width: 110px;
+  height: 110px;
+  margin: 8px auto 6px;
+}
+
+.shadow-box svg {
+  width: 100%;
+  height: 100%;
+}
+
+.trace-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff3dc;
+}
+
+.seesaw-pad {
+  background: #e8f4fb;
+}
+
+.seesaw-plank {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  width: 84%;
+  height: 12px;
+  border: 3px solid #5a3418;
+  border-radius: 8px;
+  background: #d9a066;
+  transform: translate(-50%, -50%);
+}
+
+.seesaw-base {
+  position: absolute;
+  top: 61%;
+  left: 50%;
+  width: 0;
+  border-right: 22px solid transparent;
+  border-bottom: 34px solid #a8704a;
+  border-left: 22px solid transparent;
+  transform: translateX(-50%);
+}
+
+.claw-pad {
+  background: linear-gradient(#e8f4fb 0 72%, #f7dca0 72%);
+}

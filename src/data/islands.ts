@@ -1,6 +1,6 @@
 import { NPCS, type Npc } from './npcs'
 
-export type IslandId = 'home' | 'cocoa' | 'farm' | 'berry' | 'orchard'
+export type IslandId = 'home' | 'cocoa' | 'farm' | 'berry' | 'orchard' | 'cloud'
 
 export interface Island {
   id: IslandId
@@ -45,6 +45,14 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
       { ...NPCS.fox, from: [22, 52], to: [28, 60] },
       { ...NPCS.hedgehog, from: [52, 66], to: [44, 72] },
       { ...NPCS.tuan, from: [60, 52], to: [66, 60], lines: ['水果甜點，是我的新挑戰！', '蘋果派一定要試試。', '帶新鮮水果回去烤吧！'] },
+    ],
+  },
+  cloud: {
+    id: 'cloud', name: '軟綿雲朵島', unlockLevel: 10, intro: '飄在天上的雲朵島，雲丘、糖霜工坊與鼓台，可取得棉花糖、糖霜。',
+    walkers: [
+      { ...NPCS.sheep, from: [12, 56], to: [22, 70], lines: ['咩～雲朵好好睡。', '這裡的棉花糖是軟的。', '跳到雲上要抓時機喔。'] },
+      { ...NPCS.chirp, from: [70, 52], to: [78, 64], lines: ['啾！我飛得比雲還高。', '鼓聲咚咚咚好好聽。', '啾啾，糖霜甜甜的。'] },
+      { ...NPCS.tuan, from: [38, 78], to: [56, 82], lines: ['雲上的甜點，是新挑戰！', '棉花糖要輕輕烤。', '帶糖霜回去做點心吧！'] },
     ],
   },
 }

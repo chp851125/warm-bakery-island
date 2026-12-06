@@ -14,7 +14,7 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
-import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { CLOUD_GROUND, CLOUDHILL_ART, SUGAR_ART, DRUM_ART, APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
 import { dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
@@ -57,18 +57,18 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
   cocoa: {
     ground: COCOA_GROUND,
     spots: [
-      { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
+      { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel(['cocoaCrack', 'colorWord'], '敲開可可果，或幫糖衣配上對的顏色。') },
       { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel(['chocolateCatch', 'riverDodge', 'cupShuffle'], '接住巧克力球、駕船閃石頭，或玩杯子猜猜看。') },
       { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel(['honeyFlower', 'honeyMaze'], '跟著小蜜蜂採花蜜，或帶牠穿過迷宮。') },
-      { id: 'castle', name: '餅乾城堡', art: CASTLE_ART, panel: gamePanel('brickBreak', '用餅乾板彈球，打碎巧克力磚城牆。') },
+      { id: 'castle', name: '餅乾城堡', art: CASTLE_ART, panel: gamePanel(['brickBreak', 'cookieRun'], '用餅乾板打碎磚牆，或跟著餅乾小兵一起快跑。') },
     ],
   },
   farm: {
     ground: FARM_GROUND,
     spots: [
-      { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel('cakeStack', '用農場雞蛋做蛋糕，疊得高高的。') },
+      { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel(['cakeStack', 'cakeSlot'], '把蛋糕疊得高高的，或拉一把蛋糕拉霸。') },
       { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel(['eggDrop', 'eggCount'], '母雞下蛋了，接蛋黃或數數有幾顆蛋。') },
-      { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel('eggSort', '依顏色把雞蛋放進籃子。') },
+      { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel(['eggSort', 'hayHanoi'], '依顏色把雞蛋放進籃子，或把麥桿堆搬到對面。') },
       { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel(['milkMix', 'butterChurn', 'milkRhythm'], '裝牛奶、攪奶油，或跟著節拍擠牛奶。') },
     ],
   },
@@ -76,8 +76,8 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     ground: BERRY_GROUND,
     spots: [
       { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel(['berryMemory', 'berryOdd', 'berryOrder'], '翻牌配對、找不同，或照順序點草莓。') },
-      { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel('pipingMemory', '照著順序擠出草莓奶油花。') },
-      { id: 'jam', name: '藍莓果醬坊', art: JAM_ART, panel: gamePanel('jamStir', '繞圈圈攪拌藍莓醬，別讓它燒焦。') },
+      { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel(['pipingMemory', 'icingTrace'], '記住順序擠出奶油花，或沿著線描出糖霜。') },
+      { id: 'jam', name: '藍莓果醬坊', art: JAM_ART, panel: gamePanel(['jamStir', 'jarMatch'], '攪拌藍莓醬別燒焦，或把果醬罐消消看。') },
     ],
   },
   orchard: {
@@ -85,8 +85,16 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     spots: [
       { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel(['applePick', 'applePour'], '搖樹摘熟蘋果，或把蘋果汁倒到剛剛好。') },
       { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel(['lemonSqueeze', 'lemonMath'], '用力擠檸檬汁，或幫攤位算帳。') },
-      { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel('peachPick', '從三顆蜜桃裡挑出最大的一顆。') },
-      { id: 'cherry', name: '櫻桃園', art: CHERRY_ART, panel: gamePanel('sliceFruit', '切開掉下來的櫻桃，小心別切到石頭。') },
+      { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel(['peachPick', 'peachSeesaw'], '挑出最大的蜜桃，或讓蜜桃在蹺蹺板上不掉下去。') },
+      { id: 'cherry', name: '櫻桃園', art: CHERRY_ART, panel: gamePanel(['sliceFruit', 'cherryShadow'], '切開掉下來的櫻桃，或玩影子配對。') },
+    ],
+  },
+  cloud: {
+    ground: CLOUD_GROUND,
+    spots: [
+      { id: 'cloudhill', name: '棉花糖雲丘', art: CLOUDHILL_ART, panel: gamePanel(['cloudHop', 'balloonPop'], '跳上一層層的雲，或戳破指定顏色的氣球。') },
+      { id: 'sugar', name: '糖霜工坊', art: SUGAR_ART, panel: gamePanel(['sugarClaw', 'sugarSlide'], '夾起輸送帶上的糖果，或排好糖塊拼圖。') },
+      { id: 'drum', name: '雲端鼓台', art: DRUM_ART, panel: gamePanel(['drumLane', 'arrowDash'], '跟著音符打鼓，或照箭頭快速按方向。') },
     ],
   },
 }

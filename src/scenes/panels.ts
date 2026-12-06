@@ -1,12 +1,12 @@
 import { canClaimDaily, dateKey, isFreeSpin, nextStreak } from '../core/extras'
 import { DAILY_REWARDS, WHEEL, type Reward } from '../data/extras'
-import { bakesToNextStar, canCraft, gameCost, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
+import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
 import { MATERIAL_SHOP_BATCHES, MATERIAL_SHOP_PRICES } from '../data/materialShop'
 import { MATERIAL_PACKS, PERKS } from '../data/gemShop'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
-import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
+import { CHALLENGE, MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
 import { NPCS } from '../data/npcs'
 import { MASTERY } from '../data/mastery'
 import { RECIPES, type Recipe, type RecipeId } from '../data/recipes'
@@ -88,31 +88,31 @@ function cards(items: string[], note = '', extra = ''): string {
   return `${note ? `<p>${note}</p>` : ''}<ul class="cards${extra}">${items.join('')}</ul>`
 }
 
-function recipeMaterials(materials: Partial<Record<MaterialId, number>>): string {
+// 傳入 s 時，數量不足的材料用紅字標示
+function recipeMaterials(materials: Partial<Record<MaterialId, number>>, s?: GameState): string {
   return (Object.entries(materials) as [MaterialId, number][])
-    .map(([id, n]) => `${MATERIALS[id].name} ×${n}`)
+    .map(([id, n]) => {
+      const text = `${MATERIALS[id].name} ×${n}`
+      return s && s.materials[id] < n ? `<span class="lack">${text}</span>` : text
+    })
     .join('、')
 }
 
+// 每款遊戲都有一般與困難兩種玩法，花費相同
 function playButton(s: GameState, g: MiniGame): string {
-  const poor = s.coins < g.cost
-  const start = `<button type="button" class="btn" data-game="${g.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '開始'}</button>`
-  if (g.hard) return start
-  // 一般遊戲另有挑戰模式：花費加倍、限時，成功有機會掉稀有素材
-  const cost = gameCost(g.id, true)
-  const broke = s.coins < cost
-  return `<span class="sell-actions">${start}<button type="button" class="btn" data-game="${g.id}" data-challenge="1"${broke ? ' disabled' : ''}>挑戰 ${cost}</button></span>`
+  const off = s.coins < g.cost ? ' disabled' : ''
+  return `<span class="sell-actions"><button type="button" class="btn" data-game="${g.id}"${off}>一般</button><button type="button" class="btn" data-game="${g.id}" data-challenge="1"${off}>困難</button></span>`
 }
 
 function gameList(s: GameState, games: readonly MiniGame[], note: string): string {
   return cards(
     games.map((g) => {
       const locked = s.level < g.unlockLevel
-      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}${g.hard ? '<br>成功有機會掉粉鑽或魔法材料' : `<br>挑戰模式（${gameCost(g.id, true)} 金幣）成功可能掉稀有素材`}`
+      const detail = `花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}`
       if (locked) return card(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
       return card(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
-    note,
+    `${note}<br>困難模式限時，完成度要 ${CHALLENGE.minScore}% 以上才算成功，成功有機會掉落粉鑽或魔法材料。`,
   )
 }
 
@@ -171,14 +171,6 @@ export function dockPanel(s: GameState): string {
   )
 }
 
-// 烤爐卡片上提示缺少的材料要去哪座島
-function shortageNote(s: GameState, materials: Partial<Record<MaterialId, number>>): string {
-  return (Object.entries(materials) as [MaterialId, number][])
-    .filter(([id, n]) => s.materials[id] < n)
-    .map(([id]) => `<br>缺${MATERIALS[id].name}：${sourceOf(id)}`)
-    .join('')
-}
-
 function bakeButton(s: GameState, id: RecipeId): string {
   const short = !canCraft(s, id)
   return `<button type="button" class="btn" data-recipe="${id}"${short ? ' disabled' : ''}>${short ? '材料不足' : '烘焙'}</button>`
@@ -190,7 +182,7 @@ export function ovenPanel(s: GameState): string {
     .map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
       if (locked) return card(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials), `Lv.${r.unlockLevel} 解鎖`, true)
-      const detail = `${recipeMaterials(r.materials)}${shortageNote(s, r.materials)}`
+      const detail = recipeMaterials(r.materials, s)
       return card(RECIPE_ICONS[r.id], r.name, detail, bakeButton(s, r.id), false, starColumn(s, r.id))
     })
   const body = rows.length ? cards(rows, '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。') : '<p>這個分類現在沒有可烘焙的麵包。</p>'

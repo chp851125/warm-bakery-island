@@ -63,7 +63,7 @@ export const applePour: MiniGameModule = {
         } else find('status').textContent = overflow ? '溢出來了！' : level < target ? '還差一點點' : '倒太多了'
         round++
         draw()
-        if (round >= P.rounds) timer = window.setTimeout(finish, 600)
+        if (round >= P.rounds || good >= P.goalCount) timer = window.setTimeout(finish, 600)
         else timer = window.setTimeout(newRound, 800)
       }
       const down = () => {
