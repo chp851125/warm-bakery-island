@@ -1,5 +1,6 @@
-import { deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
+import { buyDecoration, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
+import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { ISLANDS, type IslandId } from '../data/islands'
 import type { MiniGameId } from '../data/minigames'
 import { NPCS } from '../data/npcs'
@@ -10,8 +11,9 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
+import { decorationLayer } from './decorationArt'
 import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
+import { codexPanel, decorPanel, dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -28,11 +30,16 @@ interface Scene {
 // 碼頭沒有建築插圖：小船畫在底圖上
 const DOCK_SPOT: Spot = { id: 'dock', name: '碼頭', art: '', panel: dockPanel }
 
-const GUIDE_SPOT: Spot = { id: 'guide', name: '材料去哪找', art: '', panel: guidePanel }
+// 畫面下方的工具列，不佔島上空間
+const TOOLS: readonly (Spot & { label: string })[] = [
+  { id: 'guide', label: '找材料', name: '材料去哪找', art: '', panel: guidePanel },
+  { id: 'codex', label: '圖鑑', name: '麵包圖鑑', art: '', panel: codexPanel },
+  { id: 'decor', label: '佈置', name: '島嶼佈置', art: '', panel: decorPanel },
+]
 
 const SCENES: Readonly<Record<IslandId, Scene>> = {
   home: {
-    ground: ISLAND_BG + ISLAND_DECOR,
+    ground: ISLAND_BG + ISLAND_DECOR + '<svg class="island-bg" data-id="decorations" viewBox="0 0 360 480" aria-hidden="true"></svg>',
     spots: [
       { id: 'oven', name: '火山烤爐', art: VOLCANO_ART, panel: ovenPanel },
       { id: 'workshop', name: '遊戲工坊', art: WORKSHOP_ART, panel: workshopPanel },
@@ -107,6 +114,18 @@ function handleOrder(dialog: HTMLDialogElement, button: HTMLButtonElement): void
   applyInPanel(dialog, button, 'data-order', next, message)
 }
 
+function handleBuy(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
+  const id = button.dataset.buy as DecorationId
+  const next = buyDecoration(getState(), id)
+  if (next) applyInPanel(dialog, button, 'data-buy', next, `${DECORATIONS[id].name}擺到暖暖烘焙島上了！`)
+}
+
+// 只更新裝飾圖層，不重繪整座島（角色走動不會被打斷）
+function renderDecorations(screen: Element, s: GameState): void {
+  const layer = screen.querySelector('[data-id="decorations"]')
+  if (layer) layer.innerHTML = decorationLayer(s.decorations)
+}
+
 // 抵達後畫面由訂閱重繪，焦點放到新島的碼頭
 function sail(id: IslandId): void {
   const next = travel(getState(), id)
@@ -119,7 +138,7 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-customer], [data-island]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-customer], [data-island]')
     if (!button) return
     if ('customer' in button.dataset) return customer?.talk(dialog)
     if (button.dataset.sell) {
@@ -127,6 +146,7 @@ function openSpot(spot: Spot): void {
       return
     }
     if (button.dataset.order) return handleOrder(dialog, button)
+    if (button.dataset.buy) return handleBuy(dialog, button)
     dialog.close()
     const { game, recipe, island } = button.dataset
     if (island) return sail(island as IslandId)
@@ -164,18 +184,26 @@ export function mountIsland(container: HTMLElement): void {
   `
   const screen = container.querySelector('main')!
   screen.prepend(createHud())
-  const guide = document.createElement('button')
-  guide.type = 'button'
-  guide.className = 'btn guide-open'
-  guide.textContent = '找材料'
-  guide.addEventListener('click', () => openSpot(GUIDE_SPOT))
-  screen.append(guide)
+  const toolbar = document.createElement('nav')
+  toolbar.className = 'toolbar'
+  for (const tool of TOOLS) {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'btn'
+    button.textContent = tool.label
+    button.addEventListener('click', () => openSpot(tool))
+    toolbar.append(button)
+  }
+  screen.append(toolbar)
   let current = getState().island
   renderIsland(screen, current)
+  renderDecorations(screen, getState())
   // 搭船、重新開始、匯入存檔都可能換島
   subscribe((s) => {
-    if (s.island === current) return
-    current = s.island
-    renderIsland(screen, current)
+    if (s.island !== current) {
+      current = s.island
+      renderIsland(screen, current)
+    }
+    renderDecorations(screen, s)
   })
 }

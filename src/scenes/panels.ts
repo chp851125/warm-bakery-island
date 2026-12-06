@@ -1,5 +1,6 @@
 import { canCraft, isRecipeUnlocked, orderReward, stockValue } from '../core/economy'
 import type { GameState } from '../core/state'
+import { DECORATIONS } from '../data/decorations'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
@@ -7,6 +8,7 @@ import { NPCS } from '../data/npcs'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { OFFLINE_PARAMS } from '../data/shop'
 import { MINIGAME_MODULES } from '../minigames'
+import { decorationIcon } from './decorationArt'
 import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
 import { NPC_ART } from './npcArt'
@@ -148,4 +150,29 @@ export function ordersPanel(s: GameState): string {
     return card(`<span class="order-art">${NPC_ART[npc]}${RECIPE_ICONS[recipe]}</span>`, NPCS[npc].name, detail, button)
   })
   return cards(rows, '把指定的麵包交給客人，獎勵比在小舖賣更好。交付後會貼上新訂單。')
+}
+
+export function codexPanel(s: GameState): string {
+  const recipes = Object.values(RECIPES)
+  const found = recipes.filter((r) => s.baked[r.id] > 0).length
+  const rows = recipes.map((r) => {
+    const count = s.baked[r.id]
+    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${r.price} 金幣`, `累計烤了 ${count} 個`)
+    const unknown = `<span class="silhouette">${RECIPE_ICONS[r.id]}</span>`
+    const locked = !isRecipeUnlocked(s, r.id)
+    return card(unknown, '？？？', locked ? '還不會做這個配方' : '到火山烤爐烤一次就能收錄', locked ? `Lv.${r.unlockLevel} 解鎖` : '尚未收錄', true)
+  })
+  return cards(rows, `已收錄 ${found}／${recipes.length} 種。`)
+}
+
+export function decorPanel(s: GameState): string {
+  const rows = Object.values(DECORATIONS).map((d) => {
+    const detail = `${d.intro}<br>價格 ${d.price} 金幣`
+    if (s.decorations.includes(d.id)) return card(decorationIcon(d.id), d.name, detail, '已擺放')
+    if (s.level < d.unlockLevel) return card(decorationIcon(d.id), d.name, detail, `Lv.${d.unlockLevel} 解鎖`, true)
+    const poor = s.coins < d.price
+    const button = `<button type="button" class="btn" data-buy="${d.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '購買'}</button>`
+    return card(decorationIcon(d.id), d.name, detail, button)
+  })
+  return cards(rows, '花金幣買裝飾，買下後會擺在暖暖烘焙島上。')
 }
