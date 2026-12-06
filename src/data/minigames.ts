@@ -22,6 +22,10 @@ export type MiniGameId =
   | 'applePick'
   | 'lemonSqueeze'
   | 'peachPick'
+  | 'mouseWhack'
+  | 'cupShuffle'
+  | 'milkRhythm'
+  | 'berryOrder'
 
 export interface MiniGame {
   id: MiniGameId
@@ -59,6 +63,10 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   lemonSqueeze: { id: 'lemonSqueeze', island: 'orchard', name: '擠檸檬汁', unlockLevel: 8, cost: 30, material: 'lemon', baseAmount: 2, expFail: 8, expSuccess: 14 },
   peachPick: { id: 'peachPick', island: 'orchard', name: '蜜桃挑大小', unlockLevel: 8, cost: 30, material: 'peach', baseAmount: 2, expFail: 8, expSuccess: 14 },
   berryOdd: { id: 'berryOdd', island: 'berry', name: '找不同草莓', unlockLevel: 6, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
+  mouseWhack: { id: 'mouseWhack', island: 'home', name: '趕走偷麵粉小鼠', unlockLevel: 3, cost: 12, material: 'flour', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  cupShuffle: { id: 'cupShuffle', island: 'cocoa', name: '巧克力杯子找找', unlockLevel: 6, cost: 20, material: 'chocolate', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  milkRhythm: { id: 'milkRhythm', island: 'farm', name: '擠牛奶節拍', unlockLevel: 6, cost: 20, material: 'milk', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  berryOrder: { id: 'berryOrder', island: 'berry', name: '草莓照順序點', unlockLevel: 7, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -294,4 +302,49 @@ export const PEACH_PARAMS = {
   baseSize: 56, // 最小桃子的大小（%）
   startGap: 22, // 起始大小差
   minGap: 7,
+} as const
+
+// 趕走偷麵粉小鼠：洞裡冒出小鼠要點掉，點到小白兔扣分
+export const MOUSE_PARAMS = {
+  durationMs: 15000,
+  goalCount: 10,
+  columns: 3,
+  rows: 3,
+  spawnMs: 650,
+  lifeMs: 1200,
+  friendChance: 0.25,
+  penalty: 1,
+  maxFrameMs: 50,
+} as const
+
+// 巧克力杯子找找：看清巧克力在哪個杯子下，杯子交換後再找出來
+export const CUP_PARAMS = {
+  rounds: 6,
+  goalCount: 4,
+  startSwaps: 3,
+  maxSwaps: 7,
+  startSwapMs: 520,
+  minSwapMs: 260,
+  speedUpMs: 45,
+  revealMs: 1000,
+} as const
+
+// 擠牛奶節拍：光圈縮到目標圈時點一下，時間單位為毫秒
+export const RHYTHM_PARAMS = {
+  beats: 12,
+  goalCount: 8,
+  beatMs: 1100,
+  approachMs: 900,
+  goodMs: 230, // 與準點相差多少毫秒內算成功
+  startScale: 2.4,
+} as const
+
+// 草莓照順序點：由小到大依序點編號，點錯加罰時
+export const BERRY_ORDER_PARAMS = {
+  rounds: [5, 7, 9],
+  columns: 4,
+  rows: 3,
+  timeMs: 28000,
+  penaltyMs: 1500,
+  maxFrameMs: 50,
 } as const

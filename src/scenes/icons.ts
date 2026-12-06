@@ -167,6 +167,21 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <path d="M47 58c-9-4-15-13-14-22q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#f4b39c"/>
     <path d="M10 29l6-2-1-6 5 4 5-4-1 6 6 2q-10 5-20 0Z" fill="#6fae52"/>
     <path d="M40 29l6-2-1-6 5 4 5-4-1 6 6 2q-10 5-20 0Z" fill="#6fae52"/>${face(17, 42)}`),
+  mouseWhack: icon(`
+    <circle cx="14" cy="18" r="9" fill="#d9c7b8"/><circle cx="50" cy="18" r="9" fill="#d9c7b8"/>
+    <path d="M32 10c14 0 24 11 24 25 0 11-9 17-24 17S8 46 8 35c0-14 10-25 24-25Z" fill="#d9c7b8"/>
+    <ellipse cx="32" cy="56" rx="24" ry="6" fill="#7a4a2b"/>${face(32, 33)}`),
+  cupShuffle: icon(`
+    <circle cx="46" cy="50" r="9" fill="#7a4a2b"/>
+    <path d="M8 58L14 12h28l6 46Z" fill="#e87d5a"/><path d="M11 24h34" fill="none" stroke="#fff3dc"/>${face(28, 40)}`),
+  milkRhythm: icon(`
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#e87d5a" stroke-width="4"/>
+    <circle cx="32" cy="32" r="15" fill="#fff"/><ellipse cx="32" cy="40" rx="9" ry="5" fill="#f9b4a0"/>
+    <g stroke="none"><circle cx="26" cy="29" r="2.3" fill="#5a3418"/><circle cx="38" cy="29" r="2.3" fill="#5a3418"/></g>`),
+  berryOrder: icon(`
+    <path d="M32 58C18 52 7 39 8 27q2-12 24-10q22-2 24 10c1 12-10 25-24 31Z" fill="#e87d5a"/>
+    <path d="M19 21l7-3 6 4 6-4 7 3q-13 6-26 0Z" fill="#6fae52"/>
+    <text x="32" y="45" text-anchor="middle" font-size="22" font-weight="900" fill="#fff3dc" stroke="#5a3418" stroke-width="3" paint-order="stroke">1</text>`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
