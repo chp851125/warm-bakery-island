@@ -44,12 +44,14 @@ export function isFreeSpin(s: GameState, today: string): boolean {
 }
 
 // 轉轉盤：免費次數用完後要付金幣，金幣不足回傳 null
-export function spinWheel(s: GameState, today: string, rand: () => number = Math.random): { state: GameState; label: string } | null {
+export function spinWheel(s: GameState, today: string, rand: () => number = Math.random): { state: GameState; label: string; index: number } | null {
   const free = isFreeSpin(s, today)
   if (!free && s.coins < WHEEL.cost) return null
   const total = WHEEL.slots.reduce((sum, slot) => sum + slot.weight, 0)
   let pick = rand() * total
-  const slot = WHEEL.slots.find((x) => (pick -= x.weight) < 0) ?? WHEEL.slots[0]
+  const found = WHEEL.slots.findIndex((x) => (pick -= x.weight) < 0)
+  const index = found < 0 ? 0 : found
+  const slot = WHEEL.slots[index]
   const paid = free ? { ...s, wheelDate: today } : addCoins(s, -WHEEL.cost)
-  return { state: applyReward(paid, slot.reward), label: slot.label }
+  return { state: applyReward(paid, slot.reward), label: slot.label, index }
 }

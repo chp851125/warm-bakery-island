@@ -55,10 +55,10 @@ export function buyDecoration(s: GameState, id: DecorationId): GameState | null 
 }
 
 // 粉鑽買魔法材料禮包：粉鑽不足回傳 null
-export function buyPack(s: GameState, material: MaterialId): GameState | null {
+export function buyPack(s: GameState, material: MaterialId, count = 1): GameState | null {
   const pack = MATERIAL_PACKS.find((p) => p.material === material)
-  if (!pack || s.gems < pack.gems) return null
-  return addMaterial({ ...s, gems: s.gems - pack.gems }, material, pack.amount)
+  if (!pack || count < 1 || s.gems < pack.gems * count) return null
+  return addMaterial({ ...s, gems: s.gems - pack.gems * count }, material, pack.amount * count)
 }
 
 // 粉鑽買永久加成：已擁有或粉鑽不足回傳 null

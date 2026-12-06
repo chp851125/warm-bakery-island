@@ -15,7 +15,8 @@ import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { CLOUD_GROUND, CLOUDHILL_ART, SUGAR_ART, DRUM_ART, APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, GRAPE_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { resetPanelState, setSellQty, dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
+import { WHEEL } from '../data/extras'
+import { getWheelAngle, setWheelAngle, resetPanelState, setSellQty, dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -141,6 +142,43 @@ function handleBuy(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
   if (next) applyInPanel(dialog, button, 'data-buy', next, `買了${MATERIALS[id].name} ×${count}！`)
 }
 
+const SPIN_MS = 4200
+let spinning = false
+
+// 轉盤：先轉動畫，停下來才結算（轉到一半關掉視窗也會結算）
+function spinWheelAnimated(dialog: HTMLDialogElement): void {
+  const wheel = dialog.querySelector<HTMLElement>('[data-id="wheel"]')
+  const button = dialog.querySelector<HTMLButtonElement>('[data-extra="wheel"]')
+  const result = spinWheel(getState(), dateKey())
+  if (!result || !wheel || spinning) return
+  spinning = true
+  if (button) button.disabled = true
+  const slice = 360 / WHEEL.slots.length
+  const current = getWheelAngle()
+  const center = (result.index + 0.5) * slice
+  const jitter = (Math.random() - 0.5) * slice * 0.7
+  const target = current + 360 * 5 + ((((-center - jitter - current) % 360) + 360) % 360)
+  setWheelAngle(target)
+  wheel.style.transition = `transform ${SPIN_MS}ms cubic-bezier(0.12, 0.7, 0.1, 1)`
+  wheel.getBoundingClientRect() // 先套用起始角度再轉
+  wheel.style.transform = `rotate(${target}deg)`
+  let done = false
+  const finish = () => {
+    if (done) return
+    done = true
+    spinning = false
+    setState(() => result.state)
+    playChime()
+    const status = dialog.querySelector('[data-id="status"]')
+    if (status) status.textContent = `轉到了：${result.label}！`
+  }
+  const timer = window.setTimeout(finish, SPIN_MS + 100)
+  dialog.addEventListener('close', () => {
+    window.clearTimeout(timer)
+    finish()
+  }, { once: true })
+}
+
 function handleExtra(dialog: HTMLDialogElement, kind: string): void {
   const status = dialog.querySelector('[data-id="status"]')!
   const before = getState()
@@ -152,18 +190,87 @@ function handleExtra(dialog: HTMLDialogElement, kind: string): void {
     status.textContent = '領取成功！今天的獎勵已放進背包。'
     return
   }
-  const result = spinWheel(before, dateKey())
-  if (!result) return
-  setState(() => result.state)
-  playChime()
-  status.textContent = `轉到了：${result.label}！`
+  status.textContent = ''
+  spinWheelAnimated(dialog)
+}
+
+// 數量輸入：夾在 1～max，並就地更新跟著數量走的按鈕（不重繪，長按才不會中斷）
+function setQty(item: Element, raw: number, writeInput: boolean): void {
+  const input = item.querySelector<HTMLInputElement>('.qty-input')
+  if (!input) return
+  const max = Number(input.max) || 1
+  const n = Math.min(max, Math.max(1, Math.floor(raw) || 1))
+  if (writeInput || n !== raw) input.value = String(n)
+  setSellQty(input.dataset.qty!, n)
+  const state = getState()
+  for (const b of item.querySelectorAll<HTMLButtonElement>('[data-follow-qty]')) {
+    b.dataset.count = String(n)
+    const unit = Number(b.dataset.unit)
+    if (!unit) continue
+    const currency = b.dataset.currency as 'coins' | 'gems'
+    const cost = unit * n
+    const word = currency === 'coins' ? '金幣' : '粉鑽'
+    const poor = state[currency] < cost
+    b.disabled = poor
+    b.textContent = poor ? `${word}不足` : `買（${cost} ${word}）`
+  }
+}
+
+// 按住 ＋－ 連續加減：先等一下，再越按越快
+function bindQtySteppers(dialog: HTMLDialogElement): void {
+  let timer = 0
+  const stop = () => {
+    window.clearTimeout(timer)
+    window.clearInterval(timer)
+  }
+  const step = (item: Element, delta: number) => {
+    const input = item.querySelector<HTMLInputElement>('.qty-input')
+    if (input) setQty(item, (Number(input.value) || 1) + delta, true)
+  }
+  dialog.addEventListener('pointerdown', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-step]')
+    const item = button?.closest('.item')
+    if (!button || !item || e.button !== 0) return
+    const delta = Number(button.dataset.step)
+    let ticks = 0
+    step(item, delta)
+    stop()
+    timer = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        ticks += 1
+        step(item, delta * (ticks < 10 ? 1 : ticks < 25 ? 5 : 20))
+      }, 90)
+    }, 380)
+  })
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) dialog.addEventListener(type, stop, true)
+  dialog.addEventListener('close', stop)
+  dialog.addEventListener('contextmenu', (e) => {
+    if ((e.target as Element).closest('.qty')) e.preventDefault()
+  })
+  // 鍵盤（Enter／空白鍵）觸發的點擊沒有 pointerdown，補一次
+  dialog.addEventListener('click', (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-step]')
+    const item = button?.closest('.item')
+    if (button && item && e.detail === 0) step(item, Number(button.dataset.step))
+  })
+  dialog.addEventListener('input', (e) => {
+    const input = e.target as HTMLInputElement
+    const item = input.closest('.item')
+    if (input.classList.contains('qty-input') && item && input.value !== '') setQty(item, Number(input.value), false)
+  })
+  dialog.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement
+    const item = input.closest('.item')
+    if (input.classList.contains('qty-input') && item) setQty(item, Number(input.value), true)
+  })
 }
 
 function handleGem(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
   const { pack, perk } = button.dataset
   if (pack) {
-    const next = buyPack(getState(), pack as MaterialId)
-    if (next) applyInPanel(dialog, button, 'data-pack', next, `獲得${MATERIALS[pack as MaterialId].name}！`)
+    const count = Number(button.dataset.count) || 1
+    const next = buyPack(getState(), pack as MaterialId, count)
+    if (next) applyInPanel(dialog, button, 'data-pack', next, `獲得${MATERIALS[pack as MaterialId].name} ×${count} 份！`)
   } else {
     const next = buyPerk(getState(), perk as PerkId)
     if (next) applyInPanel(dialog, button, 'data-perk', next, `${PERKS[perk as PerkId].name}生效了！`)
@@ -182,17 +289,17 @@ function openSpot(spot: Spot): void {
   resetPanelState()
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
+  bindQtySteppers(dialog)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars], [data-extra], [data-qty]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars], [data-extra], [data-stock]')
     if (!button) return
     if (button.dataset.filter) {
       setFilter(button.dataset.panel!, button.dataset.filter)
       dialog.dispatchEvent(new Event('refresh'))
       return
     }
-    if (button.dataset.qty) {
-      setSellQty(button.dataset.qty, Number(button.dataset.delta))
-      dialog.dispatchEvent(new Event('refresh'))
+    if (button.dataset.stock) {
+      openModal('目前庫存', storagePanel)
       return
     }
     if (button.dataset.extra) return handleExtra(dialog, button.dataset.extra)
