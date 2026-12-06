@@ -17,6 +17,11 @@ export type RecipeId =
   | 'honeyCake'
   | 'berryMilkCake'
   | 'festivalCake'
+  | 'butterCookie'
+  | 'butterRoll'
+  | 'butterToast'
+  | 'butterCake'
+  | 'honeyCroissant'
 
 export interface Recipe {
   id: RecipeId
@@ -45,4 +50,9 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   honeyCake: { id: 'honeyCake', name: '蜂蜜蛋糕', type: 'cake', unlockLevel: 9, materials: { flour: 3, egg: 2, honey: 2 }, price: 280, intro: '金黃綿密，甜得剛剛好。' },
   berryMilkCake: { id: 'berryMilkCake', name: '草莓鮮奶油蛋糕', type: 'cake', unlockLevel: 11, materials: { flour: 3, egg: 2, milk: 2, strawberry: 3 }, price: 380, intro: '雪白奶油配上紅草莓。' },
   festivalCake: { id: 'festivalCake', name: '島嶼慶典蛋糕', type: 'cake', unlockLevel: 13, materials: { flour: 4, egg: 3, chocolate: 3, milk: 2, honey: 3 }, price: 560, intro: '集合各島風味的夢幻大蛋糕。' },
+  butterCookie: { id: 'butterCookie', name: '奶油餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, butter: 1 }, price: 150, intro: '酥酥脆脆，奶香滿滿的小點心。' },
+  butterRoll: { id: 'butterRoll', name: '奶油捲', type: 'bread', unlockLevel: 9, materials: { dough: 2, butter: 2 }, price: 190, intro: '一圈圈捲起來，中間夾著奶油。' },
+  butterToast: { id: 'butterToast', name: '奶油厚片吐司', type: 'bread', unlockLevel: 10, materials: { dough: 3, butter: 2, milk: 1 }, price: 240, intro: '厚厚一片，奶油融在表面。' },
+  butterCake: { id: 'butterCake', name: '奶油磅蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 3, egg: 2, butter: 3 }, price: 330, intro: '紮實濃郁的經典磅蛋糕。' },
+  honeyCroissant: { id: 'honeyCroissant', name: '蜂蜜可頌', type: 'bread', unlockLevel: 12, materials: { dough: 2, flour: 2, butter: 2, honey: 1 }, price: 300, intro: '層層酥皮淋上金黃蜂蜜。' },
 }
