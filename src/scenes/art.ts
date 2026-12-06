@@ -8,7 +8,6 @@ export const ISLAND_BG = `
     <path d="M48 122C76 66 144 44 204 56C276 60 328 110 318 180C342 254 324 346 284 398C230 450 128 448 80 408C32 366 24 298 46 240C30 200 30 158 48 122Z" fill="#bfe3a8"/>
     <path d="M180 190C150 230 220 260 180 300C150 330 190 350 180 390" fill="none" stroke="#f7dca0" stroke-width="16"/>
     <path d="M96 218C130 250 240 232 266 214M92 360C140 322 230 340 272 368" fill="none" stroke="#f7dca0" stroke-width="12"/>
-    <circle cx="62" cy="270" r="15" fill="#8fcf7e"/><circle cx="302" cy="276" r="18" fill="#8fcf7e"/><circle cx="180" cy="436" r="11" fill="#8fcf7e"/>
   </g>
 </svg>`
 
