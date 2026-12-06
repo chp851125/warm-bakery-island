@@ -1,3 +1,5 @@
+import { canClaimDaily, dateKey, isFreeSpin, nextStreak } from '../core/extras'
+import { DAILY_REWARDS, WHEEL, type Reward } from '../data/extras'
 import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
 import { DECORATIONS } from '../data/decorations'
@@ -272,4 +274,52 @@ export function gemShopPanel(s: GameState): string {
   })
   const perks = Object.values(PERKS).map((p) => card(PERK_ICONS[p.id], p.name, `${p.intro}<br>永久加成`, gemButton('perk', p.id, p.gems, s.perks.includes(p.id) ? '已擁有' : '')))
   return `<p>目前有 ${s.gems} 粉鑽。粉鑽只能靠升級里程碑取得，慢慢存、挑想要的買。</p><h3>魔法材料</h3>${cards(packs)}<h3>稀有裝飾</h3>${cards(decors)}<h3>永久加成</h3>${cards(perks)}`
+}
+
+const WHEEL_TOTAL = WHEEL.slots.reduce((sum, x) => sum + x.weight, 0)
+
+function rewardText(r: Reward): string {
+  const parts: string[] = []
+  if (r.coins) parts.push(`金幣 ${r.coins}`)
+  if (r.gems) parts.push(`粉鑽 ${r.gems}`)
+  if (r.material) parts.push(`${MATERIALS[r.material].name} ×${r.amount ?? 1}`)
+  return parts.join('、')
+}
+
+// 每日登入獎勵：七天一輪，領取按鈕固定在底部
+export function dailyPanel(s: GameState): string {
+  const today = dateKey()
+  const claimable = canClaimDaily(s, today)
+  const day = claimable ? nextStreak(s, today) : s.streak
+  const slot = (day - 1) % DAILY_REWARDS.length
+  const rows = DAILY_REWARDS.map((r, i) => {
+    const done = i < slot || (i === slot && !claimable)
+    const tag = done ? '已領取' : i === slot ? '今天' : '尚未到'
+    return card('<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#f7c873" stroke="#5a3418" stroke-width="3"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="#5a3418">' + (i + 1) + '</text></svg>', `第 ${i + 1} 天`, rewardText(r), tag, done)
+  })
+  const button = claimable
+    ? `<button type="button" class="btn btn-block" data-extra="daily">領取今天的獎勵</button>`
+    : `<button type="button" class="btn btn-block" disabled>今天已領取，明天再來</button>`
+  return `${cards(rows, `連續登入 ${s.streak} 天。每天登入領獎勵，中斷就從第 1 天重算。`)}${FOOT_MARK}${button}`
+}
+
+// 幸運轉盤：每天第一次免費
+export function wheelPanel(s: GameState): string {
+  const free = isFreeSpin(s, dateKey())
+  const rows = WHEEL.slots.map((x) => card('<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#bfe3a8" stroke="#5a3418" stroke-width="3"/><path d="M24 24V8M24 24l13 8M24 24l-13 8" stroke="#5a3418" stroke-width="3" stroke-linecap="round"/></svg>', x.label, `機率 ${Math.round((x.weight / WHEEL_TOTAL) * 100)}%`, rewardText(x.reward)))
+  const poor = !free && s.coins < WHEEL.cost
+  const button = `<button type="button" class="btn btn-block" data-extra="wheel"${poor ? ' disabled' : ''}>${free ? '免費轉一次' : poor ? '金幣不足' : `花 ${WHEEL.cost} 金幣再轉一次`}</button>`
+  return `${cards(rows, '每天第一次免費，之後每次要花金幣。可能轉到金幣、材料，運氣好還有粉鑽！')}${FOOT_MARK}${button}`
+}
+
+// 熟練度總覽：所有已解鎖麵包的星數與升星進度
+export function masteryPanel(s: GameState): string {
+  const list = Object.values(RECIPES).filter((r) => isRecipeUnlocked(s, r.id))
+  const total = list.reduce((sum, r) => sum + masteryStars(s, r.id), 0)
+  const rows = list.map((r) => {
+    const left = bakesToNextStar(s, r.id)
+    const detail = `累計烘焙 ${s.baked[r.id]} 個<br>${left === null ? '已滿星' : `再烤 ${left} 個升星`}<br>目前售價 ${unitPrice(s, r.id)} 金幣`
+    return card(RECIPE_ICONS[r.id], r.name, detail, `${masteryStars(s, r.id)}／5 星`, false, starColumn(s, r.id))
+  })
+  return cards(rows, `熟練度總星數 ${total}／${list.length * 5}。同一種麵包烤越多，星星越多、賣得越貴。`)
 }

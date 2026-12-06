@@ -21,6 +21,10 @@ export interface GameState {
   baked: Record<RecipeId, number> // 圖鑑：各麵包累計烘焙數量
   decorations: DecorationId[] // 已買下並擺在主島的裝飾
   perks: PerkId[] // 粉鑽商店買下的永久加成
+  dailyDate: string // 最近一次領每日獎勵的日期（YYYY-MM-DD）
+  streak: number // 連續登入天數
+  wheelDate: string // 最近一次用掉每日免費轉盤的日期
+  sound: boolean // 音效開關
 }
 
 function zeroRecord<K extends string>(source: Record<K, unknown>): Record<K, number> {
@@ -41,6 +45,10 @@ export function createDefaultState(): GameState {
     baked: zeroRecord(RECIPES),
     decorations: [],
     perks: [],
+    dailyDate: '',
+    streak: 0,
+    wheelDate: '',
+    sound: true,
   })
 }
 
@@ -97,6 +105,10 @@ function toPerks(value: unknown): PerkId[] {
   return Object.values(PERKS).map((p) => p.id).filter((id) => list.includes(id))
 }
 
+function toDate(value: unknown): string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''
+}
+
 export function normalizeState(raw: unknown): GameState {
   const base = createDefaultState()
   if (!isObject(raw)) return base
@@ -116,6 +128,10 @@ export function normalizeState(raw: unknown): GameState {
     baked: toBaked(raw.baked, products),
     decorations: toDecorations(raw.decorations),
     perks: toPerks(raw.perks),
+    dailyDate: toDate(raw.dailyDate),
+    streak: toCount(raw.streak, 0),
+    wheelDate: toDate(raw.wheelDate),
+    sound: typeof raw.sound === 'boolean' ? raw.sound : true,
   }, 0))
 }
 

@@ -1,5 +1,5 @@
 import { clearSave, exportCode, importCode } from '../core/save'
-import { createDefaultState, replaceState } from '../core/state'
+import { createDefaultState, getState, replaceState, setState } from '../core/state'
 
 const RESET_LABEL = '重新開始'
 const CONFIRM_MS = 3000
@@ -15,6 +15,10 @@ export function initSettings(): void {
           <button type="button" class="btn" data-id="close">關閉</button>
         </div>
         <p>進度只存在這個瀏覽器，不會上傳。換瀏覽器或裝置請先匯出。</p>
+        <section>
+          <h3>音效</h3>
+          <button type="button" class="btn" data-id="sound"></button>
+        </section>
         <section>
           <h3>匯出</h3>
           <button type="button" class="btn" data-id="export">產生代碼</button>
@@ -47,6 +51,13 @@ export function initSettings(): void {
   const importMsg = find('import-msg')
   const resetBtn = find('reset')
 
+  const soundBtn = find('sound')
+  const showSound = () => (soundBtn.textContent = getState().sound ? '音效：開' : '音效：關')
+  soundBtn.addEventListener('click', () => {
+    setState((s) => ({ ...s, sound: !s.sound }))
+    showSound()
+  })
+
   let resetTimer: number | undefined
   const disarmReset = () => {
     clearTimeout(resetTimer)
@@ -64,6 +75,7 @@ export function initSettings(): void {
     importBox.value = ''
     exportMsg.textContent = ''
     importMsg.textContent = ''
+    showSound()
     overlay.hidden = false
   })
   find('close').addEventListener('click', close)
