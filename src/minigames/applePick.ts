@@ -85,6 +85,7 @@ export const applePick: MiniGameModule = {
           }
           button.classList.add(k === 'ripe' ? 'is-good' : 'is-bad')
           hide.push(window.setTimeout(() => clear(i), 250))
+          if (caught >= P.goalCount) hide.push(window.setTimeout(finish, 300))
           draw()
         },
         options,

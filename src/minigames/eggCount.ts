@@ -43,7 +43,7 @@ export const eggCount: MiniGameModule = {
       }
 
       const nextRound = () => {
-        if (round >= P.rounds) return finish()
+        if (round >= P.rounds || correct >= P.goalCount) return finish()
         open = false
         const max = Math.min(P.maxEggs, P.startEggs + Math.floor(round / 2))
         answer = P.startEggs + Math.floor(Math.random() * (max - P.startEggs + 1))

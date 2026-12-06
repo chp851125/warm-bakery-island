@@ -30,6 +30,9 @@ import { sliceFruit } from './sliceFruit'
 import { jamStir } from './jamStir'
 import { brickBreak } from './brickBreak'
 import { applePour } from './applePour'
+import { arrowDash, balloonPop, colorWord, cookieRun, drumLane } from './kitReact'
+import { cakeSlot, cherryShadow, hayHanoi, jarMatch, sugarSlide } from './kitPuzzle'
+import { cloudHop, icingTrace, peachSeesaw, sugarClaw } from './kitMotion'
 import type { MiniGameModule } from './types'
 
 // 已實作的小遊戲；未列入者在遊戲工坊顯示「即將開放」
@@ -65,4 +68,18 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   sliceFruit,
   jamStir,
   brickBreak,
+  colorWord,
+  cookieRun,
+  arrowDash,
+  balloonPop,
+  drumLane,
+  cakeSlot,
+  hayHanoi,
+  jarMatch,
+  sugarSlide,
+  cherryShadow,
+  icingTrace,
+  peachSeesaw,
+  cloudHop,
+  sugarClaw,
 }

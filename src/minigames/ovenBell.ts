@@ -49,7 +49,7 @@ export const ovenBell: MiniGameModule = {
 
       const next = (text: string) => {
         round++
-        if (round >= P.rounds) return finish()
+        if (round >= P.rounds || hits >= P.goalCount) return finish()
         ringAt = 0
         draw(false, `${text}　等小鈴響……`)
         timer = window.setTimeout(

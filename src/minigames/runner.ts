@@ -25,13 +25,13 @@ export function playMiniGame(id: MiniGameId, challenge = false): void {
   if (!module) return
   const game = MINIGAMES[id]
   playSession({
-    title: challenge ? `${game.name}（挑戰）` : game.name,
+    title: challenge ? `${game.name}（困難）` : game.name,
     module,
     challenge,
-    pay: (s) => startMiniGame(s, id, challenge),
+    pay: (s) => startMiniGame(s, id),
     finish: (s, success) => finishMiniGame(s, id, success, Math.random, challenge),
     reward: (before, after) => `獲得 ${MATERIALS[game.material].name} ×${after.materials[game.material] - before.materials[game.material]}${dropNotice(before, after, game.material)}`,
-    againLabel: `再玩一次<small>${gameCost(id, challenge)} 金幣</small>`,
+    againLabel: `再玩一次<small>${gameCost(id)} 金幣</small>`,
     shortLabel: '金幣不足',
   })
 }
@@ -86,7 +86,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
       <h2>${title}</h2>
       <button type="button" class="btn" data-id="close">離開</button>
     </div>
-    <p data-id="hint">${module.hint}（中途離開算失敗）${challenge ? `<br><b>挑戰模式：第一次操作後限時 ${CHALLENGE.timeLimitMs / 1000} 秒，完成度要 ${CHALLENGE.minScore}% 以上才算成功，成功有機會掉稀有素材。</b>` : ''}</p>
+    <p data-id="hint">${module.hint}${challenge ? `<br><b>困難模式：第一次操作後限時 ${CHALLENGE.timeLimitMs / 1000} 秒，完成度要 ${CHALLENGE.minScore}% 以上才算成功。</b>` : ''}</p>
     <div data-id="stage"></div>
   `
   const find = (name: string) => dialog.querySelector<HTMLElement>(`[data-id="${name}"]`)!
@@ -98,7 +98,35 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
     abort?.abort()
     dialog.remove()
   })
-  find('close').addEventListener('click', () => dialog.close())
+
+  // 遊玩中離開要二次確認；確定後以目前成績結算（只拿基本收穫），並顯示結算畫面
+  const askLeave = () => {
+    if (dialog.querySelector('.leave-confirm')) return
+    const box = document.createElement('div')
+    box.className = 'leave-confirm'
+    box.setAttribute('role', 'alertdialog')
+    box.innerHTML = `
+      <div>
+        <p><b>確定要離開嗎？</b><br>花掉的金幣不會退還，只會依目前成績結算基本收穫。</p>
+        <div class="result-actions">
+          <button type="button" class="btn" data-id="stay">繼續玩</button>
+          <button type="button" class="btn" data-id="leave">離開並結算</button>
+        </div>
+      </div>`
+    dialog.append(box)
+    box.querySelector<HTMLButtonElement>('[data-id="stay"]')!.addEventListener('click', () => box.remove())
+    box.querySelector<HTMLButtonElement>('[data-id="leave"]')!.addEventListener('click', () => {
+      box.remove()
+      abort?.abort()
+    })
+    box.querySelector<HTMLButtonElement>('[data-id="stay"]')!.focus()
+  }
+  find('close').addEventListener('click', () => (abort ? askLeave() : dialog.close()))
+  dialog.addEventListener('cancel', (e) => {
+    if (!abort) return
+    e.preventDefault()
+    askLeave()
+  })
 
   const showResult = (result: MiniGameResult, before: GameState, after: GameState) => {
     const canReplay = pay(getState()) !== null
