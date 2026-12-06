@@ -1,3 +1,4 @@
+import type { IslandId } from './islands'
 import type { MaterialId } from './materials'
 
 export type MiniGameId =
@@ -15,6 +16,7 @@ export type MiniGameId =
 export interface MiniGame {
   id: MiniGameId
   name: string
+  island: IslandId // 每款遊戲只在一座島上；同一種材料只在同一座島取得
   unlockLevel: number
   cost: number
   material: MaterialId
@@ -27,16 +29,16 @@ export interface MiniGame {
 export const SUCCESS_MULTIPLIER = 1.5
 
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
-  kneading: { id: 'kneading', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  sifting: { id: 'sifting', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  flourBag: { id: 'flourBag', name: '裝麵粉袋', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  chocolateCatch: { id: 'chocolateCatch', name: '接巧克力球', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  cocoaCrack: { id: 'cocoaCrack', name: '敲可可果', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
-  eggDrop: { id: 'eggDrop', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
-  eggSort: { id: 'eggSort', name: '雞蛋分籃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
-  berryMemory: { id: 'berryMemory', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
-  cakeStack: { id: 'cakeStack', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
-  pipingMemory: { id: 'pipingMemory', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
+  kneading: { id: 'kneading', island: 'home', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  sifting: { id: 'sifting', island: 'home', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  flourBag: { id: 'flourBag', island: 'home', name: '裝麵粉袋', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  chocolateCatch: { id: 'chocolateCatch', island: 'cocoa', name: '接巧克力球', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  cocoaCrack: { id: 'cocoaCrack', island: 'cocoa', name: '敲可可果', unlockLevel: 2, cost: 15, material: 'chocolate', baseAmount: 2, expFail: 3, expSuccess: 5 },
+  eggDrop: { id: 'eggDrop', island: 'farm', name: '打蛋接蛋黃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  eggSort: { id: 'eggSort', island: 'farm', name: '雞蛋分籃', unlockLevel: 3, cost: 15, material: 'egg', baseAmount: 2, expFail: 4, expSuccess: 7 },
+  berryMemory: { id: 'berryMemory', island: 'berry', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  cakeStack: { id: 'cakeStack', island: 'farm', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
+  pipingMemory: { id: 'pipingMemory', island: 'berry', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數

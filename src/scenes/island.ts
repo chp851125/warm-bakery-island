@@ -10,8 +10,8 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
-import { BARN_ART, BERRY_GROUND, COCOA_ART, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART } from './islandArt'
-import { dockPanel, gamePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
+import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -28,6 +28,8 @@ interface Scene {
 // 碼頭沒有建築插圖：小船畫在底圖上
 const DOCK_SPOT: Spot = { id: 'dock', name: '碼頭', art: '', panel: dockPanel }
 
+const GUIDE_SPOT: Spot = { id: 'guide', name: '材料去哪找', art: '', panel: guidePanel }
+
 const SCENES: Readonly<Record<IslandId, Scene>> = {
   home: {
     ground: ISLAND_BG + ISLAND_DECOR,
@@ -39,19 +41,26 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'orders', name: '訂單板', art: ORDER_BOARD_ART, panel: ordersPanel },
     ],
   },
+  cocoa: {
+    ground: COCOA_GROUND,
+    spots: [
+      { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
+      { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel('chocolateCatch', '接住瀑布濺出的巧克力球。') },
+    ],
+  },
   farm: {
     ground: FARM_GROUND,
     spots: [
-      { id: 'mill', name: '風車磨坊', art: MILL_ART, panel: gamePanel('sifting', '剛磨好的麵粉，幫忙挑掉雜質。') },
+      { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel('cakeStack', '用農場雞蛋做蛋糕，疊得高高的。') },
       { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel('eggDrop', '母雞下蛋了，把蛋黃接好。') },
-      { id: 'barn', name: '揉麵穀倉', art: BARN_ART, panel: gamePanel('kneading', '在穀倉裡揉出彈牙的麵團。') },
+      { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel('eggSort', '依顏色把雞蛋放進籃子。') },
     ],
   },
   berry: {
     ground: BERRY_GROUND,
     spots: [
       { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel('berryMemory', '找出成對的草莓。') },
-      { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('chocolateCatch', '接住樹上掉下來的巧克力球。') },
+      { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel('pipingMemory', '照著順序擠出草莓奶油花。') },
     ],
   },
 }
@@ -155,6 +164,12 @@ export function mountIsland(container: HTMLElement): void {
   `
   const screen = container.querySelector('main')!
   screen.prepend(createHud())
+  const guide = document.createElement('button')
+  guide.type = 'button'
+  guide.className = 'btn guide-open'
+  guide.textContent = '找材料'
+  guide.addEventListener('click', () => openSpot(GUIDE_SPOT))
+  screen.append(guide)
   let current = getState().island
   renderIsland(screen, current)
   // 搭船、重新開始、匯入存檔都可能換島

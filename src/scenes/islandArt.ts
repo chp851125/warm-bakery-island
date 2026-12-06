@@ -35,6 +35,11 @@ const berry = (p: Point, scale = 1) => at(p, `
   <path d="M-8-9q8-8 16 0q-8 5-16 0Z" fill="#8fcf7e"/>
   <path d="M-4 0h.1M4 0h.1M0 6h.1" fill="none" stroke="#fff3dc"/>`, scale)
 
+const cocoaPod = (p: Point) => at(p, `
+  <path d="M0-18C14-10 14 10 0 18C-14 10-14-10 0-18Z" fill="#a8704a"/>
+  <path d="M0-14v28M-6-8q-4 8 0 16M6-8q4 8 0 16" fill="none" stroke-width="2"/>
+  <path d="M0-18q8-10 16-4q-8 8-16 4Z" fill="#8fcf7e"/>`)
+
 export const FARM_GROUND = ground('#d6e9a0', `
   <path d="M180 190C160 240 205 280 180 330C165 365 205 395 240 436M112 290C150 320 220 320 252 290" fill="none" stroke="#f7dca0" stroke-width="14"/>
   <path d="M62 330q40-14 78 6l-12 62q-36 6-62-30Z" fill="#d9a066"/>
@@ -51,6 +56,29 @@ export const BERRY_GROUND = ground('#c4e8b4', `
   ${berry([110, 100], 1.2)}${berry([290, 204])}${berry([62, 232], 0.9)}${berry([298, 372], 1.1)}
   ${tree([80, 158], 0)}${tree([296, 150], 1, 0.85)}${tree([62, 330], 2, 0.7)}
   ${flower([182, 190], '#fff', 1)}${flower([140, 420], '#e87d5a', 2)}${flower([264, 410], '#fff', 3)}${flower([46, 280], '#f7c873', 4)}`)
+
+export const COCOA_GROUND = ground('#e3d3a8', `
+  <path d="M180 200C130 250 230 290 180 340C150 370 200 400 240 440M110 300C150 270 220 340 262 318" fill="none" stroke="#f7dca0" stroke-width="14"/>
+  <path d="M66 362q42-22 74 4q10 30-30 34q-46 2-44-38Z" fill="#a8704a"/>
+  <path d="M84 372q8-7 16 0M104 384q8-7 16 0" fill="none" stroke="#f7c873"/>
+  ${bush([210, 106])}${bush([96, 112])}${bush([286, 372])}
+  ${tree([66, 188], 0)}${tree([296, 168], 1, 0.9)}${tree([160, 100], 2, 0.8)}${tree([62, 320], 3, 0.8)}
+  ${cocoaPod([260, 130])}${cocoaPod([100, 236])}${cocoaPod([300, 232])}${cocoaPod([158, 420])}
+  ${flower([214, 190], '#fff', 1)}${flower([284, 406], '#f7c873', 2)}${flower([52, 270], '#e87d5a', 3)}`)
+
+export const CHOCO_ART = building(`
+  <path d="M12 94q2-60 30-76h36q28 16 30 76Z" fill="#d9a066"/>
+  <path d="M44 18h32q-4 30 4 48q6 14 14 18q-34 14-68 0q10-6 14-20q8-22 4-46Z" fill="#7a4a2b"/>
+  <path d="M55 32q-3 20-8 34M66 40q0 18 8 32" fill="none" stroke="#f7c873"/>
+  <ellipse cx="60" cy="88" rx="44" ry="9" fill="#a8704a"/>
+  <circle cx="28" cy="74" r="6" fill="#7a4a2b"/><circle cx="96" cy="72" r="5" fill="#7a4a2b"/>`)
+
+export const PIPING_ART = building(`
+  <rect x="22" y="50" width="76" height="44" rx="8" fill="#fff3dc"/>
+  <path d="M14 54q2-20 22-20q2-18 24-18t24 18q20 0 22 20q-11 12-23 0q-11 12-23 0q-12 12-23 0q-12 12-23 0Z" fill="#f6a5c0"/>
+  <path d="M60 18c-14-6-12-17-5-17q3 0 5 3q2-3 5-3c7 0 9 11-5 17Z" fill="#e87d5a"/>
+  <path d="M48 94V76a12 12 0 0 1 24 0v18Z" fill="#7a4a2b"/>
+  <circle cx="35" cy="76" r="7" fill="#f7c873"/><circle cx="85" cy="76" r="7" fill="#f7c873"/>`)
 
 export const MILL_ART = building(`
   <path d="M34 94l10-58h32l10 58Z" fill="#fff3dc"/>
@@ -97,6 +125,7 @@ const thumb = (grass: string, body: string) => `<svg class="icon" viewBox="0 0 6
 
 export const ISLAND_ICONS: Readonly<Record<IslandId, string>> = {
   home: thumb('#bfe3a8', '<path d="M18 45l10-24h8l10 24Z" fill="#a8704a"/><path d="M28 21h8l3 8q-3 4-5 0q-2 7-5 0q-2 4-4 0Z" fill="#e87d5a"/>'),
+  cocoa: thumb('#e3d3a8', '<path d="M32 18C46 26 46 44 32 52C18 44 18 26 32 18Z" fill="#a8704a"/><path d="M32 23v24" fill="none"/><path d="M32 18q8-10 16-4q-8 8-16 4Z" fill="#8fcf7e"/>'),
   farm: thumb('#d6e9a0', '<path d="M20 46V30l12-12l12 12v16Z" fill="#e87d5a"/><path d="M27 46V35h10v11Z" fill="#fff3dc"/>'),
   berry: thumb('#c4e8b4', '<path d="M32 50C16 42 17 25 26 25q3 0 6 3q3-3 6-3c9 0 10 17-6 25Z" fill="#e87d5a"/><path d="M24 23q8-9 16 0q-8 6-16 0Z" fill="#8fcf7e"/>'),
 }

@@ -45,7 +45,27 @@ function gameList(s: GameState, games: readonly MiniGame[], note: string): strin
 }
 
 export function workshopPanel(s: GameState): string {
-  return gameList(s, Object.values(MINIGAMES), '玩小遊戲收集烘焙材料。')
+  const games = Object.values(MINIGAMES).filter((g) => g.island === 'home')
+  return gameList(s, games, '在這裡收集麵團和麵粉；其他材料要搭船到別的島。')
+}
+
+const gamesFor = (id: MaterialId) => Object.values(MINIGAMES).filter((g) => g.material === id)
+
+const islandOf = (id: MaterialId) => ISLANDS[gamesFor(id)[0].island]
+
+// 材料去哪找：每種材料的島嶼與小遊戲，可直接搭船過去
+export function guidePanel(s: GameState): string {
+  return cards(
+    Object.values(MATERIALS).map((m) => {
+      const island = islandOf(m.id)
+      const games = gamesFor(m.id).map((g) => `${g.name}（Lv.${g.unlockLevel}）`).join('<br>')
+      const detail = `${island.name}<br>庫存 ${s.materials[m.id]}<br>${games}`
+      if (s.level < island.unlockLevel) return card(MATERIAL_ICONS[m.id], m.name, detail, `Lv.${island.unlockLevel} 解鎖`, true)
+      const side = s.island === island.id ? '就在這座島' : `<button type="button" class="btn" data-island="${island.id}">搭船</button>`
+      return card(MATERIAL_ICONS[m.id], m.name, detail, side)
+    }),
+    '每種材料只在特定的島上取得。',
+  )
 }
 
 // 其他島上的地點：只列出該地點的小遊戲
@@ -64,6 +84,14 @@ export function dockPanel(s: GameState): string {
   )
 }
 
+// 烤爐卡片上提示缺少的材料要去哪座島
+function shortageNote(s: GameState, materials: Partial<Record<MaterialId, number>>): string {
+  return (Object.entries(materials) as [MaterialId, number][])
+    .filter(([id, n]) => s.materials[id] < n)
+    .map(([id]) => `<br>缺${MATERIALS[id].name}：${islandOf(id).name}`)
+    .join('')
+}
+
 function bakeButton(s: GameState, id: RecipeId): string {
   const short = !canCraft(s, id)
   return `<button type="button" class="btn" data-recipe="${id}"${short ? ' disabled' : ''}>${short ? '材料不足' : '烘焙'}</button>`
@@ -73,7 +101,8 @@ export function ovenPanel(s: GameState): string {
   return cards(
     Object.values(RECIPES).map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
-      return card(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials),locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
+      const detail = recipeMaterials(r.materials) + (locked ? '' : shortageNote(s, r.materials))
+      return card(RECIPE_ICONS[r.id], r.name, detail, locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
     }),
     '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。',
   )
@@ -101,7 +130,7 @@ export function shopPanel(s: GameState): string {
 }
 
 export function storagePanel(s: GameState): string {
-  const materials = Object.values(MATERIALS).map((m) => card(MATERIAL_ICONS[m.id], m.name, '材料', `×${s.materials[m.id]}`))
+  const materials = Object.values(MATERIALS).map((m) => card(MATERIAL_ICONS[m.id], m.name, islandOf(m.id).name, `×${s.materials[m.id]}`))
   const products = Object.values(RECIPES)
     .filter((r) => s.products[r.id] > 0)
     .map((r) => card(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
