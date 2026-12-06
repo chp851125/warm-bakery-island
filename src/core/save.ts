@@ -55,16 +55,6 @@ export function loadGame(): GameState {
   return createDefaultState()
 }
 
-// 上次存檔時間，用來計算離線時長；沒有存檔時回傳 null
-export function readSavedAt(): number | null {
-  try {
-    const savedAt = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null')?.savedAt
-    return typeof savedAt === 'number' && Number.isFinite(savedAt) ? savedAt : null
-  } catch {
-    return null
-  }
-}
-
 export function saveGame(state: GameState): void {
   try {
     localStorage.setItem(SAVE_KEY, serialize(state))

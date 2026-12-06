@@ -29,7 +29,7 @@ const BOWL_ART = art(
 const between = (min: number, max: number) => min + Math.random() * (max - min)
 
 export const eggDrop: MiniGameModule = {
-  hint: '碗會左右移動，算準時機點畫面（或按空白鍵、Enter）打蛋，讓蛋黃掉進碗裡。時間內接滿就成功！',
+  hint: '碗會左右移動，點畫面（或按空白鍵、Enter）打蛋的瞬間碗會停住，趁碗在蛋的正下方時出手。時間內接滿就成功！',
   start({ root, signal }) {
     root.innerHTML = `
       <div class="game-bar"><span>接到蛋黃</span><progress data-id="progress" max="100" value="0"></progress><b data-id="count"></b></div>
@@ -100,14 +100,16 @@ export const eggDrop: MiniGameModule = {
         const dt = Math.min(P.maxFrameMs, Math.max(0, now - lastTime))
         lastTime = now
         elapsed += dt
-        bowlX += (direction * speed * dt) / 1000
-        if (bowlX >= maxX || bowlX <= minX) {
-          direction = bowlX >= maxX ? -1 : 1
-          bowlX = Math.min(maxX, Math.max(minX, bowlX))
-        }
+        // 蛋黃落下期間碗停住，落地後才繼續移動
         if (falling !== null) {
           falling += dt
           if (falling >= P.fallMs) land()
+        } else {
+          bowlX += (direction * speed * dt) / 1000
+          if (bowlX >= maxX || bowlX <= minX) {
+            direction = bowlX >= maxX ? -1 : 1
+            bowlX = Math.min(maxX, Math.max(minX, bowlX))
+          }
         }
         draw()
         if (caught >= P.goalCount || elapsed >= P.durationMs) finish()

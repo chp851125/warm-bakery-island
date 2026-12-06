@@ -80,7 +80,7 @@ export const CHOCOLATE_PARAMS = {
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
 } as const
 
-// 打蛋接蛋黃：碗左右來回移動，算準時機打蛋；位置單位為遊戲區的百分比（0–100）
+// 打蛋接蛋黃：碗左右來回移動，打蛋瞬間停住；位置單位為遊戲區的百分比（0–100）
 export const EGG_PARAMS = {
   durationMs: 20000,
   goalCount: 8, // 接到幾顆算成功
