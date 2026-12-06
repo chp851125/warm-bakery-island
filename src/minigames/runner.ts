@@ -1,8 +1,8 @@
-import { finishBaking, finishMiniGame, startBaking, startMiniGame, unlockedBetween } from '../core/economy'
+import { finishBaking, finishMiniGame, gameCost, startBaking, startMiniGame, unlockedBetween } from '../core/economy'
 import { getState, replaceState, setState, type GameState } from '../core/state'
 import { LEVEL_GEMS } from '../data/levels'
 import { MATERIALS, type MaterialId } from '../data/materials'
-import { MINIGAMES, type MiniGameId } from '../data/minigames'
+import { CHALLENGE, MINIGAMES, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { baking } from './baking'
 import { MINIGAME_MODULES } from './index'
@@ -16,20 +16,22 @@ interface Session {
   reward: (before: GameState, after: GameState) => string
   againLabel: string
   shortLabel: string // 無法再玩一次時的按鈕文字
+  challenge?: boolean // 挑戰模式：限時，且完成度要夠高才算成功
 }
 
 // 開啟小遊戲：扣金幣 → 遊玩 → 發放獎勵 → 結算畫面
-export function playMiniGame(id: MiniGameId): void {
+export function playMiniGame(id: MiniGameId, challenge = false): void {
   const module = MINIGAME_MODULES[id]
   if (!module) return
   const game = MINIGAMES[id]
   playSession({
-    title: game.name,
+    title: challenge ? `${game.name}（挑戰）` : game.name,
     module,
-    pay: (s) => startMiniGame(s, id),
-    finish: (s, success) => finishMiniGame(s, id, success),
+    challenge,
+    pay: (s) => startMiniGame(s, id, challenge),
+    finish: (s, success) => finishMiniGame(s, id, success, Math.random, challenge),
     reward: (before, after) => `獲得 ${MATERIALS[game.material].name} ×${after.materials[game.material] - before.materials[game.material]}${dropNotice(before, after, game.material)}`,
-    againLabel: `再玩一次（${game.cost} 金幣）`,
+    againLabel: `再玩一次<small>${gameCost(id, challenge)} 金幣</small>`,
     shortLabel: '金幣不足',
   })
 }
@@ -73,7 +75,7 @@ export function levelUpNotice(before: GameState, after: GameState): string {
   </div>`
 }
 
-function playSession({ title, module, pay, finish, reward, againLabel, shortLabel }: Session): void {
+function playSession({ title, module, pay, finish, reward, againLabel, shortLabel, challenge }: Session): void {
   if (!pay(getState())) return
 
   const dialog = document.createElement('dialog')
@@ -84,7 +86,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
       <h2>${title}</h2>
       <button type="button" class="btn" data-id="close">離開</button>
     </div>
-    <p data-id="hint">${module.hint}（中途離開算失敗）</p>
+    <p data-id="hint">${module.hint}（中途離開算失敗）${challenge ? `<br><b>挑戰模式：第一次操作後限時 ${CHALLENGE.timeLimitMs / 1000} 秒，完成度要 ${CHALLENGE.minScore}% 以上才算成功，成功有機會掉稀有素材。</b>` : ''}</p>
     <div data-id="stage"></div>
   `
   const find = (name: string) => dialog.querySelector<HTMLElement>(`[data-id="${name}"]`)!
@@ -108,8 +110,8 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
         <p>${reward(before, after)}、經驗 +${after.exp - before.exp}</p>
         ${levelUpNotice(before, after)}
         <div class="result-actions">
-          <button type="button" class="btn" data-id="close2">關閉</button>
           <button type="button" class="btn" data-id="again" disabled>${canReplay ? againLabel : shortLabel}</button>
+          <button type="button" class="btn" data-id="close2">關閉</button>
         </div>
       </div>
     `
@@ -128,8 +130,20 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
     find('hint').hidden = false
     headClose.hidden = false
     abort = new AbortController()
-    const result = await module.start({ root: stage, signal: abort.signal })
+    const controller = abort
+    let timer: number | undefined
+    // 挑戰模式：玩家第一次操作後開始倒數，時間到就收工
+    if (challenge) {
+      const begin = () => {
+        timer = window.setTimeout(() => controller.abort(), CHALLENGE.timeLimitMs)
+      }
+      stage.addEventListener('pointerdown', begin, { once: true, signal: controller.signal })
+      stage.addEventListener('keydown', begin, { once: true, signal: controller.signal })
+    }
+    const raw = await module.start({ root: stage, signal: controller.signal })
+    window.clearTimeout(timer)
     abort = null
+    const result = challenge ? { ...raw, success: raw.success && raw.score >= CHALLENGE.minScore } : raw
     const before = getState()
     setState((s) => finish(s, result.success))
     const after = getState()

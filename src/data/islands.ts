@@ -16,7 +16,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     walkers: [...Object.values(NPCS).filter((n) => ['tuan', 'chirp', 'berry', 'cocoa', 'otter'].includes(n.id))],
   },
   cocoa: {
-    id: 'cocoa', name: '香香可可島', unlockLevel: 2, intro: '可可樹屋與巧克力瀑布，可取得巧克力、蜂蜜。',
+    id: 'cocoa', name: '香香可可島', unlockLevel: 2, intro: '可可樹屋、巧克力瀑布與餅乾城堡，可取得巧克力、蜂蜜。',
     walkers: [
       { ...NPCS.cocoa, from: [49, 39], to: [61, 42], lines: ['可可樹結果子了！', '在樹下睡覺好舒服……', '巧克力蛋糕，想吃。'] },
       { ...NPCS.tuan, from: [68, 24], to: [74, 33], lines: ['聞到可可香了嗎？', '巧克力要慢慢收集。', '帶回去做巧克力麵包吧！'] },
@@ -32,7 +32,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     ],
   },
   berry: {
-    id: 'berry', name: '甜甜莓果島', unlockLevel: 5, intro: '草莓田與擠花小屋，可取得草莓。',
+    id: 'berry', name: '甜甜莓果島', unlockLevel: 5, intro: '草莓田、擠花小屋與果醬坊，可取得草莓、藍莓。',
     walkers: [
       { ...NPCS.berry, from: [66, 24], to: [74, 32], lines: ['歡迎來到莓果島！', '紅透的草莓最甜了。', '翻牌的時候要記清楚喔。'] },
       { ...NPCS.chirp, from: [14, 66], to: [30, 74], lines: ['啾！草莓好香。', '擠花要記住順序喔。', '啾啾，我也想幫忙！'] },
@@ -40,7 +40,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     ],
   },
   orchard: {
-    id: 'orchard', name: '繽紛果園島', unlockLevel: 8, intro: '愛心形的果園，可取得蘋果、檸檬、蜜桃。',
+    id: 'orchard', name: '繽紛果園島', unlockLevel: 8, intro: '愛心形的果園，可取得蘋果、檸檬、蜜桃、櫻桃。',
     walkers: [
       { ...NPCS.fox, from: [22, 52], to: [28, 60] },
       { ...NPCS.hedgehog, from: [52, 66], to: [44, 72] },

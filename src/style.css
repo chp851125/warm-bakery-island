@@ -1265,6 +1265,12 @@ textarea {
 
 .result-actions .btn {
   flex: 1;
+  line-height: 1.25;
+}
+
+.result-actions .btn small {
+  display: block;
+  font-size: 0.8em;
 }
 
 .level-up {
@@ -1629,10 +1635,19 @@ textarea {
 }
 
 /* 分類篩選列：捲動時停在內容區頂端 */
-.filters {
+.filters-box {
   position: sticky;
   top: 0;
   z-index: 1;
+  background: #fff3dc;
+}
+
+.filters.filters-wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+
+.filters {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -1758,8 +1773,26 @@ textarea {
 }
 
 .spot-peach {
-  left: 33%;
+  left: 14%;
   top: 46%;
+  width: 34%;
+}
+
+.spot-cherry {
+  right: 14%;
+  top: 46%;
+  width: 34%;
+}
+
+.spot-castle {
+  right: 13%;
+  top: 25%;
+  width: 32%;
+}
+
+.spot-jam {
+  left: 14%;
+  top: 58%;
   width: 34%;
 }
 
@@ -1950,3 +1983,22 @@ textarea {
 .maze-bee { transition: transform 0.08s; }
 .maze-keys { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
 
+
+/* 新增小遊戲：切櫻桃、攪果醬、打磚塊 */
+.slice-pad { background: #fde7ee; }
+.jam-pad { background: #e6defc; }
+.jam-pot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(62%, 220px);
+  aspect-ratio: 1;
+  margin: calc(min(62%, 220px) / -2) 0 0 calc(min(62%, 220px) / -2);
+  pointer-events: none;
+}
+.jam-pot svg { display: block; width: 100%; }
+.brick-pad { background: #fff3dc; }
+.brick, .brick-paddle, .brick-ball { position: absolute; pointer-events: none; }
+.brick { border: 2px solid #5a3418; border-radius: 6px; }
+.brick-paddle { border: 3px solid #5a3418; border-radius: 999px; background: #f0a95b; }
+.brick-ball svg { display: block; width: 100%; height: 100%; }

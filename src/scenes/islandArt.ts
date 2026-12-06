@@ -207,3 +207,25 @@ export const ISLAND_ICONS: Readonly<Record<IslandId, string>> = {
   orchard: thumb('#f4e8b0', '<path d="M32 50C14 38 16 22 25 22q4 0 7 4q3-4 7-4c9 0 11 16-7 28Z" fill="#f9b4a0"/><path d="M32 26q3-9 11-8q-3 8-11 8Z" fill="#8fcf7e"/>'),
   berry: thumb('#c4e8b4', '<path d="M32 50C16 42 17 25 26 25q3 0 6 3q3-3 6-3c9 0 10 17-6 25Z" fill="#e87d5a"/><path d="M24 23q8-9 16 0q-8 6-16 0Z" fill="#8fcf7e"/>'),
 }
+
+export const CHERRY_ART = building(`
+  <path d="M60 10Q44 30 34 60M60 10Q74 30 86 56" fill="none" stroke-width="4"/>
+  <path d="M60 10q12-8 26-2q-8 12-26 2Z" fill="#8fcf7e"/>
+  <circle cx="32" cy="66" r="22" fill="#e8506a"/><circle cx="88" cy="62" r="22" fill="#e8506a"/>
+  <g fill="#5a3418" stroke="none"><circle cx="24" cy="62" r="3"/><circle cx="40" cy="62" r="3"/><circle cx="80" cy="58" r="3"/><circle cx="96" cy="58" r="3"/></g>
+  <g fill="#fff3dc" stroke="none" opacity=".7"><circle cx="19" cy="70" r="4"/><circle cx="45" cy="70" r="4"/><circle cx="75" cy="66" r="4"/><circle cx="101" cy="66" r="4"/></g>`)
+
+export const JAM_ART = building(`
+  <path d="M20 42h80v44q0 8-8 8H28q-8 0-8-8Z" fill="#fff3dc"/>
+  <rect x="14" y="26" width="92" height="18" rx="8" fill="#e87d5a"/>
+  <path d="M26 56h68v30H26Z" fill="#6b5bd2"/>
+  <g fill="#9a8cf0" stroke="none"><circle cx="42" cy="66" r="5"/><circle cx="72" cy="74" r="6"/></g>
+  <g fill="#fff3dc" stroke="none"><circle cx="50" cy="72" r="3"/><circle cx="70" cy="72" r="3"/></g>
+  <path d="M54 80q6 5 12 0" fill="none" stroke="#fff3dc" stroke-width="3"/>`)
+
+export const CASTLE_ART = building(`
+  <path d="M14 94V40h18V28h12v12h32V28h12v12h18v54Z" fill="#d9a066"/>
+  <path d="M14 40h92M14 62h92M44 40v22M76 62v32" fill="none" stroke-width="2.5"/>
+  <path d="M48 94V74a12 12 0 0 1 24 0v20Z" fill="#7a4a2b"/>
+  <g fill="#7a4a2b"><rect x="22" y="48" width="14" height="8" rx="3"/><rect x="84" y="48" width="14" height="8" rx="3"/></g>
+  <path d="M60 10v18" fill="none" stroke-width="4"/><path d="M60 8h18l-4 7 4 7H60Z" fill="#e87d5a"/>`)
