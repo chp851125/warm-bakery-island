@@ -13,13 +13,14 @@ export interface Island {
 export const ISLANDS: Readonly<Record<IslandId, Island>> = {
   home: {
     id: 'home', name: '暖暖烘焙島', unlockLevel: 1, intro: '烤爐和小舖都在這裡，可取得麵團、麵粉。',
-    walkers: Object.values(NPCS),
+    walkers: [...Object.values(NPCS).filter((n) => ['tuan', 'chirp', 'berry', 'cocoa', 'otter'].includes(n.id))],
   },
   cocoa: {
     id: 'cocoa', name: '香香可可島', unlockLevel: 2, intro: '可可樹屋與巧克力瀑布，可取得巧克力、蜂蜜。',
     walkers: [
       { ...NPCS.cocoa, from: [49, 39], to: [61, 42], lines: ['可可樹結果子了！', '在樹下睡覺好舒服……', '巧克力蛋糕，想吃。'] },
       { ...NPCS.tuan, from: [68, 24], to: [74, 33], lines: ['聞到可可香了嗎？', '巧克力要慢慢收集。', '帶回去做巧克力麵包吧！'] },
+      NPCS.bee,
     ],
   },
   farm: {
@@ -27,6 +28,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     walkers: [
       { ...NPCS.chirp, from: [12, 24], to: [22, 31], lines: ['啾！雞舍今天好熱鬧。', '麥子黃澄澄的，真漂亮。', '蛋要新鮮的才好吃喔！'] },
       { ...NPCS.tuan, from: [46, 70], to: [58, 73], lines: ['新鮮雞蛋做蛋糕最棒。', '農場的空氣真舒服。', '帶些雞蛋回去烤麵包吧！'] },
+      NPCS.cow, NPCS.sheep,
     ],
   },
   berry: {
@@ -34,6 +36,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     walkers: [
       { ...NPCS.berry, from: [66, 24], to: [74, 32], lines: ['歡迎來到莓果島！', '紅透的草莓最甜了。', '翻牌的時候要記清楚喔。'] },
       { ...NPCS.chirp, from: [14, 66], to: [30, 74], lines: ['啾！草莓好香。', '擠花要記住順序喔。', '啾啾，我也想幫忙！'] },
+      NPCS.ladybug,
     ],
   },
 }
