@@ -2,7 +2,7 @@ import { canClaimDaily, dateKey, isFreeSpin, nextStreak } from '../core/extras'
 import { DAILY_REWARDS, WHEEL, type Reward } from '../data/extras'
 import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
-import { MATERIAL_SHOP_BATCHES, MATERIAL_SHOP_PRICES } from '../data/materialShop'
+import { MATERIAL_SHOP_PRICES } from '../data/materialShop'
 import { MATERIAL_PACKS, PERKS } from '../data/gemShop'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
@@ -43,8 +43,26 @@ export function resetPanelState(): void {
   for (const k of Object.keys(sellQty)) delete sellQty[k]
 }
 
-export function setSellQty(id: string, delta: number): void {
-  sellQty[id] = Math.max(1, (sellQty[id] ?? 1) + delta)
+export function setSellQty(key: string, n: number): void {
+  sellQty[key] = Math.max(1, n)
+}
+
+// 數量輸入：可直接打數字，＋－長按連續加減（行為在 island.ts）；max 為可選的上限
+function qtyControl(key: string, max: number): string {
+  const qty = Math.min(sellQty[key] ?? 1, Math.max(1, max))
+  sellQty[key] = qty
+  return `<span class="qty" role="group" aria-label="數量">
+    <button type="button" class="btn qty-btn" data-step="-1" aria-label="減少">−</button>
+    <input class="qty-input" type="number" inputmode="numeric" min="1" max="${Math.max(1, max)}" value="${qty}" data-qty="${key}" aria-label="數量">
+    <button type="button" class="btn qty-btn" data-step="1" aria-label="增加">＋</button></span>`
+}
+
+// 跟著數量變動的購買按鈕：data-unit 單價、data-currency 幣別，island.ts 會就地更新文字與 data-count
+function buyButton(s: GameState, attr: string, value: string, unit: number, currency: 'coins' | 'gems', qty: number): string {
+  const cost = unit * qty
+  const poor = s[currency] < cost
+  const word = currency === 'coins' ? '金幣' : '粉鑽'
+  return `<button type="button" class="btn" data-${attr}="${value}" data-count="${qty}" data-follow-qty data-unit="${unit}" data-currency="${currency}"${poor ? ' disabled' : ''}>${poor ? `${word}不足` : `買（${cost} ${word}）`}</button>`
 }
 
 export function setFilter(panel: string, value: string): void {
@@ -201,19 +219,15 @@ export function ovenPanel(s: GameState): string {
       return card(RECIPE_ICONS[r.id], r.name, detail, bakeButton(s, r.id), false, starColumn(s, r.id))
     })
   const body = rows.length ? cards(rows, '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。') : '<p>這個分類現在沒有可烘焙的麵包。</p>'
-  return filterBar('oven', '材料夠') + body
+  return `${filterBar('oven', '材料夠')}${body}${FOOT_MARK}<button type="button" class="btn btn-block" data-stock="1">看庫存</button>`
 }
 
 // 販售數量：預設 1，可用 − ＋ 調整；賣光＝全部庫存
 function sellButtons(id: RecipeId, stock: number): string {
   const off = stock > 0 ? '' : ' disabled'
   const qty = Math.min(sellQty[id] ?? 1, Math.max(1, stock))
-  sellQty[id] = qty
-  return `<span class="sell-actions"><span class="qty" role="group" aria-label="販售數量">
-    <button type="button" class="btn qty-btn" data-qty="${id}" data-delta="-1" aria-label="減少"${qty <= 1 || !stock ? ' disabled' : ''}>−</button>
-    <output>${qty}</output>
-    <button type="button" class="btn qty-btn" data-qty="${id}" data-delta="1" aria-label="增加"${qty >= stock ? ' disabled' : ''}>＋</button></span>
-    <button type="button" class="btn" data-sell="${id}" data-count="${qty}"${off}>賣出</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
+  return `<span class="sell-actions">${qtyControl(id, stock)}
+    <button type="button" class="btn" data-sell="${id}" data-count="${qty}" data-follow-qty${off}>賣出</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
 }
 
 export function shopPanel(s: GameState): string {
@@ -272,11 +286,9 @@ export function decorPanel(s: GameState): string {
     const island = islandOf(id)
     const detail = `單價 ${price} 金幣・庫存 ${s.materials[id]}`
     if (s.level < island.unlockLevel) return card(MATERIAL_ICONS[id], MATERIALS[id].name, detail, `Lv.${island.unlockLevel} 解鎖`, true)
-    const buttons = MATERIAL_SHOP_BATCHES.map((n) => {
-      const poor = s.coins < price * n
-      return `<button type="button" class="btn" data-buy="${id}" data-count="${n}"${poor ? ' disabled' : ''}>買 ${n}</button>`
-    })
-    return card(MATERIAL_ICONS[id], MATERIALS[id].name, detail, `<span class="sell-actions">${buttons.join('')}</span>`)
+    const max = Math.max(1, Math.floor(s.coins / price))
+    const qty = Math.min(sellQty[`buy:${id}`] ?? 1, max)
+    return card(MATERIAL_ICONS[id], MATERIALS[id].name, detail, `<span class="sell-actions">${qtyControl(`buy:${id}`, max)}${buyButton(s, 'buy', id, price, 'coins', qty)}</span>`)
   })
   return cards(rows, '用金幣直接買材料，比玩小遊戲貴一些；魔法材料要到粉鑽商店。')
 }
@@ -288,7 +300,13 @@ export function gemShopPanel(s: GameState): string {
     const poor = s.gems < gems
     return `<button type="button" class="btn" data-${attr}="${value}"${poor ? ' disabled' : ''}>${poor ? '粉鑽不足' : `${gems} 粉鑽`}</button>`
   }
-  const packs = MATERIAL_PACKS.map((p) => card(MATERIAL_ICONS[p.material], `${MATERIALS[p.material].name} ×${p.amount}`, `魔法材料・庫存 ${s.materials[p.material]}`, gemButton('pack', p.material, p.gems)))
+  const packs = MATERIAL_PACKS.map((p) => {
+    const key = `pack:${p.material}`
+    const max = Math.max(1, Math.floor(s.gems / p.gems))
+    const qty = Math.min(sellQty[key] ?? 1, max)
+    const side = `<span class="sell-actions">${qtyControl(key, max)}${buyButton(s, 'pack', p.material, p.gems, 'gems', qty)}</span>`
+    return card(MATERIAL_ICONS[p.material], `${MATERIALS[p.material].name} ×${p.amount}`, `每份 ×${p.amount}・庫存 ${s.materials[p.material]}`, side)
+  })
   const perks = Object.values(PERKS).map((p) => card(PERK_ICONS[p.id], p.name, `${p.intro}<br>永久加成`, gemButton('perk', p.id, p.gems, s.perks.includes(p.id) ? '已擁有' : '')))
   return `<p>目前有 ${s.gems} 粉鑽。粉鑽只能靠升級里程碑取得，慢慢存、挑想要的買。</p><h3>魔法材料</h3>${cards(packs)}<h3>永久加成</h3>${cards(perks)}`
 }
@@ -329,12 +347,32 @@ export function dailyPanel(s: GameState): string {
 }
 
 // 幸運轉盤：每天第一次免費
+// 轉盤目前角度：面板重繪時沿用，轉完才不會跳回去
+let wheelAngle = 0
+export function getWheelAngle(): number {
+  return wheelAngle
+}
+export function setWheelAngle(deg: number): void {
+  wheelAngle = deg
+}
+
+const WHEEL_COLORS = ['#f7c873', '#bfe3a8', '#f0a95b', '#fff3dc', '#f6a5c0', '#cfe6f7', '#e87d5a']
+
+// 真轉盤：每格平分，圖示放在格子中央，上方有指針
+function wheelArt(): string {
+  const n = WHEEL.slots.length
+  const slice = 360 / n
+  const stops = WHEEL.slots.map((_, i) => `${WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * slice}deg ${(i + 1) * slice}deg`).join(',')
+  const icons = WHEEL.slots.map((x, i) => `<span class="wheel-icon" style="--a:${(i + 0.5) * slice}deg">${rewardIcon(x.reward)}</span>`).join('')
+  return `<div class="wheel-wrap" aria-hidden="true"><div class="wheel-pointer"></div><div class="wheel" data-id="wheel" style="--slice:${slice}deg;background:conic-gradient(${stops});transform:rotate(${wheelAngle}deg)">${icons}</div><div class="wheel-hub"></div></div>`
+}
+
 export function wheelPanel(s: GameState): string {
   const free = isFreeSpin(s, dateKey())
   const rows = WHEEL.slots.map((x) => card(rewardIcon(x.reward), x.label, `機率 ${Math.round((x.weight / WHEEL_TOTAL) * 100)}%`, rewardText(x.reward)))
   const poor = !free && s.coins < WHEEL.cost
   const button = `<button type="button" class="btn btn-block" data-extra="wheel"${poor ? ' disabled' : ''}>${free ? '免費轉一次' : poor ? '金幣不足' : `花 ${WHEEL.cost} 金幣再轉一次`}</button>`
-  return `${cards(rows, '每天第一次免費，之後每次要花金幣。可能轉到金幣、材料，運氣好還有粉鑽！')}${FOOT_MARK}${button}`
+  return `${wheelArt()}${cards(rows, '每天第一次免費，之後每次要花金幣。可能轉到金幣、材料，運氣好還有粉鑽！')}${FOOT_MARK}${button}`
 }
 
 // 熟練度總覽：所有已解鎖麵包的星數與升星進度
