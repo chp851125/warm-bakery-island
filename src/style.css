@@ -1525,3 +1525,9 @@ textarea {
   opacity: 0.35;
   cursor: default;
 }
+
+.stars {
+  color: #f0a95b;
+  letter-spacing: 1px;
+  font-size: 0.9em;
+}

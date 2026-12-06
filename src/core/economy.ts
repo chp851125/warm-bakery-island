@@ -2,6 +2,7 @@ import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { ISLANDS, type IslandId } from '../data/islands'
 import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
+import { MASTERY } from '../data/mastery'
 import { NPCS, type NpcId } from '../data/npcs'
 import { ORDER_PARAMS, type Order } from '../data/orders'
 import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
@@ -93,17 +94,27 @@ export function finishBaking(s: GameState, recipeId: RecipeId, success: boolean)
   return addExp(baked, success ? expSuccess : expFail)
 }
 
+// 熟練度星數（0～5）
+export function masteryStars(s: GameState, id: RecipeId): number {
+  return MASTERY.thresholds.filter((n) => s.baked[id] >= n).length
+}
+
+// 含熟練度加成的單價
+export function unitPrice(s: GameState, id: RecipeId): number {
+  return Math.round(RECIPES[id].price * (1 + MASTERY.bonusPerStar * masteryStars(s, id)))
+}
+
 export function sell(s: GameState, recipeId: RecipeId, count: number): GameState | null {
   if (count <= 0 || s.products[recipeId] < count) return null
   const sold = { ...s, products: { ...s.products, [recipeId]: s.products[recipeId] - count } }
-  return addCoins(sold, RECIPES[recipeId].price * count)
+  return addCoins(sold, unitPrice(s, recipeId) * count)
 }
 
 const RECIPE_IDS = Object.keys(RECIPES) as RecipeId[]
 
 // 全部庫存可賣得的金幣
 export function stockValue(s: GameState): number {
-  return RECIPE_IDS.reduce((sum, id) => sum + RECIPES[id].price * s.products[id], 0)
+  return RECIPE_IDS.reduce((sum, id) => sum + unitPrice(s, id) * s.products[id], 0)
 }
 
 export function sellAll(s: GameState): GameState {
@@ -132,9 +143,9 @@ export function fillOrders(s: GameState, random: () => number = Math.random): Ga
   return { ...s, orders }
 }
 
-export function orderReward({ recipe, count }: Order): { coins: number; exp: number } {
+export function orderReward(s: GameState, { recipe, count }: Order): { coins: number; exp: number } {
   return {
-    coins: Math.ceil(RECIPES[recipe].price * count * ORDER_PARAMS.rewardRate),
+    coins: Math.ceil(unitPrice(s, recipe) * count * ORDER_PARAMS.rewardRate),
     exp: ORDER_PARAMS.expPerItem * count,
   }
 }
@@ -143,7 +154,7 @@ export function orderReward({ recipe, count }: Order): { coins: number; exp: num
 export function deliverOrder(s: GameState, index: number, random: () => number = Math.random): GameState | null {
   const order = s.orders[index]
   if (!order || s.products[order.recipe] < order.count) return null
-  const { coins, exp } = orderReward(order)
+  const { coins, exp } = orderReward(s, order)
   const products = { ...s.products, [order.recipe]: s.products[order.recipe] - order.count }
   // 先升級再出新單，剛解鎖的麵包馬上可能被點到
   const paid = addExp(addCoins({ ...s, products }, coins), exp)

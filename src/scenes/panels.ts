@@ -1,4 +1,4 @@
-import { canCraft, isRecipeUnlocked, orderReward, stockValue } from '../core/economy'
+import { canCraft, isRecipeUnlocked, masteryStars, orderReward, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
 import { DECORATIONS } from '../data/decorations'
 import { ISLANDS } from '../data/islands'
@@ -109,6 +109,11 @@ export function ovenPanel(s: GameState): string {
   )
 }
 
+function stars(s: GameState, id: RecipeId): string {
+  const n = masteryStars(s, id)
+  return `<span class="stars" title="熟練度">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`
+}
+
 function sellButtons(id: RecipeId, stock: number): string {
   const off = stock > 0 ? '' : ' disabled'
   return `<span class="sell-actions"><button type="button" class="btn" data-sell="${id}" data-count="1"${off}>賣 1 個</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
@@ -119,7 +124,7 @@ export function shopPanel(s: GameState): string {
   const rows = Object.values(RECIPES).map((r) => {
     if (!isRecipeUnlocked(s, r.id)) return card(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
     const stock = s.products[r.id]
-    return card(RECIPE_ICONS[r.id], r.name,`售價 ${r.price} 金幣<br>庫存 ${stock}`, sellButtons(r.id, stock))
+    return card(RECIPE_ICONS[r.id], r.name,`售價 ${unitPrice(s, r.id)} 金幣 ${stars(s, r.id)}<br>庫存 ${stock}`, sellButtons(r.id, stock))
   })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
   return `<div class="awning" aria-hidden="true"></div>${cards(rows, `把烤好的成品賣給客人，換取金幣。想交訂單的成品記得留著。`)}${all}`
@@ -136,7 +141,7 @@ export function storagePanel(s: GameState): string {
 export function ordersPanel(s: GameState): string {
   const rows = s.orders.map((order, index) => {
     const { npc, recipe, count } = order
-    const { coins, exp } = orderReward(order)
+    const { coins, exp } = orderReward(s, order)
     const stock = s.products[recipe]
     const short = stock < count
     const detail = `想要${RECIPES[recipe].name} ×${count}<br>庫存 ${stock}<br>獎勵 ${coins} 金幣・經驗 ${exp}`
@@ -151,7 +156,7 @@ export function codexPanel(s: GameState): string {
   const found = recipes.filter((r) => s.baked[r.id] > 0).length
   const rows = recipes.map((r) => {
     const count = s.baked[r.id]
-    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${r.price} 金幣`, `累計烤了 ${count} 個`)
+    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${unitPrice(s, r.id)} 金幣 ${stars(s, r.id)}`, `累計烤了 ${count} 個`)
     const unknown = `<span class="silhouette">${RECIPE_ICONS[r.id]}</span>`
     const locked = !isRecipeUnlocked(s, r.id)
     return card(unknown, '？？？', locked ? '還不會做這個配方' : '到火山烤爐烤一次就能收錄', locked ? `Lv.${r.unlockLevel} 解鎖` : '尚未收錄', true)

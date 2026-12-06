@@ -110,7 +110,7 @@ function handleOrder(dialog: HTMLDialogElement, button: HTMLButtonElement): void
   const next = deliverOrder(before, index)
   if (!next) return
   const order = before.orders[index]
-  const { coins, exp } = orderReward(order)
+  const { coins, exp } = orderReward(before, order)
   const { name, thanks } = NPCS[order.npc]
   const message = `<p>${name}：${thanks}<br>獲得 ${coins} 金幣、經驗 +${exp}</p>${levelUpNotice(before, next)}`
   applyInPanel(dialog, button, 'data-order', next, message)
