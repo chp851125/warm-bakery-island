@@ -18,6 +18,7 @@ export type MiniGameId =
   | 'riverDodge'
   | 'eggCount'
   | 'berryOdd'
+  | 'butterChurn'
 
 export interface MiniGame {
   id: MiniGameId
@@ -50,6 +51,7 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   ovenBell: { id: 'ovenBell', island: 'home', name: '烤爐叮叮鈴', unlockLevel: 2, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 6 },
   riverDodge: { id: 'riverDodge', island: 'cocoa', name: '巧克力河閃石頭', unlockLevel: 5, cost: 30, material: 'chocolate', baseAmount: 4, expFail: 7, expSuccess: 14, hard: true },
   eggCount: { id: 'eggCount', island: 'farm', name: '數數小雞蛋', unlockLevel: 5, cost: 20, material: 'egg', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  butterChurn: { id: 'butterChurn', island: 'farm', name: '攪奶油', unlockLevel: 7, cost: 20, material: 'butter', baseAmount: 2, expFail: 6, expSuccess: 11 },
   berryOdd: { id: 'berryOdd', island: 'berry', name: '找不同草莓', unlockLevel: 6, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
 }
 
@@ -249,4 +251,12 @@ export const BERRY_ODD_PARAMS = {
   minDiff: 7,
   diffStep: 2,
   penaltyMs: 1500,
+} as const
+
+// 攪奶油：狂點攪拌棒，進度條會一直回落，要在時間內衝滿
+export const CHURN_PARAMS = {
+  durationMs: 10000,
+  gainPerTap: 6, // 每次點擊增加的進度（%）
+  decayPerSec: 22, // 每秒回落（%）
+  goalFills: 3, // 衝滿幾次算成功
 } as const

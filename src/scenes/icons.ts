@@ -41,6 +41,10 @@ const HONEY = icon(`
   <rect x="12" y="9" width="40" height="13" rx="5" fill="#f7c873"/>
   <path d="M17 24q3 12 8 4q4-5 7-4" fill="none" stroke="#f7c873" stroke-width="5"/>${face(32, 42)}`)
 
+const BUTTER = icon(`
+  <path d="M8 26l10-10h38v22L46 50H8Z" fill="#ffe27a"/>
+  <path d="M8 26h38v24M46 26l10-10" fill="none"/>${face(27, 38)}`)
+
 export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   dough: DOUGH,
   flour: FLOUR,
@@ -49,6 +53,7 @@ export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   strawberry: STRAWBERRY,
   milk: MILK,
   honey: HONEY,
+  butter: BUTTER,
 }
 
 export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
@@ -113,6 +118,10 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   eggCount: icon(`
     <path d="M6 40q0 16 26 16t26-16Z" fill="#c98f56"/>
     <path d="M32 8c9 0 16 14 16 22 0 8-7 12-16 12s-16-4-16-12C16 22 23 8 32 8Z" fill="#fff"/>${face(32, 28)}`),
+  butterChurn: icon(`
+    <path d="M14 22h36l-4 34H18Z" fill="#c98f56"/>
+    <ellipse cx="32" cy="22" rx="18" ry="6" fill="#ffe27a"/>
+    <path d="M32 18L44 4" fill="none" stroke-width="5"/>${face(32, 41)}`),
   berryOdd: icon(`
     <path d="M17 58C8 54 2 45 3 36q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#e87d5a"/>
     <path d="M47 58c-9-4-15-13-14-22q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#f4b39c"/>
@@ -185,4 +194,9 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
     <rect x="8" y="32" width="48" height="26" rx="8" fill="#fff3dc"/>
     <path d="M32 18V9" fill="none"/><path d="M32 3q6 6 0 8q-6-2 0-8Z" fill="#f0a95b"/>
     <g stroke-width="2"><circle cx="16" cy="32" r="4" fill="#7a4a2b"/><circle cx="48" cy="32" r="4" fill="#ffdd55"/></g>${face(32, 43)}`),
+  butterCookie: icon(`<circle cx="32" cy="33" r="25" fill="#f7c873"/><g fill="#c98f56" stroke="none"><circle cx="18" cy="22" r="3"/><circle cx="46" cy="24" r="3"/><circle cx="32" cy="55" r="3"/></g>${face(32, 34)}`),
+  butterRoll: icon(`<path d="M6 40c0-14 11-24 26-24s26 10 26 24q0 12-26 12T6 40Z" fill="#f0a95b"/><path d="M22 34q10-10 20 0q-6 8-14 3" fill="none" stroke="#ffe27a" stroke-width="5"/>${face(32, 42)}`),
+  butterToast: icon(`<path d="M11 30q-9-17 8-19q6-7 13 0q7-7 13 0q17 2 8 19v25H11Z" fill="#f0a95b"/><rect x="19" y="24" width="26" height="12" rx="3" fill="#ffe27a"/>${face(32, 45)}`),
+  butterCake: icon(`<rect x="7" y="22" width="50" height="32" rx="9" fill="#ffe27a"/><path d="M7 32q0-10 10-10h30q10 0 10 10Z" fill="#f0a95b"/>${face(32, 43)}`),
+  honeyCroissant: icon(`<path d="M4 48q0-14 13-17l6 19q-9 7-19-2ZM60 48q0-14-13-17l-6 19q9 7 19-2Z" fill="#f0a95b"/><path d="M14 34q4-18 18-18t18 18l-7 19q-11 5-22 0Z" fill="#ffdd55"/>${face(32, 37)}`),
 }

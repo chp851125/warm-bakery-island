@@ -62,7 +62,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel('cakeStack', '用農場雞蛋做蛋糕，疊得高高的。') },
       { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel(['eggDrop', 'eggCount'], '母雞下蛋了，接蛋黃或數數有幾顆蛋。') },
       { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel('eggSort', '依顏色把雞蛋放進籃子。') },
-      { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel('milkMix', '把剛擠的牛奶裝進桶子。') },
+      { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel(['milkMix', 'butterChurn'], '裝牛奶，或把鮮奶攪成香濃奶油。') },
     ],
   },
   berry: {
