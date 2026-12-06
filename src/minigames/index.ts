@@ -19,6 +19,10 @@ import { eggCount } from './eggCount'
 import { ovenBell } from './ovenBell'
 import { riverDodge } from './riverDodge'
 import { sifting } from './sifting'
+import { mouseWhack } from './mouseWhack'
+import { cupShuffle } from './cupShuffle'
+import { milkRhythm } from './milkRhythm'
+import { berryOrder } from './berryOrder'
 import type { MiniGameModule } from './types'
 
 // 已實作的小遊戲；未列入者在遊戲工坊顯示「即將開放」
@@ -43,4 +47,8 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   applePick,
   lemonSqueeze,
   peachPick,
+  mouseWhack,
+  cupShuffle,
+  milkRhythm,
+  berryOrder,
 }

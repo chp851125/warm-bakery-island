@@ -55,7 +55,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     ground: COCOA_GROUND,
     spots: [
       { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
-      { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel(['chocolateCatch', 'riverDodge'], '接住濺出的巧克力球，或駕船閃開河上的石頭。') },
+      { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel(['chocolateCatch', 'riverDodge', 'cupShuffle'], '接住巧克力球、駕船閃石頭，或玩杯子猜猜看。') },
       { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel('honeyFlower', '跟著小蜜蜂依序採花蜜。') },
     ],
   },
@@ -65,13 +65,13 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel('cakeStack', '用農場雞蛋做蛋糕，疊得高高的。') },
       { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel(['eggDrop', 'eggCount'], '母雞下蛋了，接蛋黃或數數有幾顆蛋。') },
       { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel('eggSort', '依顏色把雞蛋放進籃子。') },
-      { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel(['milkMix', 'butterChurn'], '裝牛奶，或把鮮奶攪成香濃奶油。') },
+      { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel(['milkMix', 'butterChurn', 'milkRhythm'], '裝牛奶、攪奶油，或跟著節拍擠牛奶。') },
     ],
   },
   berry: {
     ground: BERRY_GROUND,
     spots: [
-      { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel(['berryMemory', 'berryOdd'], '找出成對的草莓，或挑出顏色不同的那顆。') },
+      { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel(['berryMemory', 'berryOdd', 'berryOrder'], '翻牌配對、找不同，或照順序點草莓。') },
       { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel('pipingMemory', '照著順序擠出草莓奶油花。') },
     ],
   },
