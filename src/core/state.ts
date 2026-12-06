@@ -1,3 +1,4 @@
+import { PERKS, type PerkId } from '../data/gemShop'
 import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { ISLANDS, type IslandId } from '../data/islands'
 import { MAX_LEVEL } from '../data/levels'
@@ -19,6 +20,7 @@ export interface GameState {
   orders: Order[] // 訂單板上的客人訂單
   baked: Record<RecipeId, number> // 圖鑑：各麵包累計烘焙數量
   decorations: DecorationId[] // 已買下並擺在主島的裝飾
+  perks: PerkId[] // 粉鑽商店買下的永久加成
 }
 
 function zeroRecord<K extends string>(source: Record<K, unknown>): Record<K, number> {
@@ -38,6 +40,7 @@ export function createDefaultState(): GameState {
     orders: [],
     baked: zeroRecord(RECIPES),
     decorations: [],
+    perks: [],
   })
 }
 
@@ -89,6 +92,11 @@ function toDecorations(value: unknown): DecorationId[] {
   return Object.values(DECORATIONS).map((d) => d.id).filter((id) => list.includes(id))
 }
 
+function toPerks(value: unknown): PerkId[] {
+  const list: unknown[] = Array.isArray(value) ? value : []
+  return Object.values(PERKS).map((p) => p.id).filter((id) => list.includes(id))
+}
+
 export function normalizeState(raw: unknown): GameState {
   const base = createDefaultState()
   if (!isObject(raw)) return base
@@ -107,6 +115,7 @@ export function normalizeState(raw: unknown): GameState {
     orders: toOrders(raw.orders, level),
     baked: toBaked(raw.baked, products),
     decorations: toDecorations(raw.decorations),
+    perks: toPerks(raw.perks),
   }, 0))
 }
 

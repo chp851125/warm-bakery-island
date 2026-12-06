@@ -45,6 +45,16 @@ const BUTTER = icon(`
   <path d="M8 26l10-10h38v22L46 50H8Z" fill="#ffe27a"/>
   <path d="M8 26h38v24M46 26l10-10" fill="none"/>${face(27, 38)}`)
 
+const RAINBOW = icon(`
+  <path d="M4 46a28 28 0 0 1 56 0Z" fill="#e87d5a"/><path d="M12 46a20 20 0 0 1 40 0Z" fill="#f7c873"/><path d="M20 46a12 12 0 0 1 24 0Z" fill="#bfe3a8"/>
+  <path d="M6 58q-4-10 5-11q4-7 11-3q7-5 12 2q10-1 9 8q0 4-5 4H11q-5 0-5-0Z" fill="#fff"/>${face(32, 52)}`)
+
+const STARDUST = icon(`<path d="M32 6l7 17 18 2-14 12 5 18-16-9-16 9 5-18L7 25l18-2Z" fill="#ffdd55"/>${face(32, 33)}`)
+
+const MOONLIGHT = icon(`
+  <circle cx="32" cy="34" r="24" fill="#dce4ff"/>
+  <g fill="#b8c4f0" stroke="none"><circle cx="16" cy="26" r="3"/><circle cx="50" cy="44" r="3"/><circle cx="44" cy="19" r="2"/></g>${face(32, 34)}`)
+
 export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   dough: DOUGH,
   flour: FLOUR,
@@ -54,6 +64,9 @@ export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   milk: MILK,
   honey: HONEY,
   butter: BUTTER,
+  rainbow: RAINBOW,
+  stardust: STARDUST,
+  moonlight: MOONLIGHT,
 }
 
 export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
@@ -199,4 +212,13 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
   butterToast: icon(`<path d="M11 30q-9-17 8-19q6-7 13 0q7-7 13 0q17 2 8 19v25H11Z" fill="#f0a95b"/><rect x="19" y="24" width="26" height="12" rx="3" fill="#ffe27a"/>${face(32, 45)}`),
   butterCake: icon(`<rect x="7" y="22" width="50" height="32" rx="9" fill="#ffe27a"/><path d="M7 32q0-10 10-10h30q10 0 10 10Z" fill="#f0a95b"/>${face(32, 43)}`),
   honeyCroissant: icon(`<path d="M4 48q0-14 13-17l6 19q-9 7-19-2ZM60 48q0-14-13-17l-6 19q9 7 19-2Z" fill="#f0a95b"/><path d="M14 34q4-18 18-18t18 18l-7 19q-11 5-22 0Z" fill="#ffdd55"/>${face(32, 37)}`),
+  rainbowBun: icon(`<path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/><path d="M11 32q4-15 21-15t21 15q-21 7-42 0Z" fill="#e87d5a"/><path d="M13 38q4-11 19-11t19 11q-19 6-38 0Z" fill="#f7c873"/><path d="M16 44q3-8 16-8t16 8q-16 5-32 0Z" fill="#bfe3a8"/>${face(32, 46)}`),
+  starCookie: icon(`<path d="M32 4l9 18 20 3-14 14 3 20-18-10-18 10 3-20L3 25l20-3Z" fill="#f7c873"/><g fill="#fff3dc" stroke="none"><circle cx="20" cy="27" r="2"/><circle cx="44" cy="28" r="2"/><circle cx="32" cy="50" r="2"/></g>${face(32, 33)}`),
+  moonCake: icon(`<rect x="9" y="25" width="46" height="30" rx="8" fill="#dce4ff"/><path d="M9 33q0-12 12-12h22q12 0 12 12q-6 7-11 0q-6 7-12 0q-6 7-12 0q-5 7-11 0Z" fill="#fff"/><path d="M38 8a9 9 0 1 0 6 14a7 7 0 0 1-6-14Z" fill="#ffdd55"/>${face(32, 43)}`),
+  dreamCake: icon(`<rect x="19" y="18" width="26" height="17" rx="6" fill="#dce4ff"/><rect x="8" y="32" width="48" height="26" rx="8" fill="#fff3dc"/><path d="M8 44h48" fill="none" stroke="#e87d5a" stroke-width="3"/><path d="M32 18V9" fill="none"/><path d="M32 2l3 5 5 1-4 4 1 5-5-3-5 3 1-5-4-4 5-1Z" fill="#ffdd55" stroke-width="2"/>${face(32, 50)}`),
+}
+
+export const PERK_ICONS: Readonly<Record<'sweetSign' | 'magicOven', string>> = {
+  sweetSign: icon(`<path d="M30 30v26M34 30v26" fill="none" stroke-width="5"/><rect x="6" y="8" width="52" height="28" rx="9" fill="#f7c873"/><path d="M44 12l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1Z" fill="#fff3dc" stroke-width="2"/>${face(26, 22)}`),
+  magicOven: icon(`<path d="M8 28q0-14 24-14t24 14v24q0 6-6 6H14q-6 0-6-6Z" fill="#e87d5a"/><rect x="16" y="32" width="32" height="18" rx="8" fill="#5a3418"/><path d="M32 4l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1Z" fill="#ffdd55" stroke-width="2"/>${face(32, 41, '#fff3dc')}`),
 }

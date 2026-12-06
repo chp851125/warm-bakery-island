@@ -22,6 +22,10 @@ export type RecipeId =
   | 'butterToast'
   | 'butterCake'
   | 'honeyCroissant'
+  | 'rainbowBun'
+  | 'starCookie'
+  | 'moonCake'
+  | 'dreamCake'
 
 export interface Recipe {
   id: RecipeId
@@ -55,4 +59,8 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   butterToast: { id: 'butterToast', name: '奶油厚片吐司', type: 'bread', unlockLevel: 10, materials: { dough: 3, butter: 2, milk: 1 }, price: 240, intro: '厚厚一片，奶油融在表面。' },
   butterCake: { id: 'butterCake', name: '奶油磅蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 3, egg: 2, butter: 3 }, price: 330, intro: '紮實濃郁的經典磅蛋糕。' },
   honeyCroissant: { id: 'honeyCroissant', name: '蜂蜜可頌', type: 'bread', unlockLevel: 12, materials: { dough: 2, flour: 2, butter: 2, honey: 1 }, price: 300, intro: '層層酥皮淋上金黃蜂蜜。' },
+  rainbowBun: { id: 'rainbowBun', name: '彩虹麵包', type: 'bread', unlockLevel: 6, materials: { dough: 2, rainbow: 1 }, price: 190, intro: '七彩條紋，咬一口心情都變好。' },
+  starCookie: { id: 'starCookie', name: '星星餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, stardust: 1 }, price: 260, intro: '撒滿星光粉，在嘴裡閃閃發亮。' },
+  moonCake: { id: 'moonCake', name: '月光蛋糕', type: 'cake', unlockLevel: 10, materials: { flour: 3, egg: 2, moonlight: 2 }, price: 420, intro: '淡淡的藍白色，像月亮一樣安靜。' },
+  dreamCake: { id: 'dreamCake', name: '夢幻三魔法蛋糕', type: 'cake', unlockLevel: 14, materials: { flour: 3, egg: 2, rainbow: 2, stardust: 2, moonlight: 1 }, price: 760, intro: '彩虹、星光與月光的夢幻合體。' },
 }

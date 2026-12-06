@@ -1,6 +1,7 @@
 import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
 import { DECORATIONS } from '../data/decorations'
+import { MATERIAL_PACKS, PERKS } from '../data/gemShop'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
@@ -10,7 +11,7 @@ import { RECIPES, type Recipe, type RecipeId } from '../data/recipes'
 import { MINIGAME_MODULES } from '../minigames'
 import { decorationIcon } from './decorationArt'
 import { ISLAND_ICONS } from './islandArt'
-import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
+import { GAME_ICONS, MATERIAL_ICONS, PERK_ICONS, RECIPE_ICONS } from './icons'
 import { NPC_ART } from './npcArt'
 import { FOOT_MARK } from '../ui/modal'
 
@@ -94,10 +95,13 @@ const gamesFor = (id: MaterialId) => Object.values(MINIGAMES).filter((g) => g.ma
 
 const islandOf = (id: MaterialId) => ISLANDS[gamesFor(id)[0].island]
 
+// 材料的來源：魔法材料在粉鑽商店，其餘是島嶼名稱
+const sourceOf = (id: MaterialId) => (MATERIALS[id].magic ? '粉鑽商店' : islandOf(id).name)
+
 // 材料去哪找：每種材料的島嶼與小遊戲，可直接搭船過去
 export function guidePanel(s: GameState): string {
   return cards(
-    Object.values(MATERIALS).map((m) => {
+    Object.values(MATERIALS).filter((m) => !m.magic).map((m) => {
       const island = islandOf(m.id)
       const games = gamesFor(m.id).map((g) => `${g.name}（Lv.${g.unlockLevel}）`).join('<br>')
       const detail = `${island.name}<br>庫存 ${s.materials[m.id]}<br>${games}`
@@ -105,7 +109,7 @@ export function guidePanel(s: GameState): string {
       const side = s.island === island.id ? '就在這座島' : `<button type="button" class="btn" data-island="${island.id}">搭船</button>`
       return card(MATERIAL_ICONS[m.id], m.name, detail, side)
     }),
-    '每種材料只在特定的島上取得。',
+    '每種材料只在特定的島上取得；魔法材料要到粉鑽商店買。',
   )
 }
 
@@ -130,7 +134,7 @@ export function dockPanel(s: GameState): string {
 function shortageNote(s: GameState, materials: Partial<Record<MaterialId, number>>): string {
   return (Object.entries(materials) as [MaterialId, number][])
     .filter(([id, n]) => s.materials[id] < n)
-    .map(([id]) => `<br>缺${MATERIALS[id].name}：${islandOf(id).name}`)
+    .map(([id]) => `<br>缺${MATERIALS[id].name}：${sourceOf(id)}`)
     .join('')
 }
 
@@ -173,7 +177,7 @@ export function shopPanel(s: GameState): string {
 }
 
 export function storagePanel(s: GameState): string {
-  const materials = Object.values(MATERIALS).map((m) => card(MATERIAL_ICONS[m.id], m.name, islandOf(m.id).name, `×${s.materials[m.id]}`))
+  const materials = Object.values(MATERIALS).map((m) => card(MATERIAL_ICONS[m.id], m.name, sourceOf(m.id), `×${s.materials[m.id]}`))
   const products = Object.values(RECIPES)
     .filter((r) => s.products[r.id] > 0)
     .map((r) => card(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
@@ -207,7 +211,7 @@ export function codexPanel(s: GameState): string {
 }
 
 export function decorPanel(s: GameState): string {
-  const rows = Object.values(DECORATIONS).map((d) => {
+  const rows = Object.values(DECORATIONS).filter((d) => !d.gems).map((d) => {
     const detail = `${d.intro}<br>價格 ${d.price} 金幣`
     if (s.decorations.includes(d.id)) return card(decorationIcon(d.id), d.name, detail, '已擺放')
     if (s.level < d.unlockLevel) return card(decorationIcon(d.id), d.name, detail, `Lv.${d.unlockLevel} 解鎖`, true)
@@ -216,4 +220,21 @@ export function decorPanel(s: GameState): string {
     return card(decorationIcon(d.id), d.name, detail, button)
   })
   return cards(rows, '花金幣買裝飾，買下後會擺在暖暖烘焙島上。')
+}
+
+// 粉鑽商店：魔法材料禮包、稀有裝飾、永久加成
+export function gemShopPanel(s: GameState): string {
+  const gemButton = (attr: string, value: string, gems: number, done = '') => {
+    if (done) return `<span class="tag">${done}</span>`
+    const poor = s.gems < gems
+    return `<button type="button" class="btn" data-${attr}="${value}"${poor ? ' disabled' : ''}>${poor ? '粉鑽不足' : `${gems} 粉鑽`}</button>`
+  }
+  const packs = MATERIAL_PACKS.map((p) => card(MATERIAL_ICONS[p.material], `${MATERIALS[p.material].name} ×${p.amount}`, `魔法材料・庫存 ${s.materials[p.material]}`, gemButton('pack', p.material, p.gems)))
+  const decors = Object.values(DECORATIONS).filter((d) => d.gems).map((d) => {
+    const detail = `${d.intro}<br>稀有裝飾`
+    if (s.level < d.unlockLevel) return card(decorationIcon(d.id), d.name, detail, `Lv.${d.unlockLevel} 解鎖`, true)
+    return card(decorationIcon(d.id), d.name, detail, gemButton('buy', d.id, d.gems!, s.decorations.includes(d.id) ? '已擺放' : ''))
+  })
+  const perks = Object.values(PERKS).map((p) => card(PERK_ICONS[p.id], p.name, `${p.intro}<br>永久加成`, gemButton('perk', p.id, p.gems, s.perks.includes(p.id) ? '已擁有' : '')))
+  return `<p>目前有 ${s.gems} 粉鑽。粉鑽只能靠升級里程碑取得，慢慢存、挑想要的買。</p><h3>魔法材料</h3>${cards(packs)}<h3>稀有裝飾</h3>${cards(decors)}<h3>永久加成</h3>${cards(perks)}`
 }
