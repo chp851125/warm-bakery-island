@@ -7,15 +7,37 @@ const LINE = 'stroke="#5a3418" stroke-width="3" stroke-linejoin="round" stroke-l
 
 type Point = readonly [number, number]
 
-const SHORE = 'M44 96C84 40 170 30 232 48C318 56 350 138 332 214C362 292 350 380 292 424C230 476 112 470 60 420C10 372 8 296 30 238C12 180 16 132 44 96Z'
-const LAND = 'M58 108C94 62 168 52 230 68C300 76 328 142 312 214C338 290 326 366 276 406C222 450 126 448 80 402C36 360 34 298 54 240C38 188 36 142 58 108Z'
+// 三座島的島形各不相同：農場＝方正梯田、莓果＝波浪圓、可可＝腰豆形（缺口在右側）
+const scallop = (rx: number, ry: number, n: number, bump: number) => {
+  const pt = (a: number, k = 0): Point => [180 + (rx + k) * Math.cos(a), 250 + (ry + k) * Math.sin(a)]
+  let d = ''
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * Math.PI * 2
+    const [x0, y0] = pt(a0)
+    const [cx, cy] = pt(a0 + Math.PI / n, bump * 2)
+    const [x1, y1] = pt(a0 + (2 * Math.PI) / n)
+    d += (i ? '' : `M${x0.toFixed(0)} ${y0.toFixed(0)}`) + `Q${cx.toFixed(0)} ${cy.toFixed(0)} ${x1.toFixed(0)} ${y1.toFixed(0)}`
+  }
+  return d + 'Z'
+}
+const SHAPES = {
+  farm: {
+    shore: 'M76 48H296Q342 48 342 94V396Q342 452 290 452H76Q28 452 28 404V96Q28 48 76 48Z',
+    land: 'M82 64H290Q326 64 326 98V394Q326 438 288 438H82Q44 438 44 402V100Q44 64 82 64Z',
+  },
+  berry: { shore: scallop(150, 196, 12, 14), land: scallop(136, 182, 12, 12) },
+  cocoa: {
+    shore: 'M60 90C110 30 230 36 290 70C340 100 320 170 292 200C262 230 262 250 296 270C350 310 350 390 290 428C230 466 110 466 60 420C10 372 14 296 30 240C16 180 20 130 60 90Z',
+    land: 'M74 110C118 62 226 66 276 92C312 112 298 166 272 194C240 226 244 262 280 286C322 318 320 380 274 410C222 444 120 446 78 406C38 366 42 300 54 244C42 192 42 144 74 110Z',
+  },
+} as const
 
-const ground = (grass: string, body: string) => `
+const ground = (grass: string, shape: { shore: string; land: string }, body: string) => `
 <svg class="island-bg" viewBox="0 0 360 480" aria-hidden="true">
   <g ${LINE}>
     ${WAVES.map(wave).join('')}
-    <path d="${SHORE}" fill="#f7dca0"/>
-    <path d="${LAND}" fill="${grass}"/>
+    <path d="${shape.shore}" fill="#f7dca0"/>
+    <path d="${shape.land}" fill="${grass}"/>
     ${body}
     ${DOCK}
   </g>
@@ -40,14 +62,14 @@ const cocoaPod = (p: Point) => at(p, `
   <path d="M0-14v28M-6-8q-4 8 0 16M6-8q4 8 0 16" fill="none" stroke-width="2"/>
   <path d="M0-18q8-10 16-4q-8 8-16 4Z" fill="#8fcf7e"/>`)
 
-export const FARM_GROUND = ground('#d6e9a0', `
+export const FARM_GROUND = ground('#d6e9a0', SHAPES.farm, `
   <path d="M180 190C160 240 205 280 180 330C165 365 205 395 240 436M112 290C150 320 220 320 252 290" fill="none" stroke="#f7dca0" stroke-width="14"/>
   ${wheat([256, 414])}${wheat([290, 398])}${wheat([222, 424])}
   ${fence([262, 354])}${fence([234, 386])}
   ${tree([66, 190], 0, 0.9)}${tree([296, 178], 1)}${tree([82, 118], 2, 0.8)}${tree([300, 330], 3, 0.8)}
   ${flower([124, 180], '#fff', 1)}${flower([254, 128], '#e87d5a', 2)}${flower([160, 420], '#f7c873', 3)}${flower([302, 390], '#fff', 4)}`)
 
-export const BERRY_GROUND = ground('#c4e8b4', `
+export const BERRY_GROUND = ground('#c4e8b4', SHAPES.berry, `
   <path d="M118 230C150 270 214 250 230 300C244 350 180 370 188 400C196 424 220 428 240 440" fill="none" stroke="#fbe3e0" stroke-width="15"/>
   <ellipse cx="100" cy="372" rx="38" ry="24" fill="#cfeaf2"/>
   <path d="M82 368q7-6 14 0M104 380q7-6 14 0" fill="none" stroke="#fff"/>
@@ -56,7 +78,7 @@ export const BERRY_GROUND = ground('#c4e8b4', `
   ${tree([80, 158], 0)}${tree([296, 150], 1, 0.85)}${tree([62, 330], 2, 0.7)}
   ${flower([182, 190], '#fff', 1)}${flower([140, 420], '#e87d5a', 2)}${flower([264, 410], '#fff', 3)}${flower([46, 280], '#f7c873', 4)}`)
 
-export const COCOA_GROUND = ground('#e3d3a8', `
+export const COCOA_GROUND = ground('#e3d3a8', SHAPES.cocoa, `
   <path d="M180 200C130 250 230 290 180 340C150 370 200 400 240 440M110 300C150 270 220 340 262 318" fill="none" stroke="#f7dca0" stroke-width="14"/>
   <path d="M66 362q42-22 74 4q10 30-30 34q-46 2-44-38Z" fill="#a8704a"/>
   <path d="M84 372q8-7 16 0M104 384q8-7 16 0" fill="none" stroke="#f7c873"/>
