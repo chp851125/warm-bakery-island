@@ -182,6 +182,17 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <path d="M32 58C18 52 7 39 8 27q2-12 24-10q22-2 24 10c1 12-10 25-24 31Z" fill="#e87d5a"/>
     <path d="M19 21l7-3 6 4 6-4 7 3q-13 6-26 0Z" fill="#6fae52"/>
     <text x="32" y="45" text-anchor="middle" font-size="22" font-weight="900" fill="#fff3dc" stroke="#5a3418" stroke-width="3" paint-order="stroke">1</text>`),
+  bakeFlip: icon(`
+    <rect x="6" y="12" width="52" height="42" rx="8" fill="#b9b2a8"/>
+    <circle cx="22" cy="30" r="11" fill="#f0a95b"/><circle cx="43" cy="37" r="9" fill="#fbe3b0"/>${face(22, 30)}`),
+  honeyMaze: icon(`
+    <path d="M8 8h48v48H8Z" fill="#fff3dc"/><path d="M8 24h28M24 40h32M40 8v16" fill="none" stroke="#7a4a2b"/>
+    <ellipse cx="46" cy="48" rx="7" ry="6" fill="#f7c873"/><path d="M43 43v10M49 43v10" fill="none" stroke-width="2"/>`),
+  lemonMath: icon(`
+    <path d="M6 32q0-8 8-8q4-12 18-12t18 12q8 0 8 8t-8 8q-4 12-18 12T14 40q-8 0-8-8Z" fill="#ffe56a"/>
+    <text x="32" y="39" text-anchor="middle" font-size="22" font-weight="900" fill="#fff3dc" stroke="#5a3418" stroke-width="3" paint-order="stroke">+</text>`),
+  applePour: icon(`
+    <path d="M14 10h36l-5 46H19Z" fill="#fff"/><path d="M16 28h32l-3 28H19Z" fill="#e87d5a"/>${face(32, 42, '#fff3dc')}`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {

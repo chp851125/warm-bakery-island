@@ -23,6 +23,10 @@ import { mouseWhack } from './mouseWhack'
 import { cupShuffle } from './cupShuffle'
 import { milkRhythm } from './milkRhythm'
 import { berryOrder } from './berryOrder'
+import { bakeFlip } from './bakeFlip'
+import { honeyMaze } from './honeyMaze'
+import { lemonMath } from './lemonMath'
+import { applePour } from './applePour'
 import type { MiniGameModule } from './types'
 
 // 已實作的小遊戲；未列入者在遊戲工坊顯示「即將開放」
@@ -51,4 +55,8 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   cupShuffle,
   milkRhythm,
   berryOrder,
+  bakeFlip,
+  honeyMaze,
+  lemonMath,
+  applePour,
 }

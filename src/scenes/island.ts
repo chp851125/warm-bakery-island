@@ -56,7 +56,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     spots: [
       { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
       { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel(['chocolateCatch', 'riverDodge', 'cupShuffle'], '接住巧克力球、駕船閃石頭，或玩杯子猜猜看。') },
-      { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel('honeyFlower', '跟著小蜜蜂依序採花蜜。') },
+      { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel(['honeyFlower', 'honeyMaze'], '跟著小蜜蜂採花蜜，或帶牠穿過迷宮。') },
     ],
   },
   farm: {
@@ -78,8 +78,8 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
   orchard: {
     ground: ORCHARD_GROUND,
     spots: [
-      { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel('applePick', '搖一搖樹，只摘紅通通的熟蘋果。') },
-      { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel('lemonSqueeze', '用力擠出新鮮的檸檬汁。') },
+      { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel(['applePick', 'applePour'], '搖樹摘熟蘋果，或把蘋果汁倒到剛剛好。') },
+      { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel(['lemonSqueeze', 'lemonMath'], '用力擠檸檬汁，或幫攤位算帳。') },
       { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel('peachPick', '從三顆蜜桃裡挑出最大的一顆。') },
     ],
   },

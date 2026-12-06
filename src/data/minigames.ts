@@ -26,6 +26,10 @@ export type MiniGameId =
   | 'cupShuffle'
   | 'milkRhythm'
   | 'berryOrder'
+  | 'bakeFlip'
+  | 'honeyMaze'
+  | 'lemonMath'
+  | 'applePour'
 
 export interface MiniGame {
   id: MiniGameId
@@ -67,6 +71,10 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   cupShuffle: { id: 'cupShuffle', island: 'cocoa', name: '巧克力杯子找找', unlockLevel: 6, cost: 20, material: 'chocolate', baseAmount: 2, expFail: 6, expSuccess: 11 },
   milkRhythm: { id: 'milkRhythm', island: 'farm', name: '擠牛奶節拍', unlockLevel: 6, cost: 20, material: 'milk', baseAmount: 2, expFail: 6, expSuccess: 11 },
   berryOrder: { id: 'berryOrder', island: 'berry', name: '草莓照順序點', unlockLevel: 7, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
+  bakeFlip: { id: 'bakeFlip', island: 'home', name: '烤盤翻翻', unlockLevel: 5, cost: 25, material: 'dough', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
+  honeyMaze: { id: 'honeyMaze', island: 'cocoa', name: '蜜蜂迷宮', unlockLevel: 7, cost: 30, material: 'honey', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
+  lemonMath: { id: 'lemonMath', island: 'orchard', name: '檸檬算數', unlockLevel: 8, cost: 30, material: 'lemon', baseAmount: 2, expFail: 8, expSuccess: 14 },
+  applePour: { id: 'applePour', island: 'orchard', name: '倒蘋果汁', unlockLevel: 8, cost: 30, material: 'apple', baseAmount: 2, expFail: 8, expSuccess: 14 },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -347,4 +355,38 @@ export const BERRY_ORDER_PARAMS = {
   timeMs: 28000,
   penaltyMs: 1500,
   maxFrameMs: 50,
+} as const
+
+// 烤盤翻翻（燈號謎題）：點一格會翻轉自己與上下左右，把九個麵包都烤成金黃色
+export const BAKE_FLIP_PARAMS = {
+  size: 3,
+  scrambles: [3, 4, 5], // 每回合打亂的步數
+  timeMs: 45000,
+  maxFrameMs: 50,
+} as const
+
+// 蜂蜜迷宮：用方向鍵或按鈕帶小蜜蜂走到花朵
+export const HONEY_MAZE_PARAMS = {
+  sizes: [5, 6, 7], // 每回合迷宮邊長
+  timeMs: 50000,
+  maxFrameMs: 50,
+} as const
+
+// 檸檬算數：選出正確答案，答錯扣時間
+export const LEMON_MATH_PARAMS = {
+  questions: 10,
+  goalCount: 7,
+  timeMs: 30000,
+  penaltyMs: 2500,
+  maxFrameMs: 50,
+} as const
+
+// 倒蘋果汁：按住倒、放開停，停在目標線附近
+export const APPLE_POUR_PARAMS = {
+  rounds: 5,
+  goalCount: 3,
+  fillPerSec: 55, // 每秒上升的百分比
+  tolerance: 7, // 與目標線差多少百分點內算成功
+  minTarget: 35,
+  maxTarget: 90,
 } as const
