@@ -1531,3 +1531,52 @@ textarea {
   letter-spacing: 1px;
   font-size: 0.9em;
 }
+
+/* 烤爐叮叮鈴 */
+.bell-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff3dc;
+}
+
+.bell-art svg {
+  width: min(160px, 36vh);
+}
+
+/* 巧克力河閃石頭 */
+.river-pad {
+  background: linear-gradient(90deg, #7a4a2b 0 33.3%, #8a5733 33.3% 66.6%, #7a4a2b 66.6%);
+}
+
+.river-ship,
+.river-rock {
+  position: absolute;
+  width: 18%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.river-ship {
+  top: 70%;
+  transition: left 0.1s;
+}
+
+.river-rock {
+  top: -10%;
+}
+
+/* 數數小雞蛋、找不同草莓 */
+.nest-cell {
+  background: #f7c873;
+  cursor: default;
+}
+
+.pick-cell b {
+  font-size: 24px;
+}
+
+.berry-cell {
+  background: #bfe3a8;
+}

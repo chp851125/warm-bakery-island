@@ -10,6 +10,10 @@ import { honeyFlower } from './honeyFlower'
 import { kneading } from './kneading'
 import { milkMix } from './milkMix'
 import { pipingMemory } from './pipingMemory'
+import { berryOdd } from './berryOdd'
+import { eggCount } from './eggCount'
+import { ovenBell } from './ovenBell'
+import { riverDodge } from './riverDodge'
 import { sifting } from './sifting'
 import type { MiniGameModule } from './types'
 
@@ -27,4 +31,8 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   pipingMemory,
   milkMix,
   honeyFlower,
+  ovenBell,
+  riverDodge,
+  eggCount,
+  berryOdd,
 }

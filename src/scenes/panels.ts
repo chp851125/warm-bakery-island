@@ -70,8 +70,9 @@ export function guidePanel(s: GameState): string {
 }
 
 // 其他島上的地點：只列出該地點的小遊戲
-export function gamePanel(id: MiniGameId, note: string): (s: GameState) => string {
-  return (s) => gameList(s, [MINIGAMES[id]], note)
+export function gamePanel(ids: MiniGameId | MiniGameId[], note: string): (s: GameState) => string {
+  const list = [ids].flat().map((id) => MINIGAMES[id])
+  return (s) => gameList(s, list, note)
 }
 
 export function dockPanel(s: GameState): string {
