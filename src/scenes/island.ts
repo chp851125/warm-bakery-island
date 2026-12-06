@@ -1,8 +1,7 @@
 import { canClaimDaily, claimDaily, dateKey, spinWheel } from '../core/extras'
 import { playChime } from '../ui/sound'
-import { buyDecoration, buyPack, buyPerk, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
+import { buyMaterial, buyPack, buyPerk, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
-import { DECORATIONS, type DecorationId } from '../data/decorations'
 import { PERKS, type PerkId } from '../data/gemShop'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { ISLANDS, type IslandId } from '../data/islands'
@@ -15,8 +14,7 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
-import { decorationLayer } from './decorationArt'
-import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
 import { dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
@@ -44,7 +42,7 @@ const TOOLS: readonly (Spot & { label: string })[] = [
 
 const SCENES: Readonly<Record<IslandId, Scene>> = {
   home: {
-    ground: ISLAND_BG + ISLAND_DECOR + '<svg class="island-bg" data-id="decorations" viewBox="0 0 360 480" aria-hidden="true"></svg>',
+    ground: ISLAND_BG + ISLAND_DECOR,
     spots: [
       { id: 'oven', name: '火山烤爐', art: VOLCANO_ART, panel: ovenPanel },
       { id: 'workshop', name: '遊戲工坊', art: WORKSHOP_ART, panel: workshopPanel },
@@ -53,7 +51,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'orders', name: '訂單板', art: ORDER_BOARD_ART, panel: ordersPanel },
       { id: 'gems', name: '粉鑽商店', art: GEM_ART, panel: gemShopPanel },
       { id: 'codex', name: '麵包圖鑑', art: CODEX_ART, panel: codexPanel },
-      { id: 'decor', name: '島嶼佈置', art: DECOR_ART, panel: decorPanel },
+      { id: 'decor', name: '材料雜貨鋪', art: DECOR_ART, panel: decorPanel },
     ],
   },
   cocoa: {
@@ -62,6 +60,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
       { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel(['chocolateCatch', 'riverDodge', 'cupShuffle'], '接住巧克力球、駕船閃石頭，或玩杯子猜猜看。') },
       { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel(['honeyFlower', 'honeyMaze'], '跟著小蜜蜂採花蜜，或帶牠穿過迷宮。') },
+      { id: 'castle', name: '餅乾城堡', art: CASTLE_ART, panel: gamePanel('brickBreak', '用餅乾板彈球，打碎巧克力磚城牆。') },
     ],
   },
   farm: {
@@ -78,6 +77,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     spots: [
       { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel(['berryMemory', 'berryOdd', 'berryOrder'], '翻牌配對、找不同，或照順序點草莓。') },
       { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel('pipingMemory', '照著順序擠出草莓奶油花。') },
+      { id: 'jam', name: '藍莓果醬坊', art: JAM_ART, panel: gamePanel('jamStir', '繞圈圈攪拌藍莓醬，別讓它燒焦。') },
     ],
   },
   orchard: {
@@ -86,6 +86,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel(['applePick', 'applePour'], '搖樹摘熟蘋果，或把蘋果汁倒到剛剛好。') },
       { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel(['lemonSqueeze', 'lemonMath'], '用力擠檸檬汁，或幫攤位算帳。') },
       { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel('peachPick', '從三顆蜜桃裡挑出最大的一顆。') },
+      { id: 'cherry', name: '櫻桃園', art: CHERRY_ART, panel: gamePanel('sliceFruit', '切開掉下來的櫻桃，小心別切到石頭。') },
     ],
   },
 }
@@ -125,9 +126,10 @@ function handleOrder(dialog: HTMLDialogElement, button: HTMLButtonElement): void
 }
 
 function handleBuy(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
-  const id = button.dataset.buy as DecorationId
-  const next = buyDecoration(getState(), id)
-  if (next) applyInPanel(dialog, button, 'data-buy', next, `${DECORATIONS[id].name}擺到暖暖烘焙島上了！`)
+  const id = button.dataset.buy as MaterialId
+  const count = Number(button.dataset.count) || 1
+  const next = buyMaterial(getState(), id, count)
+  if (next) applyInPanel(dialog, button, 'data-buy', next, `買了${MATERIALS[id].name} ×${count}！`)
 }
 
 function handleExtra(dialog: HTMLDialogElement, kind: string): void {
@@ -157,12 +159,6 @@ function handleGem(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
     const next = buyPerk(getState(), perk as PerkId)
     if (next) applyInPanel(dialog, button, 'data-perk', next, `${PERKS[perk as PerkId].name}生效了！`)
   }
-}
-
-// 只更新裝飾圖層，不重繪整座島（角色走動不會被打斷）
-function renderDecorations(screen: Element, s: GameState): void {
-  const layer = screen.querySelector('[data-id="decorations"]')
-  if (layer) layer.innerHTML = decorationLayer(s.decorations)
 }
 
 // 抵達後畫面由訂閱重繪，焦點放到新島的碼頭
@@ -200,7 +196,7 @@ function openSpot(spot: Spot): void {
     dialog.close()
     const { game, recipe, island } = button.dataset
     if (island) return sail(island as IslandId)
-    if (game) playMiniGame(game as MiniGameId)
+    if (game) playMiniGame(game as MiniGameId, 'challenge' in button.dataset)
     else playBaking(recipe as RecipeId)
   })
 }
@@ -248,13 +244,11 @@ export function mountIsland(container: HTMLElement): void {
   if (canClaimDaily(getState(), dateKey())) openSpot(TOOLS.find((x) => x.id === 'daily')!)
   let current = getState().island
   renderIsland(screen, current)
-  renderDecorations(screen, getState())
   // 搭船、重新開始、匯入存檔都可能換島
   subscribe((s) => {
     if (s.island !== current) {
       current = s.island
       renderIsland(screen, current)
     }
-    renderDecorations(screen, s)
   })
 }

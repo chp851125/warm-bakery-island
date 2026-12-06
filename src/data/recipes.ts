@@ -43,6 +43,16 @@ export type RecipeId =
   | 'rainbowCake'
   | 'moonCroissant'
   | 'butterChocoRoll'
+  | 'cherryBread'
+  | 'cherryCookie'
+  | 'cherryTart'
+  | 'cherryCake'
+  | 'blueberryMuffin'
+  | 'blueberryToast'
+  | 'blueberryRoll'
+  | 'blueberryCake'
+  | 'berryParfait'
+  | 'orchardCake'
 
 export interface Recipe {
   id: RecipeId
@@ -90,6 +100,16 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   rainbowCake: { id: 'rainbowCake', name: '彩虹蛋糕', type: 'cake', unlockLevel: 13, materials: { flour: 3, egg: 2, rainbow: 1, strawberry: 1 }, price: 560, intro: '切開來是七彩的層次。' },
   moonCroissant: { id: 'moonCroissant', name: '月光可頌', type: 'bread', unlockLevel: 14, materials: { dough: 2, flour: 2, butter: 1, moonlight: 1 }, price: 600, intro: '彎彎的像一鉤小月亮。' },
   butterChocoRoll: { id: 'butterChocoRoll', name: '巧克力奶油捲', type: 'bread', unlockLevel: 8, materials: { dough: 2, chocolate: 1, butter: 1 }, price: 240, intro: '捲進去的巧克力一咬就流出來。' },
+  cherryBread: { id: 'cherryBread', name: '櫻桃麵包', type: 'bread', unlockLevel: 9, materials: { dough: 2, cherry: 2 }, price: 230, intro: '麵包頂端坐著一顆紅櫻桃。' },
+  cherryCookie: { id: 'cherryCookie', name: '櫻桃餅乾', type: 'bread', unlockLevel: 9, materials: { flour: 2, butter: 1, cherry: 1 }, price: 250, intro: '中間嵌著一顆櫻桃的奶油餅乾。' },
+  cherryTart: { id: 'cherryTart', name: '櫻桃塔', type: 'cake', unlockLevel: 10, materials: { flour: 2, butter: 2, cherry: 3 }, price: 350, intro: '塔上排滿亮晶晶的櫻桃。' },
+  cherryCake: { id: 'cherryCake', name: '櫻桃蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 3, egg: 2, cherry: 3 }, price: 420, intro: '蛋糕上的櫻桃是主角。' },
+  blueberryMuffin: { id: 'blueberryMuffin', name: '藍莓瑪芬', type: 'bread', unlockLevel: 7, materials: { flour: 2, egg: 1, blueberry: 2 }, price: 200, intro: '一咬就爆出藍莓果汁。' },
+  blueberryToast: { id: 'blueberryToast', name: '藍莓吐司', type: 'bread', unlockLevel: 7, materials: { dough: 2, milk: 1, blueberry: 2 }, price: 185, intro: '抹滿藍莓醬的軟綿吐司。' },
+  blueberryRoll: { id: 'blueberryRoll', name: '藍莓果醬捲', type: 'bread', unlockLevel: 8, materials: { dough: 2, butter: 1, blueberry: 2 }, price: 235, intro: '捲了好幾圈的藍莓醬。' },
+  blueberryCake: { id: 'blueberryCake', name: '藍莓蛋糕', type: 'cake', unlockLevel: 9, materials: { flour: 3, egg: 2, blueberry: 3 }, price: 310, intro: '紫藍色的果醬夾心蛋糕。' },
+  berryParfait: { id: 'berryParfait', name: '雙莓鮮奶油蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 2, milk: 2, strawberry: 2, blueberry: 2 }, price: 430, intro: '草莓與藍莓一起裝飾。' },
+  orchardCake: { id: 'orchardCake', name: '果園豐收蛋糕', type: 'cake', unlockLevel: 15, materials: { flour: 3, egg: 2, cherry: 1, blueberry: 1, apple: 1, peach: 1 }, price: 640, intro: '把果園的收穫全放上去。' },
   appleBread: { id: 'appleBread', name: '蘋果麵包', type: 'bread', unlockLevel: 8, materials: { dough: 2, apple: 2 }, price: 200, intro: '包著肉桂蘋果丁的暖心麵包。' },
   lemonCookie: { id: 'lemonCookie', name: '檸檬餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, butter: 1, lemon: 1 }, price: 230, intro: '清爽酸香，一口接一口。' },
   applePie: { id: 'applePie', name: '蘋果派', type: 'cake', unlockLevel: 9, materials: { flour: 2, butter: 1, apple: 3 }, price: 290, intro: '格子酥皮下滿滿的蘋果內餡。' },

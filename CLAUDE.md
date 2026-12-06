@@ -106,6 +106,15 @@
 - 巧克力河閃石頭：電腦可用滑鼠左鍵／右鍵控制左右移動
 - NPC 常被建築擋住：NPC 要畫在建築上層
 
+## 第十版需求（使用者回饋，Step 44）
+- 篩選列（島嶼）在窄螢幕被截斷、拉不過去：改成自動換行
+- 結算按鈕：「再玩一次」與「關閉」對調（再玩一次在左），金幣另起第二行
+- 水果、甜點、小遊戲再增加，想要類似小品休閒遊戲的玩法
+- 每款小遊戲都要有困難模式可能掉稀有素材（讓玩家挑自己擅長的刷）；稀有素材來源要多款
+- 島嶼內容太少、整體感覺小
+- 島嶼佈置常被擋：移除，改成花金幣買材料的雜貨鋪
+- 星級篩選自己獨立一行（checkbox 概念），不跟分類混在一起
+
 ## 第一版不做（第二版仍不做）
 任務、成就、精靈系統、帳號與後端。第三版僅開放「客人訂單」與「圖鑑」。
 
@@ -116,7 +125,7 @@
 - `src/core/state.ts`：store API 為 `getState` / `setState` / `replaceState` / `subscribe`
 - `src/core/save.ts`：`loadGame` / `saveGame` / `clearSave` / `exportCode` / `importCode`
 - `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `claimLevelRewards` / `unlockedBetween` / `isRecipeUnlocked` / `canCraft` / `startBaking` / `finishBaking` / `sell` / `sellAll` / `stockValue` / `fillOrders` / `orderReward` / `deliverOrder` / `buyDecoration`
-- `src/data/`：`extras.ts` 每日獎勵與轉盤（邏輯在 `core/extras.ts`，音效合成在 `ui/sound.ts`）、`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`orders.ts` 訂單參數、`gemShop.ts` 粉鑽商店（魔法材料禮包、永久加成；魔法材料 `magic: true` 只能在粉鑽店買、不列入訂單；稀有裝飾在 decorations 設 `gems`）、`decorations.ts` 島嶼裝飾（圖在 `scenes/decorationArt.ts`）、`islands.ts` 島嶼（解鎖等級與島上角色）；小遊戲以 `island` 欄位歸屬島嶼，同一材料只在一座島
+- `src/data/`：`extras.ts` 每日獎勵與轉盤（邏輯在 `core/extras.ts`，音效合成在 `ui/sound.ts`）、`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`orders.ts` 訂單參數、`gemShop.ts` 粉鑽商店（魔法材料禮包、永久加成；魔法材料 `magic: true` 只能在粉鑽店買、不列入訂單；稀有裝飾在 decorations 設 `gems`）、`materialShop.ts` 雜貨鋪材料單價、`decorations.ts` 舊裝飾資料（已不在島上顯示，存檔欄位保留）、`minigames.ts` 的 `CHALLENGE` 為挑戰模式參數（一般遊戲可開，花費×2、限時、完成度≥90% 成功才有稀有掉落）、`islands.ts` 島嶼（解鎖等級與島上角色）；小遊戲以 `island` 欄位歸屬島嶼，同一材料只在一座島
 - `src/scenes/island.ts` 主畫面（各島地點清單 `SCENES`，其他島的底圖與插圖在 `islandArt.ts`）、`panels.ts` 各地點面板內容、`icons.ts` 選單插圖（新增材料／遊戲／配方要補圖示）、`npcs.ts` 島上角色與小舖客人（圖在 `npcArt.ts`、台詞與走動路線在 `data/npcs.ts`）；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗、`dev.ts` 開發模式（網址帶 `?dev`，數量在 `data/dev.ts`）
 - `src/minigames/`：`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`runner.ts` 扣款→遊玩→發獎→結算（`playMiniGame` 小遊戲、`playBaking` 烘焙，`baking.ts` 不列入清單）；新增小遊戲只需加模組並登記
 - 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
@@ -164,4 +173,5 @@
 - [x] Step 41 介面修正與內容擴充（星級彈窗、星級篩選、島上建築、隱藏捲軸、更多內容：新增 10 款麵包、7 種裝飾、主島新增粉鑽店／圖鑑館／佈置工坊建築）
 - [x] Step 42 排版與篩選修正（主島建築重排、材料查詢島嶼篩選、單星篩選）
 - [x] Step 43 第九版回饋（星級多選篩選、困難遊戲掉粉鑽／魔法材料、結算按鈕、河道滑鼠左右鍵、NPC 不被擋）
+- [x] Step 44 第十版回饋（篩選換行、結算按鈕、挑戰模式掉稀有素材、材料雜貨鋪取代佈置、新增藍莓／櫻桃與 3 款小遊戲、10 款麵包、3 棟新建築）
 - [x] Step 40 其他建議項目（每日登入獎勵、音效開關、麵包熟練度總覽、幸運轉盤；工具列新增三個按鈕，音效開關在設定）

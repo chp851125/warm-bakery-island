@@ -30,6 +30,9 @@ export type MiniGameId =
   | 'honeyMaze'
   | 'lemonMath'
   | 'applePour'
+  | 'sliceFruit'
+  | 'jamStir'
+  | 'brickBreak'
 
 export interface MiniGame {
   id: MiniGameId
@@ -48,6 +51,9 @@ export const SUCCESS_MULTIPLIER = 1.5
 
 // 困難遊戲成功時的稀有掉落機率：粉鑽、隨機魔法材料各自獨立判定，刻意設低，讓玩家慢慢湊
 export const HARD_DROPS = { gemChance: 0.15, gems: 1, magicChance: 0.12, magicAmount: 1 } as const
+
+// 每款一般小遊戲都能開「挑戰模式」：花費加倍、完成度要夠高、限時，成功才有機會掉稀有素材（困難遊戲本身就有掉落）
+export const CHALLENGE = { costMultiplier: 2, minScore: 90, timeLimitMs: 35000 } as const
 
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', island: 'home', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
@@ -77,6 +83,9 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   bakeFlip: { id: 'bakeFlip', island: 'home', name: '烤盤翻翻', unlockLevel: 5, cost: 25, material: 'dough', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
   honeyMaze: { id: 'honeyMaze', island: 'cocoa', name: '蜜蜂迷宮', unlockLevel: 7, cost: 30, material: 'honey', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
   lemonMath: { id: 'lemonMath', island: 'orchard', name: '檸檬算數', unlockLevel: 8, cost: 30, material: 'lemon', baseAmount: 2, expFail: 8, expSuccess: 14 },
+  sliceFruit: { id: 'sliceFruit', island: 'orchard', name: '切櫻桃', unlockLevel: 9, cost: 30, material: 'cherry', baseAmount: 2, expFail: 8, expSuccess: 15 },
+  jamStir: { id: 'jamStir', island: 'berry', name: '攪藍莓果醬', unlockLevel: 6, cost: 25, material: 'blueberry', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  brickBreak: { id: 'brickBreak', island: 'cocoa', name: '巧克力打磚塊', unlockLevel: 4, cost: 20, material: 'chocolate', baseAmount: 3, expFail: 5, expSuccess: 10 },
   applePour: { id: 'applePour', island: 'orchard', name: '倒蘋果汁', unlockLevel: 8, cost: 30, material: 'apple', baseAmount: 2, expFail: 8, expSuccess: 14 },
 }
 
@@ -392,4 +401,35 @@ export const APPLE_POUR_PARAMS = {
   tolerance: 7, // 與目標線差多少百分點內算成功
   minTarget: 35,
   maxTarget: 90,
+} as const
+
+// 切櫻桃：劃過掉落的櫻桃，別切到石頭
+export const SLICE_PARAMS = {
+  durationMs: 22000,
+  spawnMs: 600,
+  fallMs: 2400,
+  goalCount: 16,
+  stoneChance: 0.2,
+  penalty: 2,
+  radiusPx: 30,
+} as const
+
+// 攪藍莓果醬：繞圈攪拌，停太久會燒焦
+export const JAM_PARAMS = {
+  durationMs: 20000,
+  goalTurns: 10,
+  idleMs: 700, // 超過這麼久沒攪就開始倒退
+  burnPerSec: 0.8,
+  keyTurn: 0.12, // 鍵盤每按一下算幾圈
+} as const
+
+// 巧克力打磚塊
+export const BRICK_PARAMS = {
+  durationMs: 45000,
+  columns: 6,
+  rows: 4,
+  lives: 3,
+  speed: 260, // 球速 px/秒
+  paddleWidthPct: 22,
+  goalRatio: 0.8, // 打碎幾成磚塊算成功
 } as const

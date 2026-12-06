@@ -1,8 +1,8 @@
 import { canClaimDaily, dateKey, isFreeSpin, nextStreak } from '../core/extras'
 import { DAILY_REWARDS, WHEEL, type Reward } from '../data/extras'
-import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
+import { bakesToNextStar, canCraft, gameCost, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
-import { DECORATIONS } from '../data/decorations'
+import { MATERIAL_SHOP_BATCHES, MATERIAL_SHOP_PRICES } from '../data/materialShop'
 import { MATERIAL_PACKS, PERKS } from '../data/gemShop'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
@@ -11,7 +11,6 @@ import { NPCS } from '../data/npcs'
 import { MASTERY } from '../data/mastery'
 import { RECIPES, type Recipe, type RecipeId } from '../data/recipes'
 import { MINIGAME_MODULES } from '../minigames'
-import { decorationIcon } from './decorationArt'
 import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, PERK_ICONS, RECIPE_ICONS } from './icons'
 import { NPC_ART } from './npcArt'
@@ -54,7 +53,7 @@ function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
   const starChips = [0, 1, 2, 3, 4, 5].map(
     (n) => `<button type="button" class="chip chip-star" data-filter="star${n}" data-panel="${panel}" aria-pressed="${starFilters[panel].has(n)}">${n}星</button>`,
   )
-  return `<div class="filters" role="group" aria-label="分類與星級">${chips.join('')}${starChips.join('')}</div>`
+  return `<div class="filters-box"><div class="filters" role="group" aria-label="分類">${chips.join('')}</div><div class="filters" role="group" aria-label="星級（可複選）">${starChips.join('')}</div></div>`
 }
 
 function matches(s: GameState, panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
@@ -97,14 +96,19 @@ function recipeMaterials(materials: Partial<Record<MaterialId, number>>): string
 
 function playButton(s: GameState, g: MiniGame): string {
   const poor = s.coins < g.cost
-  return `<button type="button" class="btn" data-game="${g.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '開始'}</button>`
+  const start = `<button type="button" class="btn" data-game="${g.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '開始'}</button>`
+  if (g.hard) return start
+  // 一般遊戲另有挑戰模式：花費加倍、限時，成功有機會掉稀有素材
+  const cost = gameCost(g.id, true)
+  const broke = s.coins < cost
+  return `<span class="sell-actions">${start}<button type="button" class="btn" data-game="${g.id}" data-challenge="1"${broke ? ' disabled' : ''}>挑戰 ${cost}</button></span>`
 }
 
 function gameList(s: GameState, games: readonly MiniGame[], note: string): string {
   return cards(
     games.map((g) => {
       const locked = s.level < g.unlockLevel
-      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}${g.hard ? '<br>成功有機會掉粉鑽或魔法材料' : ''}`
+      const detail = `${g.hard ? '★困難・' : ''}花費 ${g.cost} 金幣<br>取得${MATERIALS[g.material].name}${g.hard ? '<br>成功有機會掉粉鑽或魔法材料' : `<br>挑戰模式（${gameCost(g.id, true)} 金幣）成功可能掉稀有素材`}`
       if (locked) return card(GAME_ICONS[g.id], g.name, detail, `Lv.${g.unlockLevel} 解鎖`, true)
       return card(GAME_ICONS[g.id], g.name, detail, MINIGAME_MODULES[g.id] ? playButton(s, g) : '即將開放')
     }),
@@ -130,7 +134,7 @@ function guideBar(): string {
   const chips = options.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="guide" aria-pressed="${guideFilter === v}">${label}</button>`,
   )
-  return `<div class="filters filters-wrap" role="group" aria-label="島嶼">${chips.join('')}</div>`
+  return `<div class="filters-box"><div class="filters filters-wrap" role="group" aria-label="島嶼">${chips.join('')}</div></div>`
 }
 
 export function guidePanel(s: GameState): string {
@@ -247,16 +251,20 @@ export function codexPanel(s: GameState): string {
   return cards(rows, `已收錄 ${found}／${recipes.length} 種。`)
 }
 
+// 材料雜貨鋪：花金幣買材料（需先解鎖該材料所在的島）
 export function decorPanel(s: GameState): string {
-  const rows = Object.values(DECORATIONS).filter((d) => !d.gems).map((d) => {
-    const detail = `${d.intro}<br>價格 ${d.price} 金幣`
-    if (s.decorations.includes(d.id)) return card(decorationIcon(d.id), d.name, detail, '已擺放')
-    if (s.level < d.unlockLevel) return card(decorationIcon(d.id), d.name, detail, `Lv.${d.unlockLevel} 解鎖`, true)
-    const poor = s.coins < d.price
-    const button = `<button type="button" class="btn" data-buy="${d.id}"${poor ? ' disabled' : ''}>${poor ? '金幣不足' : '購買'}</button>`
-    return card(decorationIcon(d.id), d.name, detail, button)
+  const rows = (Object.keys(MATERIAL_SHOP_PRICES) as MaterialId[]).map((id) => {
+    const price = MATERIAL_SHOP_PRICES[id]!
+    const island = islandOf(id)
+    const detail = `單價 ${price} 金幣・庫存 ${s.materials[id]}`
+    if (s.level < island.unlockLevel) return card(MATERIAL_ICONS[id], MATERIALS[id].name, detail, `Lv.${island.unlockLevel} 解鎖`, true)
+    const buttons = MATERIAL_SHOP_BATCHES.map((n) => {
+      const poor = s.coins < price * n
+      return `<button type="button" class="btn" data-buy="${id}" data-count="${n}"${poor ? ' disabled' : ''}>買 ${n}</button>`
+    })
+    return card(MATERIAL_ICONS[id], MATERIALS[id].name, detail, `<span class="sell-actions">${buttons.join('')}</span>`)
   })
-  return cards(rows, '花金幣買裝飾，買下後會擺在暖暖烘焙島上。')
+  return cards(rows, '用金幣直接買材料，比玩小遊戲貴一些；魔法材料要到粉鑽商店。')
 }
 
 // 粉鑽商店：魔法材料禮包、稀有裝飾、永久加成
@@ -267,13 +275,8 @@ export function gemShopPanel(s: GameState): string {
     return `<button type="button" class="btn" data-${attr}="${value}"${poor ? ' disabled' : ''}>${poor ? '粉鑽不足' : `${gems} 粉鑽`}</button>`
   }
   const packs = MATERIAL_PACKS.map((p) => card(MATERIAL_ICONS[p.material], `${MATERIALS[p.material].name} ×${p.amount}`, `魔法材料・庫存 ${s.materials[p.material]}`, gemButton('pack', p.material, p.gems)))
-  const decors = Object.values(DECORATIONS).filter((d) => d.gems).map((d) => {
-    const detail = `${d.intro}<br>稀有裝飾`
-    if (s.level < d.unlockLevel) return card(decorationIcon(d.id), d.name, detail, `Lv.${d.unlockLevel} 解鎖`, true)
-    return card(decorationIcon(d.id), d.name, detail, gemButton('buy', d.id, d.gems!, s.decorations.includes(d.id) ? '已擺放' : ''))
-  })
   const perks = Object.values(PERKS).map((p) => card(PERK_ICONS[p.id], p.name, `${p.intro}<br>永久加成`, gemButton('perk', p.id, p.gems, s.perks.includes(p.id) ? '已擁有' : '')))
-  return `<p>目前有 ${s.gems} 粉鑽。粉鑽只能靠升級里程碑取得，慢慢存、挑想要的買。</p><h3>魔法材料</h3>${cards(packs)}<h3>稀有裝飾</h3>${cards(decors)}<h3>永久加成</h3>${cards(perks)}`
+  return `<p>目前有 ${s.gems} 粉鑽。粉鑽只能靠升級里程碑取得，慢慢存、挑想要的買。</p><h3>魔法材料</h3>${cards(packs)}<h3>永久加成</h3>${cards(perks)}`
 }
 
 const WHEEL_TOTAL = WHEEL.slots.reduce((sum, x) => sum + x.weight, 0)

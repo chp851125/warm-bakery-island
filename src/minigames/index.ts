@@ -26,6 +26,9 @@ import { berryOrder } from './berryOrder'
 import { bakeFlip } from './bakeFlip'
 import { honeyMaze } from './honeyMaze'
 import { lemonMath } from './lemonMath'
+import { sliceFruit } from './sliceFruit'
+import { jamStir } from './jamStir'
+import { brickBreak } from './brickBreak'
 import { applePour } from './applePour'
 import type { MiniGameModule } from './types'
 
@@ -59,4 +62,7 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   honeyMaze,
   lemonMath,
   applePour,
+  sliceFruit,
+  jamStir,
+  brickBreak,
 }
