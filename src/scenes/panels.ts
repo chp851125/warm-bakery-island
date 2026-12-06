@@ -1,13 +1,15 @@
-import { canCraft, isRecipeUnlocked, stockValue } from '../core/economy'
+import { canCraft, isRecipeUnlocked, orderReward, stockValue } from '../core/economy'
 import type { GameState } from '../core/state'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
+import { NPCS } from '../data/npcs'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { OFFLINE_PARAMS } from '../data/shop'
 import { MINIGAME_MODULES } from '../minigames'
 import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
+import { NPC_ART } from './npcArt'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
 function card(icon: string, name: string, detail: string, tag: string, locked = false): string {
@@ -104,4 +106,17 @@ export function storagePanel(s: GameState): string {
     .filter((r) => s.products[r.id] > 0)
     .map((r) => card(RECIPE_ICONS[r.id], r.name, '成品', `×${s.products[r.id]}`))
   return `<h3>材料</h3>${cards(materials, '', ' cards-small')}<h3>成品</h3>${products.length ? cards(products, '', ' cards-small') : '<p>還沒有成品。</p>'}`
+}
+
+export function ordersPanel(s: GameState): string {
+  const rows = s.orders.map((order, index) => {
+    const { npc, recipe, count } = order
+    const { coins, exp } = orderReward(order)
+    const stock = s.products[recipe]
+    const short = stock < count
+    const detail = `想要${RECIPES[recipe].name} ×${count}<br>庫存 ${stock}<br>獎勵 ${coins} 金幣・經驗 ${exp}`
+    const button = `<button type="button" class="btn" data-order="${index}"${short ? ' disabled' : ''}>${short ? '數量不足' : '交付'}</button>`
+    return card(`<span class="order-art">${NPC_ART[npc]}${RECIPE_ICONS[recipe]}</span>`, NPCS[npc].name, detail, button)
+  })
+  return cards(rows, '把指定的麵包交給客人，獎勵比在小舖賣更好。交付後會貼上新訂單。')
 }

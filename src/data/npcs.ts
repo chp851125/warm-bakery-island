@@ -26,7 +26,7 @@ export const NPCS: Record<NpcId, Npc> = {
     greet: '啾！有熱騰騰的麵包嗎？', thanks: '啾啾！好好吃！',
   },
   berry: {
-    id: 'berry', name: '莓莓兔', from: [8, 81], to: [19, 84], walkMs: 7000,
+    id: 'berry', name: '莓莓兔', from: [1, 56], to: [3, 49], walkMs: 7000,
     lines: ['草莓蛋糕是我的最愛！', '升級就能學到新配方喔。', '一起去摘草莓好嗎？'],
     greet: '請問今天有什麼點心？', thanks: '謝謝你，我要帶回家分享！',
   },

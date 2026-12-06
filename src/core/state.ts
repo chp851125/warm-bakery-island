@@ -1,8 +1,10 @@
 import { ISLANDS, type IslandId } from '../data/islands'
 import { MAX_LEVEL } from '../data/levels'
 import { MATERIALS, type MaterialId } from '../data/materials'
+import { NPCS } from '../data/npcs'
+import { ORDER_PARAMS, type Order } from '../data/orders'
 import { RECIPES, type RecipeId } from '../data/recipes'
-import { claimLevelRewards } from './economy'
+import { claimLevelRewards, fillOrders } from './economy'
 
 export interface GameState {
   coins: number
@@ -13,6 +15,7 @@ export interface GameState {
   materials: Record<MaterialId, number>
   products: Record<RecipeId, number> // 已烘焙、尚未賣出的成品庫存
   island: IslandId // 目前所在的島
+  orders: Order[] // 訂單板上的客人訂單
 }
 
 function zeroRecord<K extends string>(source: Record<K, unknown>): Record<K, number> {
@@ -20,7 +23,7 @@ function zeroRecord<K extends string>(source: Record<K, unknown>): Record<K, num
 }
 
 export function createDefaultState(): GameState {
-  return {
+  return fillOrders({
     coins: 100,
     gems: 0,
     level: 1,
@@ -29,7 +32,8 @@ export function createDefaultState(): GameState {
     materials: zeroRecord(MATERIALS),
     products: zeroRecord(RECIPES),
     island: 'home',
-  }
+    orders: [],
+  })
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -53,12 +57,27 @@ function toIsland(value: unknown, level: number): IslandId {
   return island && level >= island.unlockLevel ? island.id : 'home'
 }
 
+// 丟掉不認得、尚未解鎖或客人重複的訂單，缺的稍後補滿
+function toOrders(value: unknown, level: number): Order[] {
+  const orders: Order[] = []
+  for (const raw of Array.isArray(value) ? value : []) {
+    if (!isObject(raw) || orders.length >= ORDER_PARAMS.slots) continue
+    const npc = Object.values(NPCS).find((n) => n.id === raw.npc)
+    const recipe = Object.values(RECIPES).find((r) => r.id === raw.recipe)
+    const count = toCount(raw.count, 0)
+    if (!npc || !recipe || level < recipe.unlockLevel || count < 1 || count > ORDER_PARAMS.maxCount) continue
+    if (orders.some((o) => o.npc === npc.id)) continue
+    orders.push({ npc: npc.id, recipe: recipe.id, count })
+  }
+  return orders
+}
+
 export function normalizeState(raw: unknown): GameState {
   const base = createDefaultState()
   if (!isObject(raw)) return base
   const level = Math.min(MAX_LEVEL, Math.max(1, toCount(raw.level, base.level)))
   // 舊存檔沒有 rewardedLevel，讀取時補發已達成的里程碑
-  return claimLevelRewards({
+  return fillOrders(claimLevelRewards({
     coins: toCount(raw.coins, base.coins),
     gems: toCount(raw.gems, base.gems),
     level,
@@ -67,7 +86,8 @@ export function normalizeState(raw: unknown): GameState {
     materials: normalizeRecord(raw.materials, base.materials),
     products: normalizeRecord(raw.products, base.products),
     island: toIsland(raw.island, level),
-  })
+    orders: toOrders(raw.orders, level),
+  }))
 }
 
 type Listener = (state: GameState) => void

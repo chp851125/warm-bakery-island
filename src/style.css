@@ -209,6 +209,12 @@ textarea {
   justify-content: flex-end;
 }
 
+.spot-orders {
+  left: 2%;
+  top: 68%;
+  width: 28%;
+}
+
 .spot-mill {
   left: 29%;
   top: 14%;
@@ -487,6 +493,21 @@ textarea {
   height: 52px;
 }
 
+.order-art {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.order-art > svg:first-child {
+  width: 52px;
+}
+
+.item .order-art .icon {
+  width: 44px;
+  height: 44px;
+}
+
 .item small {
   display: block;
 }
@@ -669,7 +690,7 @@ textarea {
   width: 100%;
 }
 
-.sell-status {
+.panel-status {
   margin: 8px 0 0;
   text-align: center;
   font-weight: 700;
