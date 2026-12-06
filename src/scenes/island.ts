@@ -13,7 +13,7 @@ import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHO
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
 import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { codexPanel, decorPanel, dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
+import { codexPanel, decorPanel, dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -82,15 +82,7 @@ function applyInPanel(dialog: HTMLDialogElement, button: HTMLButtonElement, attr
   const again = buttons()[index]
   const focus = again && !again.disabled ? again : dialog.querySelector<HTMLButtonElement>('[data-id="close"]')
   focus?.focus()
-  let status = dialog.querySelector('[data-id="status"]')
-  if (!status) {
-    status = document.createElement('div')
-    status.className = 'panel-status'
-    status.setAttribute('data-id', 'status')
-    status.setAttribute('role', 'status')
-    dialog.append(status)
-  }
-  status.innerHTML = message
+  dialog.querySelector('[data-id="status"]')!.innerHTML = message
 }
 
 function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): boolean {
@@ -140,8 +132,13 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-customer], [data-island]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-customer], [data-island], [data-filter]')
     if (!button) return
+    if (button.dataset.filter) {
+      setFilter(button.dataset.panel!, button.dataset.filter)
+      dialog.dispatchEvent(new Event('refresh'))
+      return
+    }
     if ('customer' in button.dataset) return customer?.talk(dialog)
     if (button.dataset.sell) {
       if (handleSell(dialog, button)) customer?.thank(dialog)

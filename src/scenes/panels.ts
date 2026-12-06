@@ -1,21 +1,61 @@
-import { canCraft, isRecipeUnlocked, masteryStars, orderReward, stockValue, unitPrice } from '../core/economy'
+import { bakesToNextStar, canCraft, isRecipeUnlocked, masteryStars, orderReward, priceAtStars, stockValue, unitPrice } from '../core/economy'
 import type { GameState } from '../core/state'
 import { DECORATIONS } from '../data/decorations'
 import { ISLANDS } from '../data/islands'
 import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGame, type MiniGameId } from '../data/minigames'
 import { NPCS } from '../data/npcs'
-import { RECIPES, type RecipeId } from '../data/recipes'
+import { MASTERY } from '../data/mastery'
+import { RECIPES, type Recipe, type RecipeId } from '../data/recipes'
 import { MINIGAME_MODULES } from '../minigames'
 import { decorationIcon } from './decorationArt'
 import { ISLAND_ICONS } from './islandArt'
 import { GAME_ICONS, MATERIAL_ICONS, RECIPE_ICONS } from './icons'
 import { NPC_ART } from './npcArt'
+import { FOOT_MARK } from '../ui/modal'
 
 // tag 為純文字時包成標籤，HTML（按鈕）則直接放入
-function card(icon: string, name: string, detail: string, tag: string, locked = false): string {
+// extra 放卡片右側（熟練度星級欄）
+function card(icon: string, name: string, detail: string, tag: string, locked = false, extra = ''): string {
   const side = tag.startsWith('<') ? tag : `<span class="tag">${tag}</span>`
-  return `<li class="item${locked ? ' is-locked' : ''}">${icon}<b>${name}</b><small>${detail}</small>${side}</li>`
+  const cls = `item${locked ? ' is-locked' : ''}${extra ? ' has-stars' : ''}`
+  return `<li class="${cls}">${icon}<b>${name}</b><small>${detail}</small>${side}${extra}</li>`
+}
+
+// 分類篩選：目前選項只存在畫面上，不進存檔
+type Filter = 'all' | 'bread' | 'cake' | 'ready'
+const filters: Record<'oven' | 'shop', Filter> = { oven: 'all', shop: 'all' }
+
+export function setFilter(panel: string, value: string): void {
+  if (panel in filters) filters[panel as 'oven' | 'shop'] = value as Filter
+}
+
+function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
+  const options: [Filter, string][] = [['all', '全部'], ['bread', '麵包'], ['cake', '蛋糕'], ['ready', readyLabel]]
+  const chips = options.map(
+    ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${filters[panel] === v}">${label}</button>`,
+  )
+  return `<div class="filters" role="group" aria-label="分類">${chips.join('')}</div>`
+}
+
+function matches(panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
+  const f = filters[panel]
+  return f === 'all' || (f === 'ready' ? ready : r.type === f)
+}
+
+// 各星級售價一覽（目前星數標亮）
+function starColumn(s: GameState, id: RecipeId): string {
+  const n = masteryStars(s, id)
+  const rows = MASTERY.thresholds.map((_, i) => {
+    const star = i + 1
+    return `<li class="${star <= n ? 'on' : ''}${star === n ? ' cur' : ''}">${star}★ ${priceAtStars(id, star)}</li>`
+  })
+  return `<ul class="star-col" aria-label="熟練度 ${n} 星">${rows.join('')}</ul>`
+}
+
+function nextStarNote(s: GameState, id: RecipeId): string {
+  const left = bakesToNextStar(s, id)
+  return left === null ? '熟練度已滿星！' : `再烤 ${left} 個升星（售價 ${priceAtStars(id, masteryStars(s, id) + 1)}）`
 }
 
 function cards(items: string[], note = '', extra = ''): string {
@@ -100,19 +140,16 @@ function bakeButton(s: GameState, id: RecipeId): string {
 }
 
 export function ovenPanel(s: GameState): string {
-  return cards(
-    Object.values(RECIPES).map((r) => {
+  const rows = Object.values(RECIPES)
+    .filter((r) => matches('oven', r, isRecipeUnlocked(s, r.id) && canCraft(s, r.id)))
+    .map((r) => {
       const locked = !isRecipeUnlocked(s, r.id)
-      const detail = recipeMaterials(r.materials) + (locked ? '' : shortageNote(s, r.materials))
-      return card(RECIPE_ICONS[r.id], r.name, detail, locked ? `Lv.${r.unlockLevel} 解鎖` : bakeButton(s, r.id), locked)
-    }),
-    '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。',
-  )
-}
-
-function stars(s: GameState, id: RecipeId): string {
-  const n = masteryStars(s, id)
-  return `<span class="stars" title="熟練度">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`
+      if (locked) return card(RECIPE_ICONS[r.id], r.name, recipeMaterials(r.materials), `Lv.${r.unlockLevel} 解鎖`, true)
+      const detail = `${recipeMaterials(r.materials)}<br>${nextStarNote(s, r.id)}${shortageNote(s, r.materials)}`
+      return card(RECIPE_ICONS[r.id], r.name, detail, bakeButton(s, r.id), false, starColumn(s, r.id))
+    })
+  const body = rows.length ? cards(rows, '用材料在火山烤爐烘焙成品，控溫成功可以多烤一些。') : '<p>這個分類現在沒有可烘焙的麵包。</p>'
+  return filterBar('oven', '材料夠') + body
 }
 
 function sellButtons(id: RecipeId, stock: number): string {
@@ -122,13 +159,17 @@ function sellButtons(id: RecipeId, stock: number): string {
 
 export function shopPanel(s: GameState): string {
   const total = stockValue(s)
-  const rows = Object.values(RECIPES).map((r) => {
-    if (!isRecipeUnlocked(s, r.id)) return card(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
-    const stock = s.products[r.id]
-    return card(RECIPE_ICONS[r.id], r.name,`售價 ${unitPrice(s, r.id)} 金幣 ${stars(s, r.id)}<br>庫存 ${stock}`, sellButtons(r.id, stock))
-  })
+  const rows = Object.values(RECIPES)
+    .filter((r) => matches('shop', r, s.products[r.id] > 0))
+    .map((r) => {
+      if (!isRecipeUnlocked(s, r.id)) return card(RECIPE_ICONS[r.id], r.name, `售價 ${r.price} 金幣`, `Lv.${r.unlockLevel} 解鎖`, true)
+      const stock = s.products[r.id]
+      const detail = `售價 ${unitPrice(s, r.id)} 金幣<br>庫存 ${stock}<br>${nextStarNote(s, r.id)}`
+      return card(RECIPE_ICONS[r.id], r.name, detail, sellButtons(r.id, stock), false, starColumn(s, r.id))
+    })
   const all = `<button type="button" class="btn btn-block" data-sell="all"${total ? '' : ' disabled'}>${total ? `全部賣出（+${total} 金幣）` : '沒有可賣的成品'}</button>`
-  return `<div class="awning" aria-hidden="true"></div>${cards(rows, `把烤好的成品賣給客人，換取金幣。想交訂單的成品記得留著。`)}${all}`
+  const body = rows.length ? cards(rows, '把烤好的成品賣給客人，換取金幣。想交訂單的成品記得留著。') : '<p>這個分類沒有成品可賣。</p>'
+  return `<div class="awning" aria-hidden="true"></div>${filterBar('shop', '有庫存')}${body}${FOOT_MARK}${all}`
 }
 
 export function storagePanel(s: GameState): string {
@@ -157,7 +198,7 @@ export function codexPanel(s: GameState): string {
   const found = recipes.filter((r) => s.baked[r.id] > 0).length
   const rows = recipes.map((r) => {
     const count = s.baked[r.id]
-    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${unitPrice(s, r.id)} 金幣 ${stars(s, r.id)}`, `累計烤了 ${count} 個`)
+    if (count > 0) return card(RECIPE_ICONS[r.id], r.name, `${r.intro}<br>售價 ${unitPrice(s, r.id)} 金幣<br>${nextStarNote(s, r.id)}`, `累計烤了 ${count} 個`, false, starColumn(s, r.id))
     const unknown = `<span class="silhouette">${RECIPE_ICONS[r.id]}</span>`
     const locked = !isRecipeUnlocked(s, r.id)
     return card(unknown, '？？？', locked ? '還不會做這個配方' : '到火山烤爐烤一次就能收錄', locked ? `Lv.${r.unlockLevel} 解鎖` : '尚未收錄', true)

@@ -100,8 +100,18 @@ export function masteryStars(s: GameState, id: RecipeId): number {
 }
 
 // 含熟練度加成的單價
+export function priceAtStars(id: RecipeId, stars: number): number {
+  return Math.round(RECIPES[id].price * (1 + MASTERY.bonusPerStar * stars))
+}
+
 export function unitPrice(s: GameState, id: RecipeId): number {
-  return Math.round(RECIPES[id].price * (1 + MASTERY.bonusPerStar * masteryStars(s, id)))
+  return priceAtStars(id, masteryStars(s, id))
+}
+
+// 距離下一顆星還差幾次烘焙；已滿星回傳 null
+export function bakesToNextStar(s: GameState, id: RecipeId): number | null {
+  const next = MASTERY.thresholds[masteryStars(s, id)]
+  return next === undefined ? null : next - s.baked[id]
 }
 
 export function sell(s: GameState, recipeId: RecipeId, count: number): GameState | null {
