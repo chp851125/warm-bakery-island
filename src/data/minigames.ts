@@ -46,6 +46,9 @@ export interface MiniGame {
 
 export const SUCCESS_MULTIPLIER = 1.5
 
+// 困難遊戲成功時的稀有掉落機率：粉鑽、隨機魔法材料各自獨立判定，刻意設低，讓玩家慢慢湊
+export const HARD_DROPS = { gemChance: 0.15, gems: 1, magicChance: 0.12, magicAmount: 1 } as const
+
 export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   kneading: { id: 'kneading', island: 'home', name: '揉麵糰', unlockLevel: 1, cost: 10, material: 'dough', baseAmount: 2, expFail: 3, expSuccess: 5 },
   sifting: { id: 'sifting', island: 'home', name: '篩麵粉挑雜質', unlockLevel: 1, cost: 10, material: 'flour', baseAmount: 2, expFail: 3, expSuccess: 5 },

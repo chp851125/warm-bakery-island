@@ -1,6 +1,7 @@
 import { finishBaking, finishMiniGame, startBaking, startMiniGame, unlockedBetween } from '../core/economy'
 import { getState, replaceState, setState, type GameState } from '../core/state'
-import { MATERIALS } from '../data/materials'
+import { LEVEL_GEMS } from '../data/levels'
+import { MATERIALS, type MaterialId } from '../data/materials'
 import { MINIGAMES, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { baking } from './baking'
@@ -27,7 +28,7 @@ export function playMiniGame(id: MiniGameId): void {
     module,
     pay: (s) => startMiniGame(s, id),
     finish: (s, success) => finishMiniGame(s, id, success),
-    reward: (before, after) => `獲得 ${MATERIALS[game.material].name} ×${after.materials[game.material] - before.materials[game.material]}`,
+    reward: (before, after) => `獲得 ${MATERIALS[game.material].name} ×${after.materials[game.material] - before.materials[game.material]}${dropNotice(before, after, game.material)}`,
     againLabel: `再玩一次（${game.cost} 金幣）`,
     shortLabel: '金幣不足',
   })
@@ -47,11 +48,24 @@ export function playBaking(id: RecipeId): void {
   })
 }
 
+// 困難遊戲的稀有掉落（粉鑽、魔法材料）
+function dropNotice(before: GameState, after: GameState, main: MaterialId): string {
+  let milestone = 0
+  for (let l = before.level + 1; l <= after.level; l++) milestone += LEVEL_GEMS[l] ?? 0
+  const parts: string[] = []
+  if (after.gems - before.gems - milestone > 0) parts.push(`粉鑽 ×${after.gems - before.gems - milestone}`)
+  for (const id of Object.keys(MATERIALS) as MaterialId[]) {
+    if (id !== main && MATERIALS[id].magic && after.materials[id] > before.materials[id]) parts.push(`${MATERIALS[id].name} ×${after.materials[id] - before.materials[id]}`)
+  }
+  return parts.length ? `<br><b>✨ 稀有掉落：${parts.join('、')}</b>` : ''
+}
+
 // 升級時在結算畫面顯示新解鎖內容與里程碑粉鑽
 export function levelUpNotice(before: GameState, after: GameState): string {
   if (after.level <= before.level) return ''
   const unlocked = unlockedBetween(before.level, after.level)
-  const gems = after.gems - before.gems
+  let gems = 0
+  for (let l = before.level + 1; l <= after.level; l++) gems += LEVEL_GEMS[l] ?? 0
   return `<div class="level-up">
     <b>升級了！Lv.${after.level}</b>
     ${unlocked.length ? `<p>解鎖：${unlocked.join('、')}</p>` : ''}
@@ -75,6 +89,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
   `
   const find = (name: string) => dialog.querySelector<HTMLElement>(`[data-id="${name}"]`)!
   const stage = find('stage')
+  const headClose = find('close') as HTMLButtonElement
   let abort: AbortController | null = null
 
   dialog.addEventListener('close', () => {
@@ -92,10 +107,18 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
         <p>完成度 ${result.score}%</p>
         <p>${reward(before, after)}、經驗 +${after.exp - before.exp}</p>
         ${levelUpNotice(before, after)}
-        <button type="button" class="btn" data-id="again"${canReplay ? '' : ' disabled'}>${canReplay ? againLabel : shortLabel}</button>
+        <div class="result-actions">
+          <button type="button" class="btn" data-id="close2">關閉</button>
+          <button type="button" class="btn" data-id="again" disabled>${canReplay ? againLabel : shortLabel}</button>
+        </div>
       </div>
     `
-    find('again').addEventListener('click', () => void round())
+    find('close2').addEventListener('click', () => dialog.close())
+    const again = find('again') as HTMLButtonElement
+    // 剛結束時玩家還在狂點，稍等一下才開放再來一次，避免誤觸
+    if (canReplay) window.setTimeout(() => (again.disabled = false), 700)
+    again.addEventListener('click', () => void round())
+    headClose.hidden = true
   }
 
   const round = async () => {
@@ -103,6 +126,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
     if (!paid) return
     replaceState(paid)
     find('hint').hidden = false
+    headClose.hidden = false
     abort = new AbortController()
     const result = await module.start({ root: stage, signal: abort.signal })
     abort = null

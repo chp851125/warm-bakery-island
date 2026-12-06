@@ -9,7 +9,7 @@ const ROCK_ART = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36q-2-
   <path d="M16 20q4-5 9-5" fill="none" stroke="#fff3dc" stroke-width="3" stroke-linecap="round"/></svg>`
 
 export const riverDodge: MiniGameModule = {
-  hint: '巧克力河上漂來石頭！點左、中、右三條水道（或按 ← → 鍵）讓小船閃開，撐到時間結束就成功。',
+  hint: '巧克力河上漂來石頭！電腦用滑鼠左鍵往左、右鍵往右（或按 ← → 鍵），手機點左、中、右水道，讓小船閃開，撐到時間結束就成功。',
   start({ root, signal }) {
     root.innerHTML = `
       <div class="game-bar"><span>剩餘時間</span><progress data-id="progress" max="100" value="0"></progress><b data-id="time"></b></div>
@@ -90,6 +90,11 @@ export const riverDodge: MiniGameModule = {
       pad.addEventListener(
         'pointerdown',
         (e) => {
+          if (e.pointerType === 'mouse') {
+            if (e.button === 0) move(lane - 1)
+            else if (e.button === 2) move(lane + 1)
+            return
+          }
           if (e.button !== 0) return
           const rect = pad.getBoundingClientRect()
           move(Math.floor(((e.clientX - rect.left) / rect.width) * P.lanes))
@@ -100,8 +105,8 @@ export const riverDodge: MiniGameModule = {
       window.addEventListener(
         'keydown',
         (e) => {
-          if (e.key === 'ArrowLeft') move(lane - 1)
-          else if (e.key === 'ArrowRight') move(lane + 1)
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move(lane - 1)
+          else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move(lane + 1)
           else return
           e.preventDefault()
         },
