@@ -32,6 +32,7 @@ import { brickBreak } from './brickBreak'
 import { applePour } from './applePour'
 import { arrowDash, balloonPop, colorWord, cookieRun, drumLane } from './kitReact'
 import { cakeSlot, cherryShadow, hayHanoi, jarMatch, sugarSlide } from './kitPuzzle'
+import { grapeStomp, grapeWash } from './kitGrape'
 import { cloudHop, icingTrace, peachSeesaw, sugarClaw } from './kitMotion'
 import type { MiniGameModule } from './types'
 
@@ -82,4 +83,6 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   peachSeesaw,
   cloudHop,
   sugarClaw,
+  grapeWash,
+  grapeStomp,
 }

@@ -1980,7 +1980,7 @@ textarea {
 .maze-pad { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .maze-box { width: min(100%, 38vh, 280px); }
 .maze-svg { display: block; width: 100%; border: 3px solid #7a4a2b; border-radius: 12px; background: #fff3dc; }
-.maze-bee { transition: transform 0.08s; }
+.maze-bee { transition: transform 0.14s ease-out; }
 .maze-keys { display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
 
 
@@ -2270,4 +2270,197 @@ textarea {
 
 .claw-pad {
   background: linear-gradient(#e8f4fb 0 72%, #f7dca0 72%);
+}
+
+/* 搬動動畫：不瞬移 */
+.hanoi-peg i.hop {
+  animation: disk-hop 0.35s ease-out;
+}
+
+@keyframes disk-hop {
+  0% { transform: translate(var(--dx, 0), -260%); }
+  40% { transform: translate(var(--dx, 0), -300%); }
+}
+
+.slide-tile.slid {
+  animation: tile-slide 0.18s ease-out;
+}
+
+@keyframes tile-slide {
+  from { transform: translate(calc(var(--dx) * (100% + 6px)), calc(var(--dy) * (100% + 6px))); }
+}
+
+.is-paused *,
+.is-paused *::before,
+.is-paused *::after {
+  animation-play-state: paused !important;
+}
+
+/* 戳氣球：目標提示 */
+.balloon-target {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border: 3px solid #5a3418;
+  border-radius: 999px;
+  background: #fff3dc;
+  font-size: 18px;
+  font-weight: 700;
+  color: #5a3418;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.balloon-target i {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #5a3418;
+  border-radius: 50%;
+}
+
+.balloon-target.flash {
+  animation: target-flash 0.5s ease-out;
+}
+
+@keyframes target-flash {
+  0% { transform: translateX(-50%) scale(1.4); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+.balloon-pad .kit-sprite.is-target svg {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px #fff) drop-shadow(0 0 3px #e87d5a);
+  animation: target-glow 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes target-glow {
+  to { transform: scale(1.1); }
+}
+
+.balloon-pad .kit-sprite.popped svg {
+  animation: balloon-pop 0.22s ease-out forwards;
+}
+
+@keyframes balloon-pop {
+  to { opacity: 0; transform: scale(1.6); }
+}
+
+/* 小舖販售數量 */
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.qty output {
+  min-width: 2ch;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  color: #5a3418;
+}
+
+.qty-btn {
+  padding: 4px 10px !important;
+}
+
+/* 葡萄園小遊戲 */
+.grape-pad {
+  background: #e9f5dc;
+  cursor: grab;
+}
+
+.grape-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.grape-pad .kit-sprite.popped svg {
+  animation: balloon-pop 0.25s ease-out forwards;
+}
+
+.grape-pad .kit-sprite.scrub svg {
+  animation: sponge-scrub 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes sponge-scrub {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+
+.stomp-pad {
+  display: flex;
+  flex-direction: column;
+  background: #e9f5dc;
+}
+
+.stomp-tub {
+  position: relative;
+  flex: 1;
+  margin: 10px 14px 0;
+  overflow: hidden;
+  border: 3px solid #5a3418;
+  border-radius: 14px 14px 28px 28px;
+  background: #fff3dc;
+}
+
+.stomp-tub svg {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+}
+
+.stomp-juice {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0;
+  background: #8a5fd1;
+  opacity: 0.85;
+  transition: height 0.2s ease-out;
+}
+
+.stomp-feet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 14px 12px;
+}
+
+.stomp-foot {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 3px solid #7a4a2b;
+  border-radius: 18px;
+  background: #fff3dc;
+  font: inherit;
+  font-size: 18px;
+  color: #5a3418;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.stomp-foot svg {
+  width: 44px;
+}
+
+.stomp-foot.down {
+  animation: foot-down 0.18s ease-out;
+}
+
+@keyframes foot-down {
+  40% { transform: translateY(8px) scale(0.92); background: #ffe9b0; }
+}
+
+.spot-grape {
+  left: 33%;
+  top: 66%;
+  width: 34%;
 }

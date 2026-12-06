@@ -1,4 +1,5 @@
 import { finishBaking, finishMiniGame, gameCost, startBaking, startMiniGame, unlockedBetween } from '../core/economy'
+import { setPaused } from '../core/pause'
 import { getState, replaceState, setState, type GameState } from '../core/state'
 import { LEVEL_GEMS } from '../data/levels'
 import { MATERIALS, type MaterialId } from '../data/materials'
@@ -95,6 +96,7 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
   let abort: AbortController | null = null
 
   dialog.addEventListener('close', () => {
+    setPaused(false)
     abort?.abort()
     dialog.remove()
   })
@@ -114,9 +116,14 @@ function playSession({ title, module, pay, finish, reward, againLabel, shortLabe
         </div>
       </div>`
     dialog.append(box)
-    box.querySelector<HTMLButtonElement>('[data-id="stay"]')!.addEventListener('click', () => box.remove())
+    setPaused(true) // 確認期間暫停計時
+    box.querySelector<HTMLButtonElement>('[data-id="stay"]')!.addEventListener('click', () => {
+      box.remove()
+      setPaused(false)
+    })
     box.querySelector<HTMLButtonElement>('[data-id="leave"]')!.addEventListener('click', () => {
       box.remove()
+      setPaused(false)
       abort?.abort()
     })
     box.querySelector<HTMLButtonElement>('[data-id="stay"]')!.focus()

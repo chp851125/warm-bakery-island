@@ -157,7 +157,7 @@ const balloon = (color: string) => svg(`<path d="M24 4c11 0 17 8 17 17 0 10-9 18
 
 // 戳氣球：只戳指定顏色
 export const balloonPop = kit({
-  hint: '氣球一直往上飄！只戳破指定顏色的氣球，戳錯會扣分。指定的顏色會一直換。',
+  hint: '氣球一直往上飄！看上方「要戳」旁邊的顏色，只點那個顏色的氣球（有光圈的就是目標），戳錯會扣分。目標顏色會一直換。',
   label: '戳破',
   goal: K.balloonPop.goal,
   timeMs: K.balloonPop.timeMs,
@@ -168,13 +168,25 @@ export const balloonPop = kit({
     let pops = 0
     let wait = 0
     const balloons: { el: HTMLElement; x: number; y: number; c: number }[] = []
-    const say = () => k.status(`現在要戳：${BALLOON_COLORS[target].name}氣球`)
+    k.area.insertAdjacentHTML('beforeend', '<div class="balloon-target" data-id="target" aria-hidden="true"></div>')
+    const badge = k.area.querySelector<HTMLElement>('[data-id="target"]')!
+    // 目標指示：頂端大大的色塊＋文字，目標色的氣球加上光圈
+    const say = () => {
+      const c = BALLOON_COLORS[target]
+      badge.innerHTML = `<span>要戳</span><i style="background:${c.color}"></i><b>${c.name}</b>`
+      badge.classList.remove('flash')
+      void badge.offsetWidth
+      badge.classList.add('flash')
+      balloons.forEach((b) => b.el.classList.toggle('is-target', b.c === target))
+      k.status(`現在要戳：${c.name}氣球`)
+    }
     k.area.addEventListener('pointerdown', (e) => {
       const el = (e.target as HTMLElement).closest<HTMLElement>('.kit-sprite')
       const b = balloons.find((x) => x.el === el)
       if (!b) return
       balloons.splice(balloons.indexOf(b), 1)
-      b.el.remove()
+      b.el.classList.add('popped') // 破掉的動畫播完再移除
+      k.after(220, () => b.el.remove())
       if (b.c === target) {
         k.add()
         if (++pops % G.switchEvery === 0) target = (target + 1 + Math.floor(Math.random() * 3)) % 4
@@ -191,6 +203,7 @@ export const balloonPop = kit({
         const c = Math.random() < 0.4 ? target : Math.floor(Math.random() * 4)
         const el = sprite(k.area, balloon(BALLOON_COLORS[c].color), 'hit')
         el.style.width = '14%'
+        el.classList.toggle('is-target', c === target)
         balloons.push({ el, x: 10 + Math.random() * 80, y: 112, c })
       }
       for (const b of [...balloons]) {

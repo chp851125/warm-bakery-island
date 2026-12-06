@@ -14,8 +14,8 @@ import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
-import { CLOUD_GROUND, CLOUDHILL_ART, SUGAR_ART, DRUM_ART, APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
+import { CLOUD_GROUND, CLOUDHILL_ART, SUGAR_ART, DRUM_ART, APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, CHERRY_ART, GRAPE_ART, JAM_ART, CASTLE_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { resetPanelState, setSellQty, dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -86,6 +86,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel(['applePick', 'applePour'], '搖樹摘熟蘋果，或把蘋果汁倒到剛剛好。') },
       { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel(['lemonSqueeze', 'lemonMath'], '用力擠檸檬汁，或幫攤位算帳。') },
       { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel(['peachPick', 'peachSeesaw'], '挑出最大的蜜桃，或讓蜜桃在蹺蹺板上不掉下去。') },
+      { id: 'grape', name: '葡萄園', art: GRAPE_ART, panel: gamePanel(['grapeWash', 'grapeStomp'], '把葡萄擦乾淨，或用腳丫踩出葡萄汁。') },
       { id: 'cherry', name: '櫻桃園', art: CHERRY_ART, panel: gamePanel(['sliceFruit', 'cherryShadow'], '切開掉下來的櫻桃，或玩影子配對。') },
     ],
   },
@@ -178,13 +179,19 @@ function sail(id: IslandId): void {
 }
 
 function openSpot(spot: Spot): void {
+  resetPanelState()
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars], [data-extra]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars], [data-extra], [data-qty]')
     if (!button) return
     if (button.dataset.filter) {
       setFilter(button.dataset.panel!, button.dataset.filter)
+      dialog.dispatchEvent(new Event('refresh'))
+      return
+    }
+    if (button.dataset.qty) {
+      setSellQty(button.dataset.qty, Number(button.dataset.delta))
       dialog.dispatchEvent(new Event('refresh'))
       return
     }

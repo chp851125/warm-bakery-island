@@ -248,6 +248,13 @@ export const CHERRY_ART = building(`
   <g fill="#5a3418" stroke="none"><circle cx="24" cy="62" r="3"/><circle cx="40" cy="62" r="3"/><circle cx="80" cy="58" r="3"/><circle cx="96" cy="58" r="3"/></g>
   <g fill="#fff3dc" stroke="none" opacity=".7"><circle cx="19" cy="70" r="4"/><circle cx="45" cy="70" r="4"/><circle cx="75" cy="66" r="4"/><circle cx="101" cy="66" r="4"/></g>`)
 
+export const GRAPE_ART = building(`
+  <path d="M12 90V36M108 90V36M6 36h108" fill="none" stroke-width="5"/>
+  <path d="M10 36q20-14 50-4q30-10 50 4" fill="none" stroke="#6fae52" stroke-width="6"/>
+  <g fill="#8a5fd1"><circle cx="30" cy="52" r="10"/><circle cx="46" cy="52" r="10"/><circle cx="38" cy="66" r="10"/><circle cx="38" cy="80" r="9"/>
+  <circle cx="74" cy="52" r="10"/><circle cx="90" cy="52" r="10"/><circle cx="82" cy="66" r="10"/><circle cx="82" cy="80" r="9"/></g>
+  <g fill="#c9b0f0" stroke="none"><circle cx="26" cy="48" r="3"/><circle cx="70" cy="48" r="3"/><circle cx="34" cy="62" r="3"/><circle cx="78" cy="62" r="3"/></g>`)
+
 export const JAM_ART = building(`
   <path d="M20 42h80v44q0 8-8 8H28q-8 0-8-8Z" fill="#fff3dc"/>
   <rect x="14" y="26" width="92" height="18" rx="8" fill="#e87d5a"/>

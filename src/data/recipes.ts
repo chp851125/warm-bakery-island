@@ -53,6 +53,11 @@ export type RecipeId =
   | 'blueberryCake'
   | 'berryParfait'
   | 'orchardCake'
+  | 'grapeBun'
+  | 'grapeScone'
+  | 'grapeTart'
+  | 'grapeCake'
+  | 'grapeJelly'
   | 'marshmallowCookie'
   | 'cloudBun'
   | 'sugarDonut'
@@ -116,6 +121,11 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   blueberryCake: { id: 'blueberryCake', name: '藍莓蛋糕', type: 'cake', unlockLevel: 9, materials: { flour: 3, egg: 2, blueberry: 3 }, price: 310, intro: '紫藍色的果醬夾心蛋糕。' },
   berryParfait: { id: 'berryParfait', name: '雙莓鮮奶油蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 2, milk: 2, strawberry: 2, blueberry: 2 }, price: 430, intro: '草莓與藍莓一起裝飾。' },
   orchardCake: { id: 'orchardCake', name: '果園豐收蛋糕', type: 'cake', unlockLevel: 15, materials: { flour: 3, egg: 2, cherry: 1, blueberry: 1, apple: 1, peach: 1 }, price: 640, intro: '把果園的收穫全放上去。' },
+  grapeBun: { id: 'grapeBun', name: '葡萄麵包', type: 'bread', unlockLevel: 9, materials: { dough: 2, grape: 2 }, price: 225, intro: '麵包裡藏著一顆顆多汁的葡萄。' },
+  grapeScone: { id: 'grapeScone', name: '葡萄司康', type: 'bread', unlockLevel: 9, materials: { flour: 2, butter: 1, grape: 1 }, price: 245, intro: '外酥內軟，葡萄甜甜的。' },
+  grapeTart: { id: 'grapeTart', name: '葡萄塔', type: 'cake', unlockLevel: 10, materials: { flour: 2, butter: 2, grape: 3 }, price: 345, intro: '塔上排滿紫色的葡萄。' },
+  grapeCake: { id: 'grapeCake', name: '葡萄鮮奶蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 2, egg: 2, milk: 1, grape: 3 }, price: 425, intro: '白白的鮮奶油上點綴著葡萄。' },
+  grapeJelly: { id: 'grapeJelly', name: '葡萄果凍杯', type: 'cake', unlockLevel: 13, materials: { milk: 2, honey: 1, grape: 3 }, price: 410, intro: 'Q 彈的葡萄果凍，閃閃發亮。' },
   marshmallowCookie: { id: 'marshmallowCookie', name: '棉花糖餅乾', type: 'bread', unlockLevel: 10, materials: { flour: 2, butter: 1, marshmallow: 2 }, price: 270, intro: '中間夾著軟綿綿的棉花糖。' },
   cloudBun: { id: 'cloudBun', name: '雲朵麵包', type: 'bread', unlockLevel: 10, materials: { dough: 2, milk: 1, marshmallow: 2 }, price: 255, intro: '白白胖胖，像飄在天上的雲。' },
   sugarDonut: { id: 'sugarDonut', name: '糖霜甜甜圈', type: 'bread', unlockLevel: 11, materials: { dough: 3, egg: 1, sugar: 2 }, price: 300, intro: '淋滿亮晶晶的糖霜。' },

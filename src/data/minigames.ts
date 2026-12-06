@@ -47,6 +47,8 @@ export type MiniGameId =
   | 'peachSeesaw'
   | 'cloudHop'
   | 'sugarClaw'
+  | 'grapeWash'
+  | 'grapeStomp'
 
 export interface MiniGame {
   id: MiniGameId
@@ -109,6 +111,8 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   cherryShadow: { id: 'cherryShadow', island: 'orchard', name: '櫻桃影子配對', unlockLevel: 9, cost: 30, material: 'cherry', baseAmount: 2, expFail: 8, expSuccess: 15 },
   cloudHop: { id: 'cloudHop', island: 'cloud', name: '雲朵跳跳', unlockLevel: 10, cost: 35, material: 'marshmallow', baseAmount: 2, expFail: 9, expSuccess: 16 },
   balloonPop: { id: 'balloonPop', island: 'cloud', name: '戳彩色氣球', unlockLevel: 10, cost: 35, material: 'marshmallow', baseAmount: 2, expFail: 9, expSuccess: 16 },
+  grapeWash: { id: 'grapeWash', island: 'orchard', name: '洗葡萄', unlockLevel: 9, cost: 30, material: 'grape', baseAmount: 2, expFail: 8, expSuccess: 15 },
+  grapeStomp: { id: 'grapeStomp', island: 'orchard', name: '踩葡萄', unlockLevel: 10, cost: 30, material: 'grape', baseAmount: 2, expFail: 8, expSuccess: 15 },
   sugarClaw: { id: 'sugarClaw', island: 'cloud', name: '糖果夾夾樂', unlockLevel: 11, cost: 35, material: 'sugar', baseAmount: 2, expFail: 10, expSuccess: 17 },
   sugarSlide: { id: 'sugarSlide', island: 'cloud', name: '糖塊滑滑樂', unlockLevel: 11, cost: 35, material: 'sugar', baseAmount: 3, expFail: 10, expSuccess: 18 },
   drumLane: { id: 'drumLane', island: 'cloud', name: '雲端打鼓', unlockLevel: 12, cost: 40, material: 'sugar', baseAmount: 2, expFail: 10, expSuccess: 18 },
@@ -476,5 +480,7 @@ export const KIT_PARAMS = {
   icingTrace: { timeMs: 25000, tolerance: 16 },
   peachSeesaw: { goal: 12, timeMs: 30000, power: 170, noiseMs: 1200, noise: 28 },
   cloudHop: { goal: 5, timeMs: 30000, reach: 16 },
+  grapeWash: { goal: 8, timeMs: 25000, scrubMs: 450, shown: 3 },
+  grapeStomp: { goal: 28, timeMs: 18000 },
   sugarClaw: { goal: 5, timeMs: 30000, dropMs: 700, tolerance: 8 },
 } as const
