@@ -25,6 +25,13 @@ export type RecipeId =
   | 'rainbowBun'
   | 'starCookie'
   | 'moonCake'
+  | 'appleBread'
+  | 'applePie'
+  | 'lemonCookie'
+  | 'lemonCake'
+  | 'peachTart'
+  | 'peachCream'
+  | 'fruitTart'
   | 'dreamCake'
 
 export interface Recipe {
@@ -63,4 +70,11 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   starCookie: { id: 'starCookie', name: '星星餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, stardust: 1 }, price: 260, intro: '撒滿星光粉，在嘴裡閃閃發亮。' },
   moonCake: { id: 'moonCake', name: '月光蛋糕', type: 'cake', unlockLevel: 10, materials: { flour: 3, egg: 2, moonlight: 2 }, price: 420, intro: '淡淡的藍白色，像月亮一樣安靜。' },
   dreamCake: { id: 'dreamCake', name: '夢幻三魔法蛋糕', type: 'cake', unlockLevel: 14, materials: { flour: 3, egg: 2, rainbow: 2, stardust: 2, moonlight: 1 }, price: 760, intro: '彩虹、星光與月光的夢幻合體。' },
+  appleBread: { id: 'appleBread', name: '蘋果麵包', type: 'bread', unlockLevel: 8, materials: { dough: 2, apple: 2 }, price: 200, intro: '包著肉桂蘋果丁的暖心麵包。' },
+  lemonCookie: { id: 'lemonCookie', name: '檸檬餅乾', type: 'bread', unlockLevel: 8, materials: { flour: 2, butter: 1, lemon: 1 }, price: 230, intro: '清爽酸香，一口接一口。' },
+  applePie: { id: 'applePie', name: '蘋果派', type: 'cake', unlockLevel: 9, materials: { flour: 2, butter: 1, apple: 3 }, price: 290, intro: '格子酥皮下滿滿的蘋果內餡。' },
+  peachTart: { id: 'peachTart', name: '蜜桃塔', type: 'cake', unlockLevel: 10, materials: { flour: 2, butter: 2, peach: 2 }, price: 330, intro: '酥脆塔皮托著粉嫩蜜桃。' },
+  lemonCake: { id: 'lemonCake', name: '檸檬蛋糕', type: 'cake', unlockLevel: 11, materials: { flour: 3, egg: 2, lemon: 2 }, price: 360, intro: '淋上檸檬糖霜，像小太陽。' },
+  peachCream: { id: 'peachCream', name: '蜜桃鮮奶油蛋糕', type: 'cake', unlockLevel: 12, materials: { flour: 3, egg: 2, milk: 2, peach: 3 }, price: 450, intro: '雲朵般的鮮奶油搭配多汁蜜桃。' },
+  fruitTart: { id: 'fruitTart', name: '繽紛水果塔', type: 'cake', unlockLevel: 14, materials: { flour: 2, butter: 2, apple: 1, lemon: 1, peach: 1 }, price: 520, intro: '三種水果排成一朵花。' },
 }

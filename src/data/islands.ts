@@ -1,6 +1,6 @@
 import { NPCS, type Npc } from './npcs'
 
-export type IslandId = 'home' | 'cocoa' | 'farm' | 'berry'
+export type IslandId = 'home' | 'cocoa' | 'farm' | 'berry' | 'orchard'
 
 export interface Island {
   id: IslandId
@@ -37,6 +37,14 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
       { ...NPCS.berry, from: [66, 24], to: [74, 32], lines: ['歡迎來到莓果島！', '紅透的草莓最甜了。', '翻牌的時候要記清楚喔。'] },
       { ...NPCS.chirp, from: [14, 66], to: [30, 74], lines: ['啾！草莓好香。', '擠花要記住順序喔。', '啾啾，我也想幫忙！'] },
       NPCS.ladybug,
+    ],
+  },
+  orchard: {
+    id: 'orchard', name: '繽紛果園島', unlockLevel: 8, intro: '愛心形的果園，可取得蘋果、檸檬、蜜桃。',
+    walkers: [
+      { ...NPCS.fox, from: [22, 52], to: [28, 60] },
+      { ...NPCS.hedgehog, from: [52, 66], to: [44, 72] },
+      { ...NPCS.tuan, from: [60, 52], to: [66, 60], lines: ['水果甜點，是我的新挑戰！', '蘋果派一定要試試。', '帶新鮮水果回去烤吧！'] },
     ],
   },
 }

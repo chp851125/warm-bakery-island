@@ -1,4 +1,7 @@
 import type { MiniGameId } from '../data/minigames'
+import { applePick } from './applePick'
+import { lemonSqueeze } from './lemonSqueeze'
+import { peachPick } from './peachPick'
 import { berryMemory } from './berryMemory'
 import { cakeStack } from './cakeStack'
 import { chocolateCatch } from './chocolateCatch'
@@ -37,4 +40,7 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   eggCount,
   berryOdd,
   butterChurn,
+  applePick,
+  lemonSqueeze,
+  peachPick,
 }

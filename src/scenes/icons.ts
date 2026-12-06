@@ -41,6 +41,19 @@ const HONEY = icon(`
   <rect x="12" y="9" width="40" height="13" rx="5" fill="#f7c873"/>
   <path d="M17 24q3 12 8 4q4-5 7-4" fill="none" stroke="#f7c873" stroke-width="5"/>${face(32, 42)}`)
 
+const APPLE = icon(`
+  <path d="M32 18q-4-8 2-11" fill="none"/><path d="M34 16q10-7 16 0q-9 6-16 0Z" fill="#6fae52"/>
+  <path d="M32 19c-9-6-26-3-26 17c0 14 11 24 19 24c3 0 5-1 7-1s4 1 7 1c8 0 19-10 19-24c0-20-17-23-26-17Z" fill="#e87d5a"/>${face(32, 39)}`)
+
+const LEMON = icon(`
+  <path d="M5 34q0-9 9-9q5-15 18-15t18 15q9 0 9 9t-9 9q-5 15-18 15T14 43q-9 0-9-9Z" fill="#ffe56a"/>
+  <path d="M44 14q8-8 15-3q-6 8-15 3Z" fill="#6fae52"/>${face(32, 35)}`)
+
+const PEACH = icon(`
+  <path d="M33 16q7-11 17-6q-5 10-17 6Z" fill="#6fae52"/>
+  <path d="M32 17c-12-7-26 4-24 20c3 13 14 21 24 21s21-8 24-21c2-16-12-27-24-20Z" fill="#f9b4a0"/>
+  <path d="M32 17q-6 18 0 41" fill="none" stroke-width="2" opacity=".5"/>${face(32, 40)}`)
+
 const BUTTER = icon(`
   <path d="M8 26l10-10h38v22L46 50H8Z" fill="#ffe27a"/>
   <path d="M8 26h38v24M46 26l10-10" fill="none"/>${face(27, 38)}`)
@@ -64,6 +77,9 @@ export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   milk: MILK,
   honey: HONEY,
   butter: BUTTER,
+  apple: APPLE,
+  lemon: LEMON,
+  peach: PEACH,
   rainbow: RAINBOW,
   stardust: STARDUST,
   moonlight: MOONLIGHT,
@@ -135,6 +151,17 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <path d="M14 22h36l-4 34H18Z" fill="#c98f56"/>
     <ellipse cx="32" cy="22" rx="18" ry="6" fill="#ffe27a"/>
     <path d="M32 18L44 4" fill="none" stroke-width="5"/>${face(32, 41)}`),
+  applePick: icon(`
+    <path d="M6 20q0-14 26-14t26 14q0 12-12 12H18Q6 32 6 20Z" fill="#8fcf7e"/>
+    <path d="M30 32v12M34 32v12" fill="none"/>
+    <path d="M32 46c-6-4-16-2-16 8c0 6 6 8 10 8h12c4 0 10-2 10-8c0-10-10-12-16-8Z" fill="#e87d5a"/>${face(32, 54)}`),
+  lemonSqueeze: icon(`
+    <path d="M12 30h40l-4 28H16Z" fill="#fff"/><path d="M14 40h36l-2 18H16Z" fill="#ffe56a"/>
+    <path d="M6 14q0-8 8-8q4-6 14-2t12 10q-6 12-18 12q-16-1-16-12Z" fill="#ffe56a"/>${face(34, 44)}`),
+  peachPick: icon(`
+    <circle cx="16" cy="44" r="11" fill="#f9b4a0"/><circle cx="46" cy="46" r="8" fill="#fbd0c4"/>
+    <path d="M30 8q8-6 14 0q-6 8-14 0Z" fill="#6fae52"/>
+    <path d="M30 14c-10-5-20 5-18 17c2 10 10 15 18 15s16-5 18-15c2-12-8-22-18-17Z" fill="#f9b4a0"/>${face(30, 30)}`),
   berryOdd: icon(`
     <path d="M17 58C8 54 2 45 3 36q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#e87d5a"/>
     <path d="M47 58c-9-4-15-13-14-22q1-8 14-7q13-1 14 7c1 9-5 18-14 22Z" fill="#f4b39c"/>
@@ -210,6 +237,13 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
   butterCookie: icon(`<circle cx="32" cy="33" r="25" fill="#f7c873"/><g fill="#c98f56" stroke="none"><circle cx="18" cy="22" r="3"/><circle cx="46" cy="24" r="3"/><circle cx="32" cy="55" r="3"/></g>${face(32, 34)}`),
   butterRoll: icon(`<path d="M6 40c0-14 11-24 26-24s26 10 26 24q0 12-26 12T6 40Z" fill="#f0a95b"/><path d="M22 34q10-10 20 0q-6 8-14 3" fill="none" stroke="#ffe27a" stroke-width="5"/>${face(32, 42)}`),
   butterToast: icon(`<path d="M11 30q-9-17 8-19q6-7 13 0q7-7 13 0q17 2 8 19v25H11Z" fill="#f0a95b"/><rect x="19" y="24" width="26" height="12" rx="3" fill="#ffe27a"/>${face(32, 45)}`),
+  appleBread: icon(`<path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/><circle cx="44" cy="26" r="7" fill="#e87d5a"/>${face(30, 39)}`),
+  lemonCookie: icon(`<circle cx="32" cy="33" r="25" fill="#ffe56a"/><path d="M32 8v50M7 33h50" fill="none" stroke="#fff3dc" stroke-width="2" opacity=".7"/>${face(32, 34)}`),
+  applePie: icon(`<path d="M4 38q0-18 28-18t28 18q0 18-28 18T4 38Z" fill="#f0a95b"/><path d="M14 30l36 16M26 24l28 14M10 40l30 14M42 24l-26 26" fill="none" stroke="#fff3dc" stroke-width="3"/>${face(32, 42)}`),
+  peachTart: icon(`<path d="M6 34h52l-6 20H12Z" fill="#d9a066"/><ellipse cx="32" cy="34" rx="26" ry="9" fill="#fff3dc"/><circle cx="32" cy="26" r="13" fill="#f9b4a0"/>${face(32, 27)}`),
+  lemonCake: icon(`<rect x="7" y="24" width="50" height="32" rx="9" fill="#fff3dc"/><path d="M7 34q0-10 10-10h30q10 0 10 10q-5 8-10 0q-5 8-10 0q-5 8-10 0q-5 8-10 0Z" fill="#ffe56a"/>${face(32, 46)}`),
+  peachCream: icon(`<rect x="8" y="30" width="48" height="26" rx="8" fill="#fff"/><path d="M8 44h48" fill="none" stroke="#f9b4a0" stroke-width="5"/><circle cx="32" cy="22" r="11" fill="#f9b4a0"/>${face(32, 49)}`),
+  fruitTart: icon(`<path d="M6 36h52l-6 20H12Z" fill="#d9a066"/><ellipse cx="32" cy="36" rx="26" ry="9" fill="#fff3dc"/><circle cx="20" cy="28" r="9" fill="#e87d5a"/><circle cx="44" cy="28" r="9" fill="#ffe56a"/><circle cx="32" cy="22" r="9" fill="#f9b4a0"/>${face(32, 48)}`),
   butterCake: icon(`<rect x="7" y="22" width="50" height="32" rx="9" fill="#ffe27a"/><path d="M7 32q0-10 10-10h30q10 0 10 10Z" fill="#f0a95b"/>${face(32, 43)}`),
   honeyCroissant: icon(`<path d="M4 48q0-14 13-17l6 19q-9 7-19-2ZM60 48q0-14-13-17l-6 19q9 7 19-2Z" fill="#f0a95b"/><path d="M14 34q4-18 18-18t18 18l-7 19q-11 5-22 0Z" fill="#ffdd55"/>${face(32, 37)}`),
   rainbowBun: icon(`<path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/><path d="M11 32q4-15 21-15t21 15q-21 7-42 0Z" fill="#e87d5a"/><path d="M13 38q4-11 19-11t19 11q-19 6-38 0Z" fill="#f7c873"/><path d="M16 44q3-8 16-8t16 8q-16 5-32 0Z" fill="#bfe3a8"/>${face(32, 46)}`),

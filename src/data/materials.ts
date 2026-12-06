@@ -1,4 +1,4 @@
-export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry' | 'milk' | 'honey' | 'butter' | 'rainbow' | 'stardust' | 'moonlight'
+export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry' | 'milk' | 'honey' | 'butter' | 'apple' | 'lemon' | 'peach' | 'rainbow' | 'stardust' | 'moonlight'
 
 export interface Material {
   id: MaterialId
@@ -15,6 +15,9 @@ export const MATERIALS: Readonly<Record<MaterialId, Material>> = {
   milk: { id: 'milk', name: '牛奶' },
   honey: { id: 'honey', name: '蜂蜜' },
   butter: { id: 'butter', name: '奶油' },
+  apple: { id: 'apple', name: '蘋果' },
+  lemon: { id: 'lemon', name: '檸檬' },
+  peach: { id: 'peach', name: '蜜桃' },
   rainbow: { id: 'rainbow', name: '彩虹碎片', magic: true },
   stardust: { id: 'stardust', name: '星光粉', magic: true },
   moonlight: { id: 'moonlight', name: '月光露', magic: true },

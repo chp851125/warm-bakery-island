@@ -19,6 +19,9 @@ export type MiniGameId =
   | 'eggCount'
   | 'berryOdd'
   | 'butterChurn'
+  | 'applePick'
+  | 'lemonSqueeze'
+  | 'peachPick'
 
 export interface MiniGame {
   id: MiniGameId
@@ -52,6 +55,9 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   riverDodge: { id: 'riverDodge', island: 'cocoa', name: '巧克力河閃石頭', unlockLevel: 5, cost: 30, material: 'chocolate', baseAmount: 4, expFail: 7, expSuccess: 14, hard: true },
   eggCount: { id: 'eggCount', island: 'farm', name: '數數小雞蛋', unlockLevel: 5, cost: 20, material: 'egg', baseAmount: 2, expFail: 5, expSuccess: 9 },
   butterChurn: { id: 'butterChurn', island: 'farm', name: '攪奶油', unlockLevel: 7, cost: 20, material: 'butter', baseAmount: 2, expFail: 6, expSuccess: 11 },
+  applePick: { id: 'applePick', island: 'orchard', name: '搖樹摘蘋果', unlockLevel: 8, cost: 30, material: 'apple', baseAmount: 2, expFail: 8, expSuccess: 14 },
+  lemonSqueeze: { id: 'lemonSqueeze', island: 'orchard', name: '擠檸檬汁', unlockLevel: 8, cost: 30, material: 'lemon', baseAmount: 2, expFail: 8, expSuccess: 14 },
+  peachPick: { id: 'peachPick', island: 'orchard', name: '蜜桃挑大小', unlockLevel: 8, cost: 30, material: 'peach', baseAmount: 2, expFail: 8, expSuccess: 14 },
   berryOdd: { id: 'berryOdd', island: 'berry', name: '找不同草莓', unlockLevel: 6, cost: 25, material: 'strawberry', baseAmount: 3, expFail: 6, expSuccess: 11 },
 }
 
@@ -259,4 +265,33 @@ export const CHURN_PARAMS = {
   gainPerTap: 6, // 每次點擊增加的進度（%）
   decayPerSec: 22, // 每秒回落（%）
   goalFills: 3, // 衝滿幾次算成功
+} as const
+
+// 搖樹摘蘋果：紅蘋果要點掉，綠蘋果還沒熟不能點
+export const APPLE_PICK_PARAMS = {
+  columns: 3,
+  rows: 3,
+  appears: 22, // 總共冒出幾顆
+  goalCount: 12, // 摘到幾顆紅蘋果算成功
+  intervalMs: 650,
+  showMs: 1000,
+  greenChance: 0.25,
+} as const
+
+// 擠檸檬汁：狂點按鈕灌滿汁量，汁會一直流失
+export const LEMON_PARAMS = {
+  durationMs: 12000,
+  goalCups: 3,
+  gainPerPress: 8, // 每次點擊增加的汁量（%）
+  drainPerSec: 12, // 每秒流失的汁量（%）
+} as const
+
+// 蜜桃挑大小：三顆蜜桃點最大的，差距越來越小
+export const PEACH_PARAMS = {
+  rounds: 10,
+  goalCount: 7,
+  roundMs: 2600,
+  baseSize: 56, // 最小桃子的大小（%）
+  startGap: 22, // 起始大小差
+  minGap: 7,
 } as const

@@ -1693,3 +1693,59 @@ textarea {
 .item small {
   font-size: 14px;
 }
+
+/* 繽紛果園島 */
+.spot-apple {
+  left: 14%;
+  top: 22%;
+  width: 34%;
+}
+
+.spot-lemon {
+  right: 14%;
+  top: 22%;
+  width: 34%;
+}
+
+.spot-peach {
+  left: 33%;
+  top: 46%;
+  width: 34%;
+}
+
+.peach-cell {
+  height: min(112px, 18vh);
+}
+
+.lemon-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff3dc;
+}
+
+.lemon-btn {
+  width: min(150px, 30vh);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.lemon-btn:active svg {
+  transform: scale(0.92);
+}
+
+.lemon-btn svg {
+  width: 100%;
+  transition: transform 0.08s;
+}
+
+.lemon-juice {
+  width: 70%;
+  height: 22px;
+  accent-color: #f7c873;
+}
