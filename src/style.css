@@ -234,13 +234,15 @@ textarea {
   top: 45%;
 }
 
-.spot-field {
+.spot-field,
+.spot-cocoa {
   left: 14%;
   top: 27%;
   width: 38%;
 }
 
-.spot-cocoa {
+.spot-piping,
+.spot-choco {
   right: 13%;
   top: 51%;
   width: 38%;
@@ -1393,10 +1395,16 @@ textarea {
   }
 }
 
-.dev-open {
+.guide-open {
   position: fixed;
   left: 12px;
   bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.dev-open {
+  position: fixed;
+  left: 12px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 52px);
   background: #bfe3a8;
 }
 
