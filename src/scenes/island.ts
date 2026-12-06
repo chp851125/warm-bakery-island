@@ -1,3 +1,5 @@
+import { canClaimDaily, claimDaily, dateKey, spinWheel } from '../core/extras'
+import { playChime } from '../ui/sound'
 import { buyDecoration, buyPack, buyPerk, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
 import { DECORATIONS, type DecorationId } from '../data/decorations'
@@ -15,7 +17,7 @@ import { CODEX_ART, DECOR_ART, GEM_ART, ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, ST
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
 import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
+import { dailyPanel, masteryPanel, wheelPanel, starsPanel, codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -35,6 +37,9 @@ const DOCK_SPOT: Spot = { id: 'dock', name: '碼頭', art: '', panel: dockPanel 
 // 畫面下方的工具列，不佔島上空間
 const TOOLS: readonly (Spot & { label: string })[] = [
   { id: 'guide', label: '找材料', name: '材料去哪找', art: '', panel: guidePanel },
+  { id: 'daily', label: '每日獎勵', name: '每日登入獎勵', art: '', panel: dailyPanel },
+  { id: 'wheel', label: '幸運轉盤', name: '幸運轉盤', art: '', panel: wheelPanel },
+  { id: 'mastery', label: '熟練度', name: '麵包熟練度總覽', art: '', panel: masteryPanel },
 ]
 
 const SCENES: Readonly<Record<IslandId, Scene>> = {
@@ -125,6 +130,24 @@ function handleBuy(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
   if (next) applyInPanel(dialog, button, 'data-buy', next, `${DECORATIONS[id].name}擺到暖暖烘焙島上了！`)
 }
 
+function handleExtra(dialog: HTMLDialogElement, kind: string): void {
+  const status = dialog.querySelector('[data-id="status"]')!
+  const before = getState()
+  if (kind === 'daily') {
+    const next = claimDaily(before, dateKey())
+    if (!next) return
+    setState(() => next)
+    playChime()
+    status.textContent = '領取成功！今天的獎勵已放進背包。'
+    return
+  }
+  const result = spinWheel(before, dateKey())
+  if (!result) return
+  setState(() => result.state)
+  playChime()
+  status.textContent = `轉到了：${result.label}！`
+}
+
 function handleGem(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
   const { pack, perk } = button.dataset
   if (pack) {
@@ -154,13 +177,14 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter], [data-stars], [data-extra]')
     if (!button) return
     if (button.dataset.filter) {
       setFilter(button.dataset.panel!, button.dataset.filter)
       dialog.dispatchEvent(new Event('refresh'))
       return
     }
+    if (button.dataset.extra) return handleExtra(dialog, button.dataset.extra)
     if (button.dataset.stars) {
       openModal('熟練度星級', starsPanel(button.dataset.stars as RecipeId))
       return
@@ -221,6 +245,7 @@ export function mountIsland(container: HTMLElement): void {
     toolbar.append(button)
   }
   screen.append(toolbar)
+  if (canClaimDaily(getState(), dateKey())) openSpot(TOOLS.find((x) => x.id === 'daily')!)
   let current = getState().island
   renderIsland(screen, current)
   renderDecorations(screen, getState())
