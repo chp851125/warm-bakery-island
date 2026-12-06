@@ -12,7 +12,7 @@ import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
-import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
 import { codexPanel, decorPanel, dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
@@ -53,6 +53,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     spots: [
       { id: 'cocoa', name: '可可樹屋', art: COCOA_ART, panel: gamePanel('cocoaCrack', '把樹上摘下的可可果敲開。') },
       { id: 'choco', name: '巧克力瀑布', art: CHOCO_ART, panel: gamePanel('chocolateCatch', '接住瀑布濺出的巧克力球。') },
+      { id: 'hive', name: '蜜蜂花圃', art: HIVE_ART, panel: gamePanel('honeyFlower', '跟著小蜜蜂依序採花蜜。') },
     ],
   },
   farm: {
@@ -61,6 +62,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'mill', name: '風車蛋糕坊', art: MILL_ART, panel: gamePanel('cakeStack', '用農場雞蛋做蛋糕，疊得高高的。') },
       { id: 'coop', name: '咕咕雞舍', art: COOP_ART, panel: gamePanel('eggDrop', '母雞下蛋了，把蛋黃接好。') },
       { id: 'barn', name: '挑蛋穀倉', art: BARN_ART, panel: gamePanel('eggSort', '依顏色把雞蛋放進籃子。') },
+      { id: 'milk', name: '牛奶小站', art: MILK_ART, panel: gamePanel('milkMix', '把剛擠的牛奶裝進桶子。') },
     ],
   },
   berry: {

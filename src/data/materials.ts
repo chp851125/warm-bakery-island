@@ -1,4 +1,4 @@
-export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry'
+export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry' | 'milk' | 'honey'
 
 export interface Material {
   id: MaterialId
@@ -11,4 +11,6 @@ export const MATERIALS: Readonly<Record<MaterialId, Material>> = {
   chocolate: { id: 'chocolate', name: '巧克力' },
   egg: { id: 'egg', name: '雞蛋' },
   strawberry: { id: 'strawberry', name: '草莓' },
+  milk: { id: 'milk', name: '牛奶' },
+  honey: { id: 'honey', name: '蜂蜜' },
 }

@@ -11,6 +11,12 @@ export type RecipeId =
   | 'strawberryBread'
   | 'brownie'
   | 'strawberryCake'
+  | 'milkToast'
+  | 'pudding'
+  | 'honeyBread'
+  | 'honeyCake'
+  | 'berryMilkCake'
+  | 'festivalCake'
 
 export interface Recipe {
   id: RecipeId
@@ -33,4 +39,10 @@ export const RECIPES: Readonly<Record<RecipeId, Recipe>> = {
   strawberryBread: { id: 'strawberryBread', name: '草莓麵包', type: 'bread', unlockLevel: 5, materials: { dough: 2, strawberry: 2 }, price: 115, intro: '抹上粉紅草莓醬的甜麵包。' },
   brownie: { id: 'brownie', name: '布朗尼', type: 'cake', unlockLevel: 6, materials: { flour: 2, chocolate: 3 }, price: 170, intro: '紮實濃郁，一小塊就很滿足。' },
   strawberryCake: { id: 'strawberryCake', name: '草莓蛋糕', type: 'cake', unlockLevel: 7, materials: { flour: 2, egg: 2, strawberry: 3 }, price: 230, intro: '節日必備的豪華蛋糕。' },
+  milkToast: { id: 'milkToast', name: '牛奶吐司', type: 'bread', unlockLevel: 4, materials: { dough: 2, milk: 1 }, price: 85, intro: '奶香柔軟，撕開來會牽絲。' },
+  pudding: { id: 'pudding', name: '焦糖布丁', type: 'cake', unlockLevel: 6, materials: { egg: 2, milk: 2 }, price: 160, intro: '湯匙一碰就ㄉㄨㄞㄉㄨㄞ。' },
+  honeyBread: { id: 'honeyBread', name: '蜂蜜麵包', type: 'bread', unlockLevel: 8, materials: { dough: 3, honey: 2 }, price: 210, intro: '刷上亮晶晶的蜂蜜。' },
+  honeyCake: { id: 'honeyCake', name: '蜂蜜蛋糕', type: 'cake', unlockLevel: 9, materials: { flour: 3, egg: 2, honey: 2 }, price: 280, intro: '金黃綿密，甜得剛剛好。' },
+  berryMilkCake: { id: 'berryMilkCake', name: '草莓鮮奶油蛋糕', type: 'cake', unlockLevel: 11, materials: { flour: 3, egg: 2, milk: 2, strawberry: 3 }, price: 380, intro: '雪白奶油配上紅草莓。' },
+  festivalCake: { id: 'festivalCake', name: '島嶼慶典蛋糕', type: 'cake', unlockLevel: 13, materials: { flour: 4, egg: 3, chocolate: 3, milk: 2, honey: 3 }, price: 560, intro: '集合各島風味的夢幻大蛋糕。' },
 }

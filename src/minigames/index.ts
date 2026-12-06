@@ -6,7 +6,9 @@ import { cocoaCrack } from './cocoaCrack'
 import { eggDrop } from './eggDrop'
 import { eggSort } from './eggSort'
 import { flourBag } from './flourBag'
+import { honeyFlower } from './honeyFlower'
 import { kneading } from './kneading'
+import { milkMix } from './milkMix'
 import { pipingMemory } from './pipingMemory'
 import { sifting } from './sifting'
 import type { MiniGameModule } from './types'
@@ -23,4 +25,6 @@ export const MINIGAME_MODULES: Partial<Record<MiniGameId, MiniGameModule>> = {
   berryMemory,
   cakeStack,
   pipingMemory,
+  milkMix,
+  honeyFlower,
 }

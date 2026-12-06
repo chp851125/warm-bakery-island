@@ -32,12 +32,23 @@ const STRAWBERRY = icon(`
   <g fill="#fff3dc" stroke="none"><circle cx="18" cy="28" r="2"/><circle cx="46" cy="28" r="2"/><circle cx="32" cy="49" r="2"/></g>
   ${face(32, 33)}`)
 
+const MILK = icon(`
+  <path d="M22 18v-8h20v8l8 12v26q0 4-4 4H18q-4 0-4-4V30Z" fill="#fff"/>
+  <rect x="20" y="5" width="24" height="9" rx="4" fill="#9fd0e4"/>${face(32, 40)}`)
+
+const HONEY = icon(`
+  <path d="M14 22h36q8 8 6 22q-2 15-24 15T8 44q-2-14 6-22Z" fill="#f0a95b"/>
+  <rect x="12" y="9" width="40" height="13" rx="5" fill="#f7c873"/>
+  <path d="M17 24q3 12 8 4q4-5 7-4" fill="none" stroke="#f7c873" stroke-width="5"/>${face(32, 42)}`)
+
 export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   dough: DOUGH,
   flour: FLOUR,
   chocolate: CHOCOLATE,
   egg: EGG,
   strawberry: STRAWBERRY,
+  milk: MILK,
+  honey: HONEY,
 }
 
 export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
@@ -84,6 +95,13 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
     <path d="M12 56q-9-13 9-16q-8-12 8-14q-3-9 6-15q-1 8 6 12q10 6 2 17q18 3 10 16Z" fill="#f6a5c0"/>
     <path d="M5 7l15 3-8 14Z" fill="#bfe3a8"/>
     <circle cx="52" cy="16" r="6" fill="#f0a95b"/>${face(32, 44)}`),
+  milkMix: icon(`
+    <path d="M10 24h44l-5 34H15Z" fill="#9fd0e4"/>
+    <path d="M12 24q20-26 40 0" fill="none"/>
+    <path d="M13 29q10 8 19 0t19 0" fill="none" stroke="#fff" stroke-width="5"/>${face(32, 43)}`),
+  honeyFlower: icon(`
+    <g fill="#f6a5c0"><circle cx="32" cy="15" r="11"/><circle cx="49" cy="28" r="11"/><circle cx="43" cy="49" r="11"/><circle cx="21" cy="49" r="11"/><circle cx="15" cy="28" r="11"/></g>
+    <circle cx="32" cy="33" r="18" fill="#f7c873"/>${face(32, 31)}`),
 }
 
 export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
@@ -126,4 +144,29 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
     <path d="M9 33q0-12 12-12h22q12 0 12 12q-6 7-11 0q-6 7-12 0q-6 7-12 0q-5 7-11 0Z" fill="#fff"/>
     <g fill="#e87d5a"><path d="M20 23q-8-5-6-10 6-4 12 0 2 5-6 10ZM44 23q-8-5-6-10 6-4 12 0 2 5-6 10ZM32 20q-8-6-6-11 6-4 12 0 2 5-6 11Z"/></g>
     ${face(32, 43)}`),
+  milkToast: icon(`
+    <path d="M11 30q-9-17 8-19q6-7 13 0q7-7 13 0q17 2 8 19v25H11Z" fill="#f0a95b"/>
+    <path d="M18 29q-3-9 6-9q8-5 16 0q9 0 6 9v19H18Z" fill="#fff3dc"/>${face(32, 33)}`),
+  pudding: icon(`
+    <path d="M17 20h30l9 32H8Z" fill="#f7c873"/>
+    <path d="M17 20h30l3 11q-4 6-8 0q-5 9-10 1q-5 7-10 0q-4 5-8-1Z" fill="#a8704a"/>
+    <path d="M5 55h54" fill="none" stroke-width="5"/>${face(32, 41)}`),
+  honeyBread: icon(`
+    <path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/>
+    <path d="M14 26q8-11 18-11t18 11q-6 8-11 1q-5 8-11 1q-7 7-14-2Z" fill="#ffdd55"/>
+    <path d="M22 17l20 8M30 15l16 7" fill="none" stroke-width="2"/>${face(32, 40)}`),
+  honeyCake: icon(`
+    <rect x="9" y="19" width="46" height="36" rx="8" fill="#f7c873"/>
+    <path d="M9 30v-3q0-8 8-8h30q8 0 8 8v3Z" fill="#a8704a"/>
+    <path d="M45 10l9-6" fill="none" stroke-width="5"/><ellipse cx="40" cy="14" rx="8" ry="6" fill="#ffdd55"/>${face(32, 40)}`),
+  berryMilkCake: icon(`
+    <rect x="9" y="25" width="46" height="30" rx="8" fill="#fff"/>
+    <path d="M9 47h46" fill="none" stroke="#f6a5c0" stroke-width="5"/>
+    <path d="M32 25q-13-7-9-16q9-5 18 0q4 9-9 16Z" fill="#e87d5a"/>
+    <path d="M26 8q6-6 12 0q-6 4-12 0Z" fill="#6fae52"/>${face(32, 36)}`),
+  festivalCake: icon(`
+    <rect x="19" y="18" width="26" height="17" rx="6" fill="#f6a5c0"/>
+    <rect x="8" y="32" width="48" height="26" rx="8" fill="#fff3dc"/>
+    <path d="M32 18V9" fill="none"/><path d="M32 3q6 6 0 8q-6-2 0-8Z" fill="#f0a95b"/>
+    <g stroke-width="2"><circle cx="16" cy="32" r="4" fill="#7a4a2b"/><circle cx="48" cy="32" r="4" fill="#ffdd55"/></g>${face(32, 43)}`),
 }
