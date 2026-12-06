@@ -29,6 +29,14 @@ const ART: Readonly<Record<DecorationId, string>> = {
     <path d="M-6-8v-14h12v14Z" fill="#fff3dc"/>
     <path d="M-26-11h52q-4 14-26 14t-26-14Z" fill="#fff3dc"/>
     <ellipse cy="-11" rx="26" ry="6" fill="#cfeaf2"/>`,
+  rainbowArch: `
+    <path d="M-26 2v-20a26 26 0 0 1 52 0v20h-10v-20a16 16 0 0 0-32 0v20Z" fill="#e87d5a"/>
+    <path d="M-16 2v-20a16 16 0 0 1 32 0v20h-6v-20a10 10 0 0 0-20 0v20Z" fill="#f7c873"/>
+    <path d="M-10 2v-20a10 10 0 0 1 20 0v20h-4v-20a6 6 0 0 0-12 0v20Z" fill="#bfe3a8" stroke-width="2"/>`,
+  starLantern: `
+    <path d="M0 2v-30" fill="none" stroke-width="5"/>
+    <circle cy="-42" r="17" fill="#ffdd55" opacity=".3" stroke="none"/>
+    <path d="M0-56l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2Z" fill="#ffdd55"/>`,
 }
 
 export function decorationLayer(owned: readonly DecorationId[]): string {

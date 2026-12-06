@@ -1,7 +1,8 @@
 import { DECORATIONS, type DecorationId } from '../data/decorations'
+import { MAGIC_OVEN_EXTRA, MATERIAL_PACKS, PERKS, SWEET_SIGN_BONUS, type PerkId } from '../data/gemShop'
 import { ISLANDS, type IslandId } from '../data/islands'
 import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
-import type { MaterialId } from '../data/materials'
+import { MATERIALS, type MaterialId } from '../data/materials'
 import { MASTERY } from '../data/mastery'
 import { NPCS, type NpcId } from '../data/npcs'
 import { ORDER_PARAMS, type Order } from '../data/orders'
@@ -47,9 +48,22 @@ export function travel(s: GameState, id: IslandId): GameState | null {
 
 // 買裝飾：未解鎖、金幣不足或已擁有時回傳 null
 export function buyDecoration(s: GameState, id: DecorationId): GameState | null {
-  const { unlockLevel, price } = DECORATIONS[id]
-  if (s.decorations.includes(id) || s.level < unlockLevel || s.coins < price) return null
-  return addCoins({ ...s, decorations: [...s.decorations, id] }, -price)
+  const { unlockLevel, price, gems = 0 } = DECORATIONS[id]
+  if (s.decorations.includes(id) || s.level < unlockLevel || s.coins < price || s.gems < gems) return null
+  return addCoins({ ...s, gems: s.gems - gems, decorations: [...s.decorations, id] }, -price)
+}
+
+// 粉鑽買魔法材料禮包：粉鑽不足回傳 null
+export function buyPack(s: GameState, material: MaterialId): GameState | null {
+  const pack = MATERIAL_PACKS.find((p) => p.material === material)
+  if (!pack || s.gems < pack.gems) return null
+  return addMaterial({ ...s, gems: s.gems - pack.gems }, material, pack.amount)
+}
+
+// 粉鑽買永久加成：已擁有或粉鑽不足回傳 null
+export function buyPerk(s: GameState, id: PerkId): GameState | null {
+  if (s.perks.includes(id) || s.gems < PERKS[id].gems) return null
+  return { ...s, gems: s.gems - PERKS[id].gems, perks: [...s.perks, id] }
 }
 
 export function startMiniGame(s: GameState, id: MiniGameId): GameState | null {
@@ -85,7 +99,7 @@ export function startBaking(s: GameState, recipeId: RecipeId): GameState | null 
 // 出爐：發放成品與經驗，失敗仍有基本產量
 export function finishBaking(s: GameState, recipeId: RecipeId, success: boolean): GameState {
   const { baseYield, expSuccess, expFail } = BAKING_PARAMS
-  const amount = success ? Math.floor(baseYield * SUCCESS_MULTIPLIER) : baseYield
+  const amount = (success ? Math.floor(baseYield * SUCCESS_MULTIPLIER) : baseYield) + (s.perks.includes('magicOven') ? MAGIC_OVEN_EXTRA : 0)
   const baked = {
     ...s,
     products: { ...s.products, [recipeId]: s.products[recipeId] + amount },
@@ -105,7 +119,8 @@ export function priceAtStars(id: RecipeId, stars: number): number {
 }
 
 export function unitPrice(s: GameState, id: RecipeId): number {
-  return priceAtStars(id, masteryStars(s, id))
+  const base = priceAtStars(id, masteryStars(s, id))
+  return s.perks.includes('sweetSign') ? Math.round(base * (1 + SWEET_SIGN_BONUS)) : base
 }
 
 // 距離下一顆星還差幾次烘焙；已滿星回傳 null
@@ -135,12 +150,15 @@ function pick<T>(list: readonly T[], random: () => number): T {
   return list[Math.floor(random() * list.length)]
 }
 
+// 魔法麵包的材料只能用粉鑽買，不列入訂單
+const isMagicRecipe = (id: RecipeId) => (Object.keys(RECIPES[id].materials) as MaterialId[]).some((m) => MATERIALS[m].magic)
+
 // 只點已解鎖的麵包，同一時間每位客人只貼一張
 function makeOrder(s: GameState, others: readonly Order[], random: () => number): Order {
   const npcs = (Object.keys(NPCS) as NpcId[]).filter((id) => others.every((o) => o.npc !== id))
   return {
     npc: pick(npcs, random),
-    recipe: pick(RECIPE_IDS.filter((id) => isRecipeUnlocked(s, id)), random),
+    recipe: pick(RECIPE_IDS.filter((id) => isRecipeUnlocked(s, id) && !isMagicRecipe(id)), random),
     count: 1 + Math.floor(random() * ORDER_PARAMS.maxCount),
   }
 }

@@ -1,8 +1,9 @@
-export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry' | 'milk' | 'honey' | 'butter'
+export type MaterialId = 'dough' | 'flour' | 'chocolate' | 'egg' | 'strawberry' | 'milk' | 'honey' | 'butter' | 'rainbow' | 'stardust' | 'moonlight'
 
 export interface Material {
   id: MaterialId
   name: string
+  magic?: boolean // 魔法材料：只能在粉鑽商店購買
 }
 
 export const MATERIALS: Readonly<Record<MaterialId, Material>> = {
@@ -14,4 +15,7 @@ export const MATERIALS: Readonly<Record<MaterialId, Material>> = {
   milk: { id: 'milk', name: '牛奶' },
   honey: { id: 'honey', name: '蜂蜜' },
   butter: { id: 'butter', name: '奶油' },
+  rainbow: { id: 'rainbow', name: '彩虹碎片', magic: true },
+  stardust: { id: 'stardust', name: '星光粉', magic: true },
+  moonlight: { id: 'moonlight', name: '月光露', magic: true },
 }

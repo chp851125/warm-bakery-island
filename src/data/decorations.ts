@@ -1,10 +1,11 @@
-export type DecorationId = 'flowerbed' | 'mailbox' | 'lamp' | 'bench' | 'balloons' | 'fountain'
+export type DecorationId = 'flowerbed' | 'mailbox' | 'lamp' | 'bench' | 'balloons' | 'fountain' | 'rainbowArch' | 'starLantern'
 
 export interface Decoration {
   id: DecorationId
   name: string
   unlockLevel: number
   price: number // 金幣
+  gems?: number // 粉鑽價（有值就只在粉鑽商店販售）
   intro: string
   at: readonly [number, number] // 主島上的擺放位置（360×480 座標，底部中央）
 }
@@ -16,4 +17,6 @@ export const DECORATIONS: Readonly<Record<DecorationId, Decoration>> = {
   bench: { id: 'bench', name: '休息長椅', unlockLevel: 3, price: 300, intro: '坐下來吃個麵包吧。', at: [262, 352] },
   balloons: { id: 'balloons', name: '慶祝氣球', unlockLevel: 4, price: 450, intro: '飄在山頭的彩色氣球。', at: [232, 92] },
   fountain: { id: 'fountain', name: '許願噴水池', unlockLevel: 5, price: 800, intro: '噗嚕噗嚕冒著水花。', at: [180, 292] },
+  rainbowArch: { id: 'rainbowArch', name: '彩虹拱門', unlockLevel: 5, price: 0, gems: 3, intro: '走過去會有好運氣。', at: [300, 250] },
+  starLantern: { id: 'starLantern', name: '星光燈籠', unlockLevel: 8, price: 0, gems: 4, intro: '夜裡會悄悄亮起來。', at: [60, 250] },
 }

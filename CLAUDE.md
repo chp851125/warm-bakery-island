@@ -95,7 +95,7 @@
 - `src/core/state.ts`：store API 為 `getState` / `setState` / `replaceState` / `subscribe`
 - `src/core/save.ts`：`loadGame` / `saveGame` / `clearSave` / `exportCode` / `importCode`
 - `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `claimLevelRewards` / `unlockedBetween` / `isRecipeUnlocked` / `canCraft` / `startBaking` / `finishBaking` / `sell` / `sellAll` / `stockValue` / `fillOrders` / `orderReward` / `deliverOrder` / `buyDecoration`
-- `src/data/`：`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`orders.ts` 訂單參數、`decorations.ts` 島嶼裝飾（圖在 `scenes/decorationArt.ts`）、`islands.ts` 島嶼（解鎖等級與島上角色）；小遊戲以 `island` 欄位歸屬島嶼，同一材料只在一座島
+- `src/data/`：`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`orders.ts` 訂單參數、`gemShop.ts` 粉鑽商店（魔法材料禮包、永久加成；魔法材料 `magic: true` 只能在粉鑽店買、不列入訂單；稀有裝飾在 decorations 設 `gems`）、`decorations.ts` 島嶼裝飾（圖在 `scenes/decorationArt.ts`）、`islands.ts` 島嶼（解鎖等級與島上角色）；小遊戲以 `island` 欄位歸屬島嶼，同一材料只在一座島
 - `src/scenes/island.ts` 主畫面（各島地點清單 `SCENES`，其他島的底圖與插圖在 `islandArt.ts`）、`panels.ts` 各地點面板內容、`icons.ts` 選單插圖（新增材料／遊戲／配方要補圖示）、`npcs.ts` 島上角色與小舖客人（圖在 `npcArt.ts`、台詞與走動路線在 `data/npcs.ts`）；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗、`dev.ts` 開發模式（網址帶 `?dev`，數量在 `data/dev.ts`）
 - `src/minigames/`：`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`runner.ts` 扣款→遊玩→發獎→結算（`playMiniGame` 小遊戲、`playBaking` 烘焙，`baking.ts` 不列入清單）；新增小遊戲只需加模組並登記
 - 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
@@ -136,7 +136,7 @@
 - [x] Step 33 新玩法小遊戲（烤爐叮叮鈴反應、巧克力河閃石頭躲避、數數小雞蛋、找不同草莓）
 - [x] Step 34 更多材料與麵包（奶油材料、攪奶油小遊戲、奶油餅乾等 5 款新麵包）
 - [x] Step 35 介面優化（圓體可愛字型、字放大、星級卡片右側直式含售價與升星次數、烤爐顯示星級、滑鼠拖曳捲動、彈窗固定頭尾、烤爐與小舖分類篩選）
-- [ ] Step 36 粉鑽用途（粉鑽商店：稀有裝飾、魔法加成等）與魔法材料（彩虹、星光、月光等）及魔法麵包
+- [x] Step 36 粉鑽用途（粉鑽商店：稀有裝飾、魔法加成等）與魔法材料（彩虹、星光、月光等）及魔法麵包
 - [ ] Step 37 新島嶼（水果／甜點主題）與更多水果、甜點、點心材料與配方
 - [ ] Step 38 混合玩法小遊戲第一批（4 款以上，可愛為主）
 - [ ] Step 39 混合玩法小遊戲第二批（4 款以上，含幾款困難）

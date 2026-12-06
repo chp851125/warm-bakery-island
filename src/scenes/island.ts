@@ -1,6 +1,8 @@
-import { buyDecoration, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
+import { buyDecoration, buyPack, buyPerk, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
 import { DECORATIONS, type DecorationId } from '../data/decorations'
+import { PERKS, type PerkId } from '../data/gemShop'
+import { MATERIALS, type MaterialId } from '../data/materials'
 import { ISLANDS, type IslandId } from '../data/islands'
 import type { MiniGameId } from '../data/minigames'
 import { NPCS } from '../data/npcs'
@@ -13,7 +15,7 @@ import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHO
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
 import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
-import { codexPanel, decorPanel, dockPanel, gamePanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
+import { codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -35,6 +37,7 @@ const TOOLS: readonly (Spot & { label: string })[] = [
   { id: 'guide', label: '找材料', name: '材料去哪找', art: '', panel: guidePanel },
   { id: 'codex', label: '圖鑑', name: '麵包圖鑑', art: '', panel: codexPanel },
   { id: 'decor', label: '佈置', name: '島嶼佈置', art: '', panel: decorPanel },
+  { id: 'gems', label: '粉鑽店', name: '粉鑽商店', art: '', panel: gemShopPanel },
 ]
 
 const SCENES: Readonly<Record<IslandId, Scene>> = {
@@ -114,6 +117,17 @@ function handleBuy(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
   if (next) applyInPanel(dialog, button, 'data-buy', next, `${DECORATIONS[id].name}擺到暖暖烘焙島上了！`)
 }
 
+function handleGem(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
+  const { pack, perk } = button.dataset
+  if (pack) {
+    const next = buyPack(getState(), pack as MaterialId)
+    if (next) applyInPanel(dialog, button, 'data-pack', next, `獲得${MATERIALS[pack as MaterialId].name}！`)
+  } else {
+    const next = buyPerk(getState(), perk as PerkId)
+    if (next) applyInPanel(dialog, button, 'data-perk', next, `${PERKS[perk as PerkId].name}生效了！`)
+  }
+}
+
 // 只更新裝飾圖層，不重繪整座島（角色走動不會被打斷）
 function renderDecorations(screen: Element, s: GameState): void {
   const layer = screen.querySelector('[data-id="decorations"]')
@@ -132,7 +146,7 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-customer], [data-island], [data-filter]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-buy], [data-pack], [data-perk], [data-customer], [data-island], [data-filter]')
     if (!button) return
     if (button.dataset.filter) {
       setFilter(button.dataset.panel!, button.dataset.filter)
@@ -146,6 +160,7 @@ function openSpot(spot: Spot): void {
     }
     if (button.dataset.order) return handleOrder(dialog, button)
     if (button.dataset.buy) return handleBuy(dialog, button)
+    if (button.dataset.pack || button.dataset.perk) return handleGem(dialog, button)
     dialog.close()
     const { game, recipe, island } = button.dataset
     if (island) return sail(island as IslandId)
