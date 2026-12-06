@@ -5,7 +5,7 @@ import { MATERIALS, type MaterialId } from '../data/materials'
 import { NPCS } from '../data/npcs'
 import { ORDER_PARAMS, type Order } from '../data/orders'
 import { RECIPES, type RecipeId } from '../data/recipes'
-import { claimLevelRewards, fillOrders } from './economy'
+import { addExp, fillOrders } from './economy'
 
 export interface GameState {
   coins: number
@@ -94,8 +94,8 @@ export function normalizeState(raw: unknown): GameState {
   if (!isObject(raw)) return base
   const level = Math.min(MAX_LEVEL, Math.max(1, toCount(raw.level, base.level)))
   const products = normalizeRecord(raw.products, base.products)
-  // 舊存檔沒有 rewardedLevel，讀取時補發已達成的里程碑
-  return fillOrders(claimLevelRewards({
+  // 依累積經驗補升等級（等級上限提高時舊存檔直接升上去），並補發尚未領過的里程碑
+  return fillOrders(addExp({
     coins: toCount(raw.coins, base.coins),
     gems: toCount(raw.gems, base.gems),
     level,
@@ -107,7 +107,7 @@ export function normalizeState(raw: unknown): GameState {
     orders: toOrders(raw.orders, level),
     baked: toBaked(raw.baked, products),
     decorations: toDecorations(raw.decorations),
-  }))
+  }, 0))
 }
 
 type Listener = (state: GameState) => void

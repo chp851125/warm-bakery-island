@@ -12,6 +12,8 @@ export type MiniGameId =
   | 'berryMemory'
   | 'cakeStack'
   | 'pipingMemory'
+  | 'milkMix'
+  | 'honeyFlower'
 
 export interface MiniGame {
   id: MiniGameId
@@ -39,6 +41,8 @@ export const MINIGAMES: Readonly<Record<MiniGameId, MiniGame>> = {
   berryMemory: { id: 'berryMemory', island: 'berry', name: '摘草莓翻翻牌', unlockLevel: 5, cost: 20, material: 'strawberry', baseAmount: 2, expFail: 5, expSuccess: 9 },
   cakeStack: { id: 'cakeStack', island: 'farm', name: '疊蛋糕塔', unlockLevel: 4, cost: 25, material: 'egg', baseAmount: 4, expFail: 7, expSuccess: 13, hard: true },
   pipingMemory: { id: 'pipingMemory', island: 'berry', name: '記憶擠花', unlockLevel: 6, cost: 30, material: 'strawberry', baseAmount: 4, expFail: 8, expSuccess: 15, hard: true },
+  milkMix: { id: 'milkMix', island: 'farm', name: '牛奶裝桶', unlockLevel: 4, cost: 20, material: 'milk', baseAmount: 2, expFail: 5, expSuccess: 9 },
+  honeyFlower: { id: 'honeyFlower', island: 'cocoa', name: '採花蜜', unlockLevel: 6, cost: 20, material: 'honey', baseAmount: 2, expFail: 6, expSuccess: 11 },
 }
 
 // 揉麵糰：距離單位為「揉麵區寬度」的倍數
@@ -173,4 +177,24 @@ export const BAKING_PARAMS = {
   eruptWarnMs: 1200, // 噴發前多久出現預告
   eruptHeat: 20,
   maxFrameMs: 50, // 單一畫面更新最多計入的時間，避免切換分頁後跳秒
+} as const
+
+// 牛奶裝桶：挑幾瓶牛奶，容量加起來剛好等於目標
+export const MILK_PARAMS = {
+  durationMs: 40000,
+  goalCount: 5, // 裝滿幾桶算成功
+  bottles: 6,
+  maxVolume: 6, // 每瓶容量 1～此值
+  minPick: 2, // 目標至少由幾瓶湊成
+  maxPick: 3,
+  wrongLockMs: 700, // 倒太多後暫停操作多久
+} as const
+
+// 採花蜜：花朵打散排列，照數字順序點
+export const HONEY_PARAMS = {
+  durationMs: 30000,
+  goalCount: 24, // 採到幾朵算成功
+  columns: 4,
+  flowers: 12, // 一片花田的朵數，採完換下一片
+  penaltyMs: 1500, // 點錯扣的時間
 } as const

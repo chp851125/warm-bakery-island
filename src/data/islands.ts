@@ -16,17 +16,17 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     walkers: Object.values(NPCS),
   },
   cocoa: {
-    id: 'cocoa', name: '香香可可島', unlockLevel: 2, intro: '可可樹屋與巧克力瀑布，可取得巧克力。',
+    id: 'cocoa', name: '香香可可島', unlockLevel: 2, intro: '可可樹屋與巧克力瀑布，可取得巧克力、蜂蜜。',
     walkers: [
-      { ...NPCS.cocoa, from: [14, 64], to: [28, 72], lines: ['可可樹結果子了！', '在樹下睡覺好舒服……', '巧克力蛋糕，想吃。'] },
+      { ...NPCS.cocoa, from: [49, 39], to: [61, 42], lines: ['可可樹結果子了！', '在樹下睡覺好舒服……', '巧克力蛋糕，想吃。'] },
       { ...NPCS.tuan, from: [68, 24], to: [74, 33], lines: ['聞到可可香了嗎？', '巧克力要慢慢收集。', '帶回去做巧克力麵包吧！'] },
     ],
   },
   farm: {
-    id: 'farm', name: '暖暖農場島', unlockLevel: 3, intro: '雞舍、穀倉與風車蛋糕坊，可取得雞蛋。',
+    id: 'farm', name: '暖暖農場島', unlockLevel: 3, intro: '雞舍、穀倉與風車蛋糕坊，可取得雞蛋、牛奶。',
     walkers: [
       { ...NPCS.chirp, from: [12, 24], to: [22, 31], lines: ['啾！雞舍今天好熱鬧。', '麥子黃澄澄的，真漂亮。', '蛋要新鮮的才好吃喔！'] },
-      { ...NPCS.tuan, from: [30, 70], to: [56, 73], lines: ['新鮮雞蛋做蛋糕最棒。', '農場的空氣真舒服。', '帶些雞蛋回去烤麵包吧！'] },
+      { ...NPCS.tuan, from: [46, 70], to: [58, 73], lines: ['新鮮雞蛋做蛋糕最棒。', '農場的空氣真舒服。', '帶些雞蛋回去烤麵包吧！'] },
     ],
   },
   berry: {

@@ -234,6 +234,16 @@ textarea {
   top: 45%;
 }
 
+.spot-milk {
+  left: 15%;
+  top: 66%;
+}
+
+.spot-hive {
+  left: 15%;
+  top: 63%;
+}
+
 .spot-field,
 .spot-cocoa {
   left: 14%;
@@ -1474,4 +1484,44 @@ textarea {
     scrollbar-width: thin;
     scrollbar-color: #f0a95b transparent;
   }
+}
+
+/* 牛奶裝桶 */
+.milk-target {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.pick-cell.milk-bottle {
+  flex-direction: column;
+  font: inherit;
+  font-weight: 700;
+  color: #5a3418;
+}
+
+.pick-cell.milk-bottle svg {
+  height: calc(100% - 22px);
+}
+
+.pick-cell.milk-bottle[aria-pressed="true"] {
+  background: #bfe3a8;
+  transform: translateY(-3px);
+}
+
+/* 採花蜜 */
+.pick-cell.flower {
+  position: relative;
+  background: #bfe3a8;
+}
+
+.pick-cell.flower b {
+  position: absolute;
+  color: #5a3418;
+  font-size: 18px;
+}
+
+.pick-cell.flower:disabled {
+  opacity: 0.35;
+  cursor: default;
 }

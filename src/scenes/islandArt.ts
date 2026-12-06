@@ -42,8 +42,7 @@ const cocoaPod = (p: Point) => at(p, `
 
 export const FARM_GROUND = ground('#d6e9a0', `
   <path d="M180 190C160 240 205 280 180 330C165 365 205 395 240 436M112 290C150 320 220 320 252 290" fill="none" stroke="#f7dca0" stroke-width="14"/>
-  <path d="M62 330q40-14 78 6l-12 62q-36 6-62-30Z" fill="#d9a066"/>
-  ${wheat([82, 356])}${wheat([115, 362])}${wheat([96, 388])}
+  ${wheat([256, 414])}${wheat([290, 398])}${wheat([222, 424])}
   ${fence([262, 354])}${fence([234, 386])}
   ${tree([66, 190], 0, 0.9)}${tree([296, 178], 1)}${tree([82, 118], 2, 0.8)}${tree([300, 330], 3, 0.8)}
   ${flower([124, 180], '#fff', 1)}${flower([254, 128], '#e87d5a', 2)}${flower([160, 420], '#f7c873', 3)}${flower([302, 390], '#fff', 4)}`)
@@ -109,6 +108,24 @@ export const FIELD_ART = building(`
   <path d="M40 90c-18-8-16-28-6-28q3 0 6 3q3-3 6-3c10 0 12 20-6 28ZM82 90c-18-8-16-28-6-28q3 0 6 3q3-3 6-3c10 0 12 20-6 28Z" fill="#e87d5a"/>
   <path d="M60 52c-22-10-20-34-8-34q4 0 8 4q4-4 8-4c12 0 14 24-8 34Z" fill="#e87d5a"/>
   <path d="M50 17q10-10 20 0q-10 7-20 0Z" fill="#8fcf7e"/>`)
+
+export const MILK_ART = building(`
+  <rect x="18" y="48" width="84" height="46" rx="8" fill="#fff3dc"/>
+  <path d="M10 52l12-30h76l12 30q-11 10-22 0q-11 10-22 0q-12 10-23 0q-11 10-21 0q-6 8-12 0Z" fill="#9fd0e4"/>
+  <path d="M46 94V76l6-8v-8h16v8l6 8v18Z" fill="#fff"/>
+  <rect x="50" y="54" width="20" height="8" rx="3" fill="#e87d5a"/>
+  <path d="M53 80h.1M67 80h.1M55 85q5 5 10 0" fill="none"/>
+  <circle cx="31" cy="76" r="8" fill="#f7c873"/><circle cx="89" cy="76" r="8" fill="#f7c873"/>`)
+
+export const HIVE_ART = building(`
+  <path d="M60 12c26 0 38 24 38 48q0 34-38 34T22 60c0-24 12-48 38-48Z" fill="#f7c873"/>
+  <path d="M33 28h54M24 46h72M23 66h74" fill="none"/>
+  <path d="M49 94V80a11 11 0 0 1 22 0v14Z" fill="#7a4a2b"/>
+  <ellipse cx="102" cy="28" rx="13" ry="10" fill="#ffdd55"/>
+  <path d="M99 19v18M107 20v16" fill="none"/>
+  <ellipse cx="98" cy="13" rx="6" ry="8" fill="#fff"/>
+  <g fill="#f6a5c0"><circle cx="15" cy="80" r="9"/><circle cx="107" cy="82" r="8"/></g>
+  <g fill="#fff3dc"><circle cx="15" cy="80" r="3"/><circle cx="107" cy="82" r="3"/></g>`)
 
 export const COCOA_ART = building(`
   <path d="M50 94l4-44h12l4 44Z" fill="#a8704a"/>
