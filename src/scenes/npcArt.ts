@@ -57,6 +57,16 @@ export const NPC_ART: Record<NpcId, string> = {
     <path d="M40 30v50" fill="none"/>
     <circle cx="24" cy="66" r="5" fill="#5a3418" stroke="none"/><circle cx="56" cy="66" r="5" fill="#5a3418" stroke="none"/>
     ${face(46)}${smile(54)}`),
+  fox: character(`${feet('#fff3dc')}
+    <path d="M16 36L12 8l22 16ZM64 36L68 8L46 24Z" fill="#f0a95b"/>
+    ${body('#f0a95b')}
+    <ellipse cx="40" cy="64" rx="17" ry="13" fill="#fff3dc"/>
+    ${face(50)}<ellipse cx="40" cy="57" rx="4" ry="3" fill="#5a3418"/>${smile(64)}`),
+  hedgehog: character(`${feet('#a8744a')}
+    <path d="M8 56L2 40l10 4L8 28l12 8L18 20l12 10L36 18l8 12l8-12l4 12l10-10l-2 16l12-8l-8 16l8 6c0 16-14 23-32 23S8 74 8 56Z" fill="#7a4a2b"/>
+    <path d="M40 38c14 0 22 10 22 22c0 12-10 19-22 19S18 72 18 60c0-12 8-22 22-22Z" fill="#f3d9b5"/>
+    <circle cx="52" cy="30" r="6" fill="#e87d5a"/>
+    ${face(54)}<ellipse cx="40" cy="60" rx="4" ry="3" fill="#5a3418"/>${smile(66)}`),
   otter: character(`${feet('#7a4a2b')}
     <circle cx="20" cy="34" r="8" fill="#a8744a"/><circle cx="60" cy="34" r="8" fill="#a8744a"/>
     ${body('#a8744a')}

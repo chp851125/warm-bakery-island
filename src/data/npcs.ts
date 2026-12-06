@@ -1,4 +1,4 @@
-export type NpcId = 'tuan' | 'chirp' | 'berry' | 'cocoa' | 'bee' | 'cow' | 'sheep' | 'ladybug' | 'otter'
+export type NpcId = 'tuan' | 'chirp' | 'berry' | 'cocoa' | 'bee' | 'cow' | 'sheep' | 'ladybug' | 'otter' | 'fox' | 'hedgehog'
 
 export interface Npc {
   id: NpcId
@@ -59,5 +59,15 @@ export const NPCS: Record<NpcId, Npc> = {
     id: 'otter', name: '浪浪獺', from: [35, 78], to: [48, 82], walkMs: 7000,
     lines: ['碼頭的海風好舒服～', '坐船去別的島看看吧！', '每座島的材料都不一樣喔。'],
     greet: '剛下船，肚子好餓！', thanks: '謝謝！我要邊划船邊吃。',
+  },
+  fox: {
+    id: 'fox', name: '果果狐', from: [22, 52], to: [28, 60], walkMs: 6500,
+    lines: ['蜜桃熟了，聞得到喔！', '檸檬酸酸的才好吃。', '果園裡的故事我都知道。'],
+    greet: '有水果口味的點心嗎？', thanks: '酸酸甜甜，剛剛好！',
+  },
+  hedgehog: {
+    id: 'hedgehog', name: '刺刺蝟', from: [52, 66], to: [44, 72], walkMs: 8000,
+    lines: ['我的刺上插滿了蘋果。', '蘋果派是我的最愛。', '輕輕摸，不會刺人喔。'],
+    greet: '有蘋果做的點心嗎？', thanks: '謝謝！我要背回家慢慢吃。',
   },
 }

@@ -30,6 +30,11 @@ const SHAPES = {
     shore: 'M60 90C110 30 230 36 290 70C340 100 320 170 292 200C262 230 262 250 296 270C350 310 350 390 290 428C230 466 110 466 60 420C10 372 14 296 30 240C16 180 20 130 60 90Z',
     land: 'M74 110C118 62 226 66 276 92C312 112 298 166 272 194C240 226 244 262 280 286C322 318 320 380 274 410C222 444 120 446 78 406C38 366 42 300 54 244C42 192 42 144 74 110Z',
   },
+  // 果園島：愛心形
+  orchard: {
+    shore: 'M180 120C150 40 40 60 40 170C40 290 160 380 180 452C200 380 320 290 320 170C320 60 210 40 180 120Z',
+    land: 'M180 132C154 62 60 80 60 172C60 280 168 362 180 430C192 362 300 280 300 172C300 80 206 62 180 132Z',
+  },
 } as const
 
 const ground = (grass: string, shape: { shore: string; land: string }, body: string) => `
@@ -86,6 +91,39 @@ export const COCOA_GROUND = ground('#e3d3a8', SHAPES.cocoa, `
   ${tree([66, 188], 0)}${tree([296, 168], 1, 0.9)}${tree([160, 100], 2, 0.8)}${tree([62, 320], 3, 0.8)}
   ${cocoaPod([260, 130])}${cocoaPod([100, 236])}${cocoaPod([300, 232])}${cocoaPod([158, 420])}
   ${flower([214, 190], '#fff', 1)}${flower([284, 406], '#f7c873', 2)}${flower([52, 270], '#e87d5a', 3)}`)
+
+const apple = (p: Point, scale = 1) => at(p, `
+  <path d="M0 14C-14 8-14-8-6-8q3 0 6 3q3-3 6-3c8 0 8 16-6 22Z" fill="#e87d5a"/>
+  <path d="M0-5q1-6 5-8" fill="none"/><path d="M2-8q6-4 9 0q-5 3-9 0Z" fill="#8fcf7e"/>`, scale)
+
+const lemon = (p: Point, scale = 1) => at(p, `
+  <path d="M-14 0q0-6 6-6q3-9 8-9t8 9q6 0 6 6t-6 6q-3 9-8 9t-8-9q-6 0-6-6Z" fill="#ffe56a"/>`, scale)
+
+export const ORCHARD_GROUND = ground('#f4e8b0', SHAPES.orchard, `
+  <path d="M180 140C170 200 196 240 180 290C172 330 190 380 180 430" fill="none" stroke="#f7dca0" stroke-width="14"/>
+  ${tree([100, 118], 0, 0.8)}${tree([262, 118], 1, 0.8)}${tree([84, 250], 2, 0.8)}${tree([280, 252], 3, 0.8)}${tree([150, 380], 0, 0.7)}
+  ${apple([70, 200])}${apple([114, 212], 0.9)}${lemon([250, 206])}${lemon([292, 190], 0.9)}${apple([210, 380], 0.9)}
+  ${bush([140, 330])}${bush([226, 310])}
+  ${flower([122, 280], '#f9b4a0', 1)}${flower([238, 280], '#fff', 2)}${flower([180, 120], '#e87d5a', 3)}${flower([200, 410], '#f7c873', 4)}`)
+
+export const APPLE_ART = building(`
+  <path d="M56 94l4-34h8l4 34Z" fill="#a8704a"/>
+  <path d="M14 56C-2 50 2 26 22 28C22 6 58 2 66 18C86 8 108 32 90 46C82 62 30 66 14 56Z" fill="#8fcf7e"/>
+  <g fill="#e87d5a"><circle cx="30" cy="40" r="8"/><circle cx="62" cy="26" r="8"/><circle cx="84" cy="44" r="8"/></g>
+  <rect x="24" y="84" width="72" height="10" rx="5" fill="#d9a066"/>`)
+
+export const LEMON_ART = building(`
+  <rect x="20" y="52" width="80" height="42" rx="6" fill="#fff3dc"/>
+  <path d="M10 56l10-34h80l10 34q-10 10-20 0q-10 10-20 0q-10 10-20 0q-10 10-20 0q-10 10-20 0Z" fill="#ffe56a"/>
+  <path d="M10 56l10-34M36 56l4-34M60 56V22M84 56l-4-34" fill="none" stroke-width="2"/>
+  <ellipse cx="38" cy="82" rx="12" ry="9" fill="#ffe56a"/><ellipse cx="66" cy="82" rx="12" ry="9" fill="#ffe56a"/><ellipse cx="82" cy="84" rx="9" ry="7" fill="#ffe56a"/>`)
+
+export const PEACH_ART = building(`
+  <path d="M60 14c-14-10-40 4-38 30c2 20 20 36 38 36s36-16 38-36c2-26-24-40-38-30Z" fill="#f9b4a0"/>
+  <path d="M60 14q-8 30 0 66" fill="none" stroke-width="2" opacity=".5"/>
+  <path d="M62 14q8-14 22-8q-6 14-22 8Z" fill="#8fcf7e"/>
+  <path d="M48 94V74a12 12 0 0 1 24 0v20Z" fill="#7a4a2b"/>
+  <g stroke="none"><circle cx="40" cy="48" r="3" fill="#5a3418"/><circle cx="80" cy="48" r="3" fill="#5a3418"/></g>`)
 
 export const CHOCO_ART = building(`
   <path d="M12 94q2-60 30-76h36q28 16 30 76Z" fill="#d9a066"/>
@@ -166,5 +204,6 @@ export const ISLAND_ICONS: Readonly<Record<IslandId, string>> = {
   home: thumb('#bfe3a8', '<path d="M18 45l10-24h8l10 24Z" fill="#a8704a"/><path d="M28 21h8l3 8q-3 4-5 0q-2 7-5 0q-2 4-4 0Z" fill="#e87d5a"/>'),
   cocoa: thumb('#e3d3a8', '<path d="M32 18C46 26 46 44 32 52C18 44 18 26 32 18Z" fill="#a8704a"/><path d="M32 23v24" fill="none"/><path d="M32 18q8-10 16-4q-8 8-16 4Z" fill="#8fcf7e"/>'),
   farm: thumb('#d6e9a0', '<path d="M20 46V30l12-12l12 12v16Z" fill="#e87d5a"/><path d="M27 46V35h10v11Z" fill="#fff3dc"/>'),
+  orchard: thumb('#f4e8b0', '<path d="M32 50C14 38 16 22 25 22q4 0 7 4q3-4 7-4c9 0 11 16-7 28Z" fill="#f9b4a0"/><path d="M32 26q3-9 11-8q-3 8-11 8Z" fill="#8fcf7e"/>'),
   berry: thumb('#c4e8b4', '<path d="M32 50C16 42 17 25 26 25q3 0 6 3q3-3 6-3c9 0 10 17-6 25Z" fill="#e87d5a"/><path d="M24 23q8-9 16 0q-8 6-16 0Z" fill="#8fcf7e"/>'),
 }

@@ -14,7 +14,7 @@ import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
 import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { decorationLayer } from './decorationArt'
-import { BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
+import { APPLE_ART, LEMON_ART, ORCHARD_GROUND, PEACH_ART, BARN_ART, BERRY_GROUND, CHOCO_ART, COCOA_ART, COCOA_GROUND, COOP_ART, FARM_GROUND, FIELD_ART, HIVE_ART, MILK_ART, MILL_ART, PIPING_ART } from './islandArt'
 import { codexPanel, decorPanel, dockPanel, gamePanel, gemShopPanel, guidePanel, ordersPanel, ovenPanel, setFilter, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
@@ -73,6 +73,14 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
     spots: [
       { id: 'field', name: '草莓田', art: FIELD_ART, panel: gamePanel(['berryMemory', 'berryOdd'], '找出成對的草莓，或挑出顏色不同的那顆。') },
       { id: 'piping', name: '擠花小屋', art: PIPING_ART, panel: gamePanel('pipingMemory', '照著順序擠出草莓奶油花。') },
+    ],
+  },
+  orchard: {
+    ground: ORCHARD_GROUND,
+    spots: [
+      { id: 'apple', name: '蘋果樹林', art: APPLE_ART, panel: gamePanel('applePick', '搖一搖樹，只摘紅通通的熟蘋果。') },
+      { id: 'lemon', name: '檸檬汁攤', art: LEMON_ART, panel: gamePanel('lemonSqueeze', '用力擠出新鮮的檸檬汁。') },
+      { id: 'peach', name: '蜜桃小屋', art: PEACH_ART, panel: gamePanel('peachPick', '從三顆蜜桃裡挑出最大的一顆。') },
     ],
   },
 }
