@@ -37,10 +37,6 @@ export const bush = (p: Point) => at(p, `
   <circle cx="-7" r="3" fill="#e87d5a" stroke-width="2"/><circle cx="3" cy="-6" r="3" fill="#e87d5a" stroke-width="2"/>
   <circle cx="9" cy="2" r="3" fill="#e87d5a" stroke-width="2"/>`)
 
-const BERRY_GARDEN = `
-  ${at([66, 376], '<path d="M-34 6q34 14 68 0q2-26-10-30q-24-8-48 0q-14 8-10 30Z" fill="#d9a066"/>')}
-  ${bush([49, 362])}${bush([83, 363])}${bush([66, 377])}`
-
 const MILK_STAND = at([298, 398], `
   <path d="M-24 0v-34M24 0v-34" fill="none"/>
   <path d="M-31-34l7-16h48l7 16q-8 9-15 0q-8 9-16 0q-8 9-16 0q-7 9-15 0Z" fill="#cfeaf2"/>
@@ -70,13 +66,11 @@ export const ISLAND_DECOR = `
     ${WAVES.map(wave).join('')}
     ${WINDMILL}
     ${tree([266, 92], 0)}${tree([292, 118], 1, 0.8)}${tree([122, 70], 2, 0.75)}
-    ${tree([42, 222], 3, 0.9)}${tree([322, 238], 4)}${tree([118, 442], 5, 0.85)}
-    ${BERRY_GARDEN}
+    ${tree([42, 222], 3, 0.9)}${tree([322, 238], 4)}
     ${MILK_STAND}
     ${DOCK}
     ${flower([112, 150], '#e87d5a', 1)}${flower([250, 176], '#f7c873', 2)}${flower([181, 218], '#fff', 3)}
-    ${flower([97, 322], '#fff', 4)}${flower([262, 396], '#e87d5a', 5)}${flower([150, 430], '#f7c873', 6)}
-    ${flower([200, 436], '#fff', 7)}${flower([34, 300], '#f7c873', 8)}${flower([318, 192], '#e87d5a', 9)}
+    ${flower([34, 300], '#f7c873', 4)}${flower([318, 192], '#e87d5a', 5)}
   </g>
 </svg>`
 

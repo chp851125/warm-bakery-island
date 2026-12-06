@@ -39,15 +39,16 @@ textarea {
   touch-action: pinch-zoom;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  gap: 4px;
+  padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
   background: linear-gradient(#cfeaf2, #9fd3e0);
 }
 
 .island-screen h1 {
   margin: 0;
   text-align: center;
-  font-size: clamp(22px, 5vh, 36px);
+  font-size: clamp(20px, 4vh, 32px);
+  line-height: 1.2;
 }
 
 /* 右側留白給固定的設定按鈕 */
@@ -121,7 +122,7 @@ textarea {
 
 .island {
   position: relative;
-  width: min(100cqw, 75cqh, 600px);
+  width: min(100cqw, 75cqh, 780px);
   aspect-ratio: 3 / 4;
   container-type: inline-size;
 }
@@ -131,11 +132,12 @@ textarea {
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible; /* 飄動的雲與浪超出島嶼框時不被切掉 */
 }
 
 .spot {
   position: absolute;
-  width: 38%;
+  width: 31%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -155,7 +157,7 @@ textarea {
 }
 
 .spot span {
-  font-size: clamp(11px, 4.3cqw, 16px); /* 隨島嶼大小縮放，小畫面不互相蓋住 */
+  font-size: clamp(11px, 3.6cqw, 18px); /* 隨島嶼大小縮放，小畫面不互相蓋住 */
   padding: 0.25em 0.75em;
   border: 3px solid #5a3418;
   border-radius: 999px;
@@ -180,67 +182,68 @@ textarea {
 }
 
 .spot-oven {
-  left: 29%;
-  top: 14%;
-  width: 42%;
+  left: 32%;
+  top: 15%;
+  width: 36%;
 }
 
 .spot-workshop {
-  left: 11%;
+  left: 12%;
   top: 42%;
 }
 
 .spot-shop {
-  right: 11%;
+  right: 12%;
   top: 42%;
 }
 
 .spot-storage {
-  left: 31%;
-  top: 65%;
+  left: 38%;
+  top: 69%;
+  width: 27%;
 }
 
-/* 碼頭：點擊範圍蓋住小船與棧橋 */
+/* 碼頭：點擊範圍蓋住小船與棧橋（不可超出島嶼範圍，否則會被畫面裁掉） */
 .spot-dock {
   right: 0;
-  bottom: -2%;
-  width: 38%;
+  bottom: 0;
+  width: 33%;
   height: 13%;
   justify-content: flex-end;
 }
 
 .spot-orders {
-  left: 2%;
+  left: 11%;
   top: 68%;
-  width: 28%;
+  width: 25%;
 }
 
 .spot-mill {
-  left: 29%;
-  top: 14%;
-  width: 42%;
+  left: 32%;
+  top: 17%;
+  width: 36%;
 }
 
 .spot-coop {
-  left: 11%;
-  top: 43%;
+  left: 13%;
+  top: 45%;
 }
 
 .spot-barn {
-  right: 11%;
-  top: 43%;
+  right: 13%;
+  top: 45%;
 }
 
 .spot-field {
-  left: 12%;
+  left: 14%;
   top: 27%;
-  width: 44%;
+  width: 38%;
 }
 
 .spot-cocoa {
-  right: 12%;
-  top: 49%;
-  width: 44%;
+  right: 13%;
+  top: 51%;
+  width: 38%;
 }
 
 /* 可愛角色：在建築之間的空地來回走動 */
@@ -248,7 +251,7 @@ textarea {
   position: absolute;
   left: var(--x1);
   top: var(--y1);
-  width: 14%;
+  width: 11%;
   animation: npc-walk var(--walk) ease-in-out infinite alternate;
 }
 
