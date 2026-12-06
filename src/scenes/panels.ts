@@ -24,11 +24,18 @@ function card(icon: string, name: string, detail: string, tag: string, locked = 
 
 // 分類篩選：目前選項只存在畫面上，不進存檔
 type Filter = 'all' | 'bread' | 'cake' | 'ready'
-type StarFilter = 'any' | 's0' | 's12' | 's34' | 's5'
+type StarFilter = 'any' | 's0' | 's1' | 's2' | 's3' | 's4' | 's5'
 const filters: Record<'oven' | 'shop', Filter> = { oven: 'all', shop: 'all' }
 const starFilters: Record<'oven' | 'shop', StarFilter> = { oven: 'any', shop: 'any' }
 
+// 材料查詢的篩選：全部／某座島／魔法（粉鑽商店）
+let guideFilter = 'all'
+
 export function setFilter(panel: string, value: string): void {
+  if (panel === 'guide') {
+    guideFilter = value
+    return
+  }
   if (!(panel in filters)) return
   if (value.startsWith('s') && value !== 'all') starFilters[panel as 'oven' | 'shop'] = value as StarFilter
   else filters[panel as 'oven' | 'shop'] = value as Filter
@@ -39,20 +46,19 @@ function filterBar(panel: 'oven' | 'shop', readyLabel: string): string {
   const chips = options.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${filters[panel] === v}">${label}</button>`,
   )
-  const starOptions: [StarFilter, string][] = [['any', '任何星'], ['s0', '無星'], ['s12', '1–2★'], ['s34', '3–4★'], ['s5', '滿星']]
+  const starOptions: [StarFilter, string][] = [['any', '任何星'], ['s0', '無星'], ['s1', '1★'], ['s2', '2★'], ['s3', '3★'], ['s4', '4★'], ['s5', '5★']]
   const starChips = starOptions.map(
     ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="${panel}" aria-pressed="${starFilters[panel] === v}">${label}</button>`,
   )
   return `<div class="filters" role="group" aria-label="分類">${chips.join('')}<span class="filter-gap"></span>${starChips.join('')}</div>`
 }
 
-const STAR_RANGE: Record<StarFilter, [number, number]> = { any: [0, 5], s0: [0, 0], s12: [1, 2], s34: [3, 4], s5: [5, 5] }
 
 function matches(s: GameState, panel: 'oven' | 'shop', r: Recipe, ready: boolean): boolean {
   const f = filters[panel]
-  const [lo, hi] = STAR_RANGE[starFilters[panel]]
+  const sf = starFilters[panel]
   const stars = masteryStars(s, r.id)
-  return (f === 'all' || (f === 'ready' ? ready : r.type === f)) && stars >= lo && stars <= hi
+  return (f === 'all' || (f === 'ready' ? ready : r.type === f)) && (sf === 'any' || stars === Number(sf.slice(1)))
 }
 
 // 卡片上只放五顆星，有星數才亮；點下去才開星級視窗
@@ -117,9 +123,20 @@ const islandOf = (id: MaterialId) => ISLANDS[gamesFor(id)[0].island]
 const sourceOf = (id: MaterialId) => (MATERIALS[id].magic ? '粉鑽商店' : islandOf(id).name)
 
 // 材料去哪找：每種材料的島嶼與小遊戲，可直接搭船過去
+function guideBar(): string {
+  const options: [string, string][] = [['all', '全部'], ...Object.values(ISLANDS).map((i): [string, string] => [i.id, i.name]), ['magic', '魔法']]
+  const chips = options.map(
+    ([v, label]) => `<button type="button" class="chip" data-filter="${v}" data-panel="guide" aria-pressed="${guideFilter === v}">${label}</button>`,
+  )
+  return `<div class="filters" role="group" aria-label="島嶼">${chips.join('')}</div>`
+}
+
 export function guidePanel(s: GameState): string {
-  return cards(
-    Object.values(MATERIALS).filter((m) => !m.magic).map((m) => {
+  const list = Object.values(MATERIALS).filter((m) => (guideFilter === 'magic' ? m.magic : !m.magic && (guideFilter === 'all' || islandOf(m.id).id === guideFilter)))
+  const note = guideFilter === 'magic' ? '魔法材料不能靠小遊戲取得，要用粉鑽到粉鑽商店買。' : '每種材料只在特定的島上取得；魔法材料要到粉鑽商店買。'
+  return guideBar() + cards(
+    list.map((m) => {
+      if (m.magic) return card(MATERIAL_ICONS[m.id], m.name, `庫存 ${s.materials[m.id]}`, '粉鑽商店')
       const island = islandOf(m.id)
       const games = gamesFor(m.id).map((g) => `${g.name}（Lv.${g.unlockLevel}）`).join('<br>')
       const detail = `${island.name}<br>庫存 ${s.materials[m.id]}<br>${games}`
@@ -127,7 +144,7 @@ export function guidePanel(s: GameState): string {
       const side = s.island === island.id ? '就在這座島' : `<button type="button" class="btn" data-island="${island.id}">搭船</button>`
       return card(MATERIAL_ICONS[m.id], m.name, detail, side)
     }),
-    '每種材料只在特定的島上取得；魔法材料要到粉鑽商店買。',
+    note,
   )
 }
 

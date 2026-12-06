@@ -25,7 +25,7 @@ export const flower = (p: Point, color: string, i: number) => at(p, `
 const blade = (angle: number) => `<g transform="rotate(${angle})">
   <path d="M0 0v-34h12l-4 28Z" fill="#fff3dc"/><path d="M1-22h9M1-12h7" fill="none" stroke-width="2"/></g>`
 
-const WINDMILL = at([83, 126], `
+const WINDMILL = at([76, 108], `
   <path d="M-21 0l7-44h28l7 44Z" fill="#fff3dc"/>
   <path d="M-18-43q18-26 36 0Z" fill="#e87d5a"/>
   <path d="M-6 0v-11a6 6 0 0 1 12 0V0Z" fill="#7a4a2b"/>
