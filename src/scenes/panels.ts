@@ -32,6 +32,21 @@ const starFilters: Record<'oven' | 'shop', Set<number>> = { oven: new Set(), sho
 // 材料查詢的篩選：全部／某座島／魔法（粉鑽商店）
 let guideFilter = 'all'
 
+// 每次打開面板都回到預設：篩選全部、販售數量 1
+const sellQty: Record<string, number> = {}
+export function resetPanelState(): void {
+  for (const key of ['oven', 'shop'] as const) {
+    filters[key] = 'all'
+    starFilters[key].clear()
+  }
+  guideFilter = 'all'
+  for (const k of Object.keys(sellQty)) delete sellQty[k]
+}
+
+export function setSellQty(id: string, delta: number): void {
+  sellQty[id] = Math.max(1, (sellQty[id] ?? 1) + delta)
+}
+
 export function setFilter(panel: string, value: string): void {
   if (panel === 'guide') {
     guideFilter = value
@@ -189,9 +204,16 @@ export function ovenPanel(s: GameState): string {
   return filterBar('oven', '材料夠') + body
 }
 
+// 販售數量：預設 1，可用 − ＋ 調整；賣光＝全部庫存
 function sellButtons(id: RecipeId, stock: number): string {
   const off = stock > 0 ? '' : ' disabled'
-  return `<span class="sell-actions"><button type="button" class="btn" data-sell="${id}" data-count="1"${off}>賣 1 個</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
+  const qty = Math.min(sellQty[id] ?? 1, Math.max(1, stock))
+  sellQty[id] = qty
+  return `<span class="sell-actions"><span class="qty" role="group" aria-label="販售數量">
+    <button type="button" class="btn qty-btn" data-qty="${id}" data-delta="-1" aria-label="減少"${qty <= 1 || !stock ? ' disabled' : ''}>−</button>
+    <output>${qty}</output>
+    <button type="button" class="btn qty-btn" data-qty="${id}" data-delta="1" aria-label="增加"${qty >= stock ? ' disabled' : ''}>＋</button></span>
+    <button type="button" class="btn" data-sell="${id}" data-count="${qty}"${off}>賣出</button><button type="button" class="btn" data-sell="${id}" data-count="${stock}"${off}>賣光</button></span>`
 }
 
 export function shopPanel(s: GameState): string {
@@ -273,6 +295,14 @@ export function gemShopPanel(s: GameState): string {
 
 const WHEEL_TOTAL = WHEEL.slots.reduce((sum, x) => sum + x.weight, 0)
 
+// 轉盤格子的圖示：金幣、粉鑽或該材料的樣子
+const COIN_ICON = '<svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#5a3418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="24" fill="#f7c873"/><circle cx="32" cy="32" r="15" fill="#ffe27a"/><path d="M32 22v20M26 27q6-5 12 0M26 37q6 5 12 0" fill="none" stroke-width="2.5"/></g></svg>'
+const GEM_ICON = '<svg class="icon" viewBox="0 0 64 64" aria-hidden="true"><g stroke="#5a3418" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 10h28l12 15L32 58 6 25Z" fill="#f6a5c0"/><path d="M6 25h52M24 25l8 33 8-33M18 10l6 15 8-15 8 15 6-15" fill="none" stroke-width="2.5"/></g></svg>'
+function rewardIcon(r: Reward): string {
+  if (r.material) return MATERIAL_ICONS[r.material]
+  return r.gems ? GEM_ICON : COIN_ICON
+}
+
 function rewardText(r: Reward): string {
   const parts: string[] = []
   if (r.coins) parts.push(`金幣 ${r.coins}`)
@@ -301,7 +331,7 @@ export function dailyPanel(s: GameState): string {
 // 幸運轉盤：每天第一次免費
 export function wheelPanel(s: GameState): string {
   const free = isFreeSpin(s, dateKey())
-  const rows = WHEEL.slots.map((x) => card('<svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#bfe3a8" stroke="#5a3418" stroke-width="3"/><path d="M24 24V8M24 24l13 8M24 24l-13 8" stroke="#5a3418" stroke-width="3" stroke-linecap="round"/></svg>', x.label, `機率 ${Math.round((x.weight / WHEEL_TOTAL) * 100)}%`, rewardText(x.reward)))
+  const rows = WHEEL.slots.map((x) => card(rewardIcon(x.reward), x.label, `機率 ${Math.round((x.weight / WHEEL_TOTAL) * 100)}%`, rewardText(x.reward)))
   const poor = !free && s.coins < WHEEL.cost
   const button = `<button type="button" class="btn btn-block" data-extra="wheel"${poor ? ' disabled' : ''}>${free ? '免費轉一次' : poor ? '金幣不足' : `花 ${WHEEL.cost} 金幣再轉一次`}</button>`
   return `${cards(rows, '每天第一次免費，之後每次要花金幣。可能轉到金幣、材料，運氣好還有粉鑽！')}${FOOT_MARK}${button}`

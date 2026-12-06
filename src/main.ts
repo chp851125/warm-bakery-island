@@ -1,4 +1,5 @@
 import './style.css'
+import { installPause } from './core/pause'
 import { loadGame, saveGame } from './core/save'
 import { getState, replaceState, subscribe } from './core/state'
 import { mountIsland } from './scenes/island'
@@ -8,6 +9,7 @@ import { initSettings } from './ui/settings'
 
 const SAVE_DEBOUNCE_MS = 1000
 
+installPause()
 replaceState(loadGame())
 
 let saveTimer: number | undefined

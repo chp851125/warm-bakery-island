@@ -147,7 +147,8 @@
 - `src/core/economy.ts`（純函式）：`addCoins` / `addMaterial` / `addExp` / `startMiniGame` / `finishMiniGame` / `claimLevelRewards` / `unlockedBetween` / `isRecipeUnlocked` / `canCraft` / `startBaking` / `finishBaking` / `sell` / `sellAll` / `stockValue` / `fillOrders` / `orderReward` / `deliverOrder` / `buyDecoration`
 - `src/data/`：`extras.ts` 每日獎勵與轉盤（邏輯在 `core/extras.ts`，音效合成在 `ui/sound.ts`）、`materials.ts` 材料、`recipes.ts` 配方與售價、`levels.ts` 等級經驗門檻、`minigames.ts` 小遊戲參數、`orders.ts` 訂單參數、`gemShop.ts` 粉鑽商店（魔法材料禮包、永久加成；魔法材料 `magic: true` 只能在粉鑽店買、不列入訂單；稀有裝飾在 decorations 設 `gems`）、`materialShop.ts` 雜貨鋪材料單價、`decorations.ts` 舊裝飾資料（已不在島上顯示，存檔欄位保留）、`minigames.ts` 的 `CHALLENGE` 為困難模式參數（每款遊戲都有一般／困難兩種，花費相同；困難限時、完成度≥90% 成功才有稀有掉落）、`islands.ts` 島嶼（解鎖等級與島上角色；共六座，第六座為軟綿雲朵島，棉花糖與糖霜）；小遊戲以 `island` 欄位歸屬島嶼，同一材料只在一座島
 - `src/scenes/island.ts` 主畫面（各島地點清單 `SCENES`，其他島的底圖與插圖在 `islandArt.ts`）、`panels.ts` 各地點面板內容、`icons.ts` 選單插圖（新增材料／遊戲／配方要補圖示）、`npcs.ts` 島上角色與小舖客人（圖在 `npcArt.ts`、台詞與走動路線在 `data/npcs.ts`）；`src/ui/`：`hud.ts` 頂部資訊列、`modal.ts` 的 `openModal(title, render)` 共用彈窗、`dev.ts` 開發模式（網址帶 `?dev`，數量在 `data/dev.ts`）
-- `src/minigames/`：`kit.ts` 輕量小遊戲骨架（進度條、倒數、達標即結束；`kitReact/kitPuzzle/kitMotion.ts` 為 14 款新遊戲，參數在 `KIT_PARAMS`）、`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`runner.ts` 扣款→遊玩→發獎→結算（`playMiniGame` 小遊戲、`playBaking` 烘焙，`baking.ts` 不列入清單）；新增小遊戲只需加模組並登記
+- `src/minigames/`：`kit.ts` 輕量小遊戲骨架（進度條、倒數、達標即結束；`kitReact/kitPuzzle/kitMotion.ts` 為 14 款新遊戲，參數在 `KIT_PARAMS`）、`types.ts` 介面（`start({ root, signal })`）、`index.ts` 已實作清單 `MINIGAME_MODULES`、`kitGrape.ts` 葡萄園兩款（洗葡萄、踩葡萄）、`runner.ts` 扣款→遊玩→發獎→結算（`playMiniGame` 小遊戲、`playBaking` 烘焙，`baking.ts` 不列入清單）；新增小遊戲只需加模組並登記
+- `src/core/pause.ts`：`installPause()`（main.ts 啟動時呼叫）接管 setTimeout／setInterval／requestAnimationFrame／performance.now，`setPaused(true)` 可凍結所有計時（小遊戲離開確認時使用）；面板開啟時 `resetPanelState()` 會重設篩選與小舖販售數量
 - 新增狀態欄位時：更新 `createDefaultState` 與 `normalizeState`；只新增欄位不用升 `CURRENT_VERSION`，改欄位意義或刪欄位才升版並寫 `migrate`
 
 ## 進度清單
@@ -196,4 +197,4 @@
 - [x] Step 44 第十版回饋（篩選換行、結算按鈕、挑戰模式掉稀有素材、材料雜貨鋪取代佈置、新增藍莓／櫻桃與 3 款小遊戲、10 款麵包、3 棟新建築）
 - [x] Step 40 其他建議項目（每日登入獎勵、音效開關、麵包熟練度總覽、幸運轉盤；工具列新增三個按鈕，音效開關在設定）
 - [x] Step 45 第十一版回饋（烘焙紅字、困難模式、離開確認、完成即結束、第六座雲朵島、每棟建築至少 2 款遊戲、新小遊戲、主島裝飾）
-- [ ] Step 46 第十二版回饋（動畫、葡萄、小舖自訂數量、轉盤圖示、氣球提示、ESC 暫停、篩選不保留）
+- [x] Step 46 第十二版回饋（動畫、葡萄、小舖自訂數量、轉盤圖示、氣球提示、ESC 暫停、篩選不保留）

@@ -74,9 +74,15 @@ export const hayHanoi = kit({
   build(k) {
     const pegs: number[][] = [[3, 2, 1], [], []]
     let from = -1
+    let moved: { disk: number; shift: number } | null = null // 剛搬的環與水平位移（柱子數）
     const draw = () => {
       k.area.innerHTML = `<div class="hanoi">${pegs.map((p, i) => `<button type="button" class="hanoi-peg${from === i ? ' is-picked' : ''}" data-peg="${i}" aria-label="第 ${i + 1} 根柱子">
-        ${p.map((d) => `<i style="width:${30 + d * 22}%"></i>`).reverse().join('')}</button>`).join('')}</div>`
+        ${p.map((d) => {
+          const w = 30 + d * 22
+          const hop = moved?.disk === d ? ` class="hop" style="--dx:${((moved.shift * 100) / (w / 100)).toFixed(0)}%;width:${w}%"` : ` style="width:${w}%"`
+          return `<i${hop}></i>`
+        }).reverse().join('')}</button>`).join('')}</div>`
+      moved = null
     }
     k.area.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-peg]')
@@ -89,6 +95,7 @@ export const hayHanoi = kit({
         const top = pegs[i][pegs[i].length - 1]
         if (!top || disk < top) {
           pegs[i].push(pegs[from].pop()!)
+          moved = { disk, shift: from - i }
           k.set(pegs[2].length)
           k.status('')
         } else k.status('大的不能壓在小的上面！')
@@ -161,9 +168,10 @@ export const sugarSlide = kit({
       prev = blank
       blank = j
     }
+    let slid: { to: number; dx: number; dy: number } | null = null // 剛滑動的糖塊，從原位置滑進空格
     const inPlace = () => tiles.filter((t, i) => t !== 0 && t === i + 1).length
     const draw = () => {
-      k.area.innerHTML = `<div class="pick-grid slide-grid" style="--columns:${N}">${tiles.map((t, i) => t ? `<button type="button" class="pick-cell slide-tile${t === i + 1 ? ' is-ok' : ''}" data-i="${i}">${t}</button>` : '<span class="slide-blank"></span>').join('')}</div>`
+      k.area.innerHTML = `<div class="pick-grid slide-grid" style="--columns:${N}">${tiles.map((t, i) => t ? `<button type="button" class="pick-cell slide-tile${t === i + 1 ? ' is-ok' : ''}${slid?.to === i ? ' slid' : ''}" data-i="${i}"${slid?.to === i ? ` style="--dx:${slid.dx};--dy:${slid.dy}"` : ''}>${t}</button>` : '<span class="slide-blank"></span>').join('')}</div>`
     }
     k.area.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-i]')
@@ -171,8 +179,10 @@ export const sugarSlide = kit({
       const i = Number(b.dataset.i)
       if (!neighbors(blank).includes(i)) return
       ;[tiles[blank], tiles[i]] = [tiles[i], tiles[blank]]
+      slid = { to: blank, dx: (i % N) - (blank % N), dy: Math.floor(i / N) - Math.floor(blank / N) }
       blank = i
       draw()
+      slid = null
       k.set(inPlace())
     }, { signal: k.signal })
     draw()

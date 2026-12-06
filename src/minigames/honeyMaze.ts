@@ -86,8 +86,9 @@ export const honeyMaze: MiniGameModule = {
 
       const score = () => Math.floor((done / rounds) * 100)
       const place = () => {
-        const bee = find('maze').querySelector('[data-id="bee"]')
-        bee?.setAttribute('transform', `translate(${x * U + U / 2} ${y * U + U / 2})`)
+        const bee = find('maze').querySelector<SVGElement>('[data-id="bee"]')
+        // 用 CSS transform，才吃得到 transition 的滑動動畫
+        if (bee) bee.style.transform = `translate(${x * U + U / 2}px, ${y * U + U / 2}px)`
       }
       const draw = () => {
         find<HTMLProgressElement>('progress').value = score()

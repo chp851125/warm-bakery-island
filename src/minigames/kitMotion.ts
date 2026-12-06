@@ -149,10 +149,16 @@ export const cloudHop = kit({
     }
     k.area.addEventListener('pointerdown', hop, { signal: k.signal })
     window.addEventListener('keydown', (e) => e.code === 'Space' && (e.preventDefault(), hop()), { signal: k.signal })
-    k.tick((_, elapsed) => {
+    // 角色用緩動追著目標雲朵，跳上去、掉下來都有滑動動畫，不瞬移
+    let mx = cx(0, 0)
+    let my = y(0) - 10
+    k.tick((dt, elapsed) => {
       time = elapsed
       clouds.forEach((el, r) => place(el, cx(r, elapsed), y(r)))
-      place(me, cx(row, elapsed), y(row) - 10)
+      const ease = Math.min(1, dt * 11)
+      mx += (cx(row, elapsed) - mx) * ease
+      my += (y(row) - 10 - my) * ease
+      place(me, mx, my)
     })
   },
 })

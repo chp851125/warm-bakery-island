@@ -60,6 +60,8 @@ const BUTTER = icon(`
 
 const CHERRY = icon(`<path d="M32 22Q26 10 20 6M32 22Q40 12 48 8" fill="none"/><path d="M34 10q10-6 20 2q-8 8-20-2Z" fill="#6fae52"/><circle cx="22" cy="42" r="15" fill="#e8506a"/><circle cx="44" cy="40" r="15" fill="#e8506a"/>${face(22, 41, '#fff3dc')}${face(44, 39, '#fff3dc')}`)
 
+const GRAPE = icon(`<path d="M32 16q-2-8 4-12" fill="none"/><path d="M33 12q10-8 20-2q-9 8-20 2Z" fill="#6fae52"/><circle cx="20" cy="26" r="11" fill="#8a5fd1"/><circle cx="44" cy="26" r="11" fill="#8a5fd1"/><circle cx="32" cy="38" r="12" fill="#8a5fd1"/><circle cx="32" cy="53" r="8" fill="#8a5fd1"/><g fill="#c9b0f0" stroke="none"><circle cx="16" cy="22" r="3"/><circle cx="40" cy="22" r="3"/></g>${face(32, 37, '#fff3dc')}`)
+
 const BLUEBERRY = icon(`<circle cx="32" cy="35" r="24" fill="#6b5bd2"/><path d="M24 14l8 6 8-6" fill="#8e82e8"/><path d="M20 22q5-4 11-4" fill="none" stroke="#c8c0f8"/>${face(32, 36, '#fff3dc')}`)
 
 const RAINBOW = icon(`
@@ -90,6 +92,7 @@ export const MATERIAL_ICONS: Readonly<Record<MaterialId, string>> = {
   peach: PEACH,
   cherry: CHERRY,
   blueberry: BLUEBERRY,
+  grape: GRAPE,
   rainbow: RAINBOW,
   stardust: STARDUST,
   moonlight: MOONLIGHT,
@@ -221,6 +224,8 @@ export const GAME_ICONS: Readonly<Record<MiniGameId, string>> = {
   icingTrace: icon(`<path d="M6 54q9-18 18 0t18 0t16-8" fill="none" stroke="#e87d5a" stroke-width="7"/><path d="M34 4l24 10l-10 17l-22-14Z" fill="#fff3dc"/><path d="M34 4l-9 14" fill="none" stroke-width="5"/>`),
   peachSeesaw: icon(`<path d="M5 46L59 34" fill="none" stroke-width="6"/><path d="M26 60l6-20l7 20Z" fill="#f0a95b"/><circle cx="19" cy="28" r="13" fill="#f9b4a0"/><g stroke="none" fill="#5a3418"><circle cx="14" cy="27" r="2"/><circle cx="24" cy="27" r="2"/></g><path d="M15 33q4 3 8 0" fill="none" stroke-width="2"/>`),
   cloudHop: icon(`<path d="M8 54a10 10 0 0 1 0-20q3-14 19-12t16 14a9 9 0 0 1 0 18Z" fill="#fff"/>${face(27, 42)}<path d="M50 20V6M44 12l6-6l6 6" fill="none" stroke-width="3.5"/>`),
+  grapeWash: icon(`<circle cx="18" cy="44" r="10" fill="#8a5fd1"/><circle cx="38" cy="44" r="10" fill="#8a5fd1"/><circle cx="28" cy="54" r="8" fill="#8a5fd1"/><rect x="26" y="6" width="32" height="24" rx="9" fill="#ffe27a"/><g fill="#f0a95b" stroke="none"><circle cx="35" cy="14" r="2.500"/><circle cx="48" cy="22" r="2.500"/></g><g stroke="none"><circle cx="37" cy="19" r="2" fill="#5a3418"/><circle cx="47" cy="19" r="2" fill="#5a3418"/></g><path d="M10 14l3 3M6 22l4 1M14 8l1 4" fill="none" stroke="#9fd0e4" stroke-width="3"/>`),
+  grapeStomp: icon(`<path d="M8 34h48l-5 22H13Z" fill="#c98f56"/><path d="M8 34h48" fill="none"/><ellipse cx="32" cy="34" rx="24" ry="6" fill="#8a5fd1"/><path d="M22 8q0-6 10-6t10 6q2 14-4 20H26q-6-6-4-20Z" fill="#fbe3b0"/><g fill="#fbe3b0"><circle cx="24" cy="6" r="3"/><circle cx="32" cy="3" r="3"/><circle cx="40" cy="6" r="3"/></g>${face(32, 46, '#fff3dc')}`),
   sugarClaw: icon(`<path d="M32 3v15M19 18h26M21 18q-7 14 5 22M43 18q7 14-5 22" fill="none" stroke-width="4"/><path d="M17 51l8 5V46ZM47 51l-8 5V46Z" fill="#f6a5c0"/><circle cx="32" cy="51" r="9" fill="#f9b4a0"/>`),
 }
 
@@ -323,6 +328,11 @@ export const RECIPE_ICONS: Readonly<Record<RecipeId, string>> = {
   blueberryRoll: icon(`<path d="M6 40c0-14 11-24 26-24s26 10 26 24q0 12-26 12T6 40Z" fill="#f0a95b"/><path d="M22 34q10-10 20 0q-6 8-14 3" fill="none" stroke="#6b5bd2" stroke-width="5"/>${face(32, 44)}`),
   blueberryCake: icon(`<rect x="7" y="24" width="50" height="32" rx="9" fill="#fff3dc"/><path d="M7 34q0-10 10-10h30q10 0 10 10q-5 8-10 0q-5 8-10 0q-5 8-10 0q-5 8-10 0Z" fill="#6b5bd2"/><circle cx="24" cy="18" r="6" fill="#8e82e8"/><circle cx="40" cy="18" r="6" fill="#8e82e8"/>${face(32, 46)}`),
   berryParfait: icon(`<rect x="8" y="28" width="48" height="28" rx="8" fill="#fff"/><path d="M8 44h48" fill="none" stroke="#6b5bd2" stroke-width="5"/><circle cx="22" cy="20" r="8" fill="#e87d5a"/><circle cx="42" cy="20" r="8" fill="#6b5bd2"/>${face(32, 37)}`),
+  grapeBun: icon(`<path d="M6 44c0-17 11-29 26-29s26 12 26 29q0 10-26 10T6 44Z" fill="#f0a95b"/><g fill="#8a5fd1"><circle cx="24" cy="22" r="5.500"/><circle cx="36" cy="20" r="5.500"/><circle cx="30" cy="29" r="5.500"/></g>${face(32, 43)}`),
+  grapeScone: icon(`<path d="M8 46q0-26 24-30q24 4 24 30q-24 10-48 0Z" fill="#e8b873"/><g fill="#8a5fd1" stroke="none"><circle cx="22" cy="34" r="3.500"/><circle cx="42" cy="32" r="3.500"/><circle cx="32" cy="26" r="3.500"/></g>${face(32, 43)}`),
+  grapeTart: icon(`<path d="M6 36h52l-6 20H12Z" fill="#d9a066"/><ellipse cx="32" cy="36" rx="26" ry="9" fill="#fff3dc"/><g fill="#8a5fd1"><circle cx="20" cy="29" r="7"/><circle cx="44" cy="29" r="7"/><circle cx="32" cy="24" r="7"/></g><path d="M32 17q4-6 10-5" fill="none"/>${face(32, 46)}`),
+  grapeCake: icon(`<rect x="7" y="26" width="50" height="30" rx="9" fill="#fff3dc"/><path d="M7 36q0-10 10-10h30q10 0 10 10q-5 8-10 0q-5 8-10 0q-5 8-10 0q-5 8-10 0Z" fill="#d7c4f2"/><g fill="#8a5fd1"><circle cx="24" cy="19" r="7"/><circle cx="40" cy="19" r="7"/><circle cx="32" cy="11" r="6"/></g>${face(32, 46)}`),
+  grapeJelly: icon(`<path d="M14 18h36l-4 36q0 4-4 4H22q-4 0-4-4Z" fill="#c9b0f0"/><ellipse cx="32" cy="18" rx="18" ry="6" fill="#8a5fd1"/><circle cx="32" cy="12" r="6" fill="#8a5fd1"/>${face(32, 40)}`),
   orchardCake: icon(`<rect x="19" y="18" width="26" height="17" rx="6" fill="#f9b4a0"/><rect x="8" y="32" width="48" height="26" rx="8" fill="#fff3dc"/><circle cx="24" cy="14" r="6" fill="#e8506a"/><circle cx="34" cy="10" r="6" fill="#6b5bd2"/><circle cx="42" cy="15" r="6" fill="#e87d5a"/><path d="M8 44h48" fill="none" stroke="#ffe56a" stroke-width="3"/>${face(32, 50)}`),
   butterChocoRoll: icon(`<path d="M6 40c0-14 11-24 26-24s26 10 26 24q0 12-26 12T6 40Z" fill="#f0a95b"/><path d="M20 34q12-12 24 0q-8 10-16 3" fill="none" stroke="#7a4a2b" stroke-width="6"/>${face(32, 44)}`),
   marshmallowCookie: icon(`<circle cx="32" cy="32" r="25" fill="#f0a95b"/><rect x="17" y="19" width="30" height="24" rx="10" fill="#fff"/>${face(32, 30)}`),

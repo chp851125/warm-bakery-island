@@ -40,7 +40,7 @@ export const ISLANDS: Readonly<Record<IslandId, Island>> = {
     ],
   },
   orchard: {
-    id: 'orchard', name: '繽紛果園島', unlockLevel: 8, intro: '愛心形的果園，可取得蘋果、檸檬、蜜桃、櫻桃。',
+    id: 'orchard', name: '繽紛果園島', unlockLevel: 8, intro: '愛心形的果園，可取得蘋果、檸檬、蜜桃、櫻桃、葡萄。',
     walkers: [
       { ...NPCS.fox, from: [22, 52], to: [28, 60] },
       { ...NPCS.hedgehog, from: [52, 66], to: [44, 72] },
