@@ -48,7 +48,7 @@ export function playBaking(id: RecipeId): void {
 }
 
 // 升級時在結算畫面顯示新解鎖內容與里程碑粉鑽
-function levelUpNotice(before: GameState, after: GameState): string {
+export function levelUpNotice(before: GameState, after: GameState): string {
   if (after.level <= before.level) return ''
   const unlocked = unlockedBetween(before.level, after.level)
   const gems = after.gems - before.gems

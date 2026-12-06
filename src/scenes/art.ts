@@ -21,6 +21,14 @@ export const VOLCANO_ART = building(`
   <path d="M52 94q-2-12 8-18q10 8 8 18Z" fill="#f0a95b"/>
   <circle cx="52" cy="16" r="7" fill="#fff"/><circle cx="68" cy="9" r="6" fill="#fff"/>`)
 
+export const ORDER_BOARD_ART = building(`
+  <path d="M30 70v26M90 70v26" fill="none" stroke-width="8"/>
+  <rect x="12" y="22" width="96" height="60" rx="10" fill="#a8704a"/>
+  <path d="M6 26L60 5l54 21Z" fill="#e87d5a"/>
+  <g fill="#fff3dc"><rect x="21" y="35" width="23" height="30" rx="3" transform="rotate(-6 32 50)"/><rect x="49" y="39" width="23" height="32" rx="3"/><rect x="77" y="34" width="23" height="30" rx="3" transform="rotate(6 88 49)"/></g>
+  <g fill="#e87d5a"><circle cx="32" cy="39" r="3"/><circle cx="60" cy="43" r="3"/><circle cx="88" cy="39" r="3"/></g>
+  <path d="M27 51h12M55 55h12M55 63h8M82 50h12" fill="none"/>`)
+
 export const WORKSHOP_ART = building(`
   <rect x="22" y="46" width="76" height="48" rx="6" fill="#fff3dc"/>
   <path d="M10 50L60 10l50 40Z" fill="#f0a95b"/>

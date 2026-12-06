@@ -1,6 +1,8 @@
 import { ISLANDS, type IslandId } from '../data/islands'
 import { LEVEL_EXP, LEVEL_GEMS, MAX_LEVEL } from '../data/levels'
 import type { MaterialId } from '../data/materials'
+import { NPCS, type NpcId } from '../data/npcs'
+import { ORDER_PARAMS, type Order } from '../data/orders'
 import { BAKING_PARAMS, MINIGAMES, SUCCESS_MULTIPLIER, type MiniGameId } from '../data/minigames'
 import { RECIPES, type RecipeId } from '../data/recipes'
 import { OFFLINE_PARAMS } from '../data/shop'
@@ -109,4 +111,45 @@ export function sellOffline(s: GameState, elapsedMs: number): { state: GameState
     sold += count
   }
   return { state, sold, coins: state.coins - s.coins }
+}
+
+function pick<T>(list: readonly T[], random: () => number): T {
+  return list[Math.floor(random() * list.length)]
+}
+
+// 只點已解鎖的麵包，同一時間每位客人只貼一張
+function makeOrder(s: GameState, others: readonly Order[], random: () => number): Order {
+  const npcs = (Object.keys(NPCS) as NpcId[]).filter((id) => others.every((o) => o.npc !== id))
+  return {
+    npc: pick(npcs, random),
+    recipe: pick(RECIPE_IDS.filter((id) => isRecipeUnlocked(s, id)), random),
+    count: 1 + Math.floor(random() * ORDER_PARAMS.maxCount),
+  }
+}
+
+// 補滿訂單板
+export function fillOrders(s: GameState, random: () => number = Math.random): GameState {
+  if (s.orders.length >= ORDER_PARAMS.slots) return s
+  const orders = [...s.orders]
+  while (orders.length < ORDER_PARAMS.slots) orders.push(makeOrder(s, orders, random))
+  return { ...s, orders }
+}
+
+export function orderReward({ recipe, count }: Order): { coins: number; exp: number } {
+  return {
+    coins: Math.ceil(RECIPES[recipe].price * count * ORDER_PARAMS.rewardRate),
+    exp: ORDER_PARAMS.expPerItem * count,
+  }
+}
+
+// 交付訂單：扣成品、發獎勵，原位置換一張新訂單；庫存不足回傳 null
+export function deliverOrder(s: GameState, index: number, random: () => number = Math.random): GameState | null {
+  const order = s.orders[index]
+  if (!order || s.products[order.recipe] < order.count) return null
+  const { coins, exp } = orderReward(order)
+  const products = { ...s.products, [order.recipe]: s.products[order.recipe] - order.count }
+  // 先升級再出新單，剛解鎖的麵包馬上可能被點到
+  const paid = addExp(addCoins({ ...s, products }, coins), exp)
+  const next = makeOrder(paid, paid.orders.filter((_, i) => i !== index), random)
+  return { ...paid, orders: paid.orders.map((o, i) => (i === index ? next : o)) }
 }

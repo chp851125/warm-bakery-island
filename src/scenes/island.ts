@@ -1,16 +1,17 @@
-import { sell, sellAll, travel } from '../core/economy'
+import { deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
 import { ISLANDS, type IslandId } from '../data/islands'
 import type { MiniGameId } from '../data/minigames'
+import { NPCS } from '../data/npcs'
 import { RECIPES, type RecipeId } from '../data/recipes'
-import { playBaking, playMiniGame } from '../minigames/runner'
+import { levelUpNotice, playBaking, playMiniGame } from '../minigames/runner'
 import { createHud } from '../ui/hud'
 import { openModal } from '../ui/modal'
 import { bindIslandNpcs, createCustomer, islandNpcs } from './npcs'
-import { ISLAND_BG, SHOP_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
+import { ISLAND_BG, SHOP_ART, ORDER_BOARD_ART, STORAGE_ART, VOLCANO_ART, WORKSHOP_ART } from './art'
 import { CLOUDS, ISLAND_DECOR } from './decor'
 import { BARN_ART, BERRY_GROUND, COCOA_ART, COOP_ART, FARM_GROUND, FIELD_ART, MILL_ART } from './islandArt'
-import { dockPanel, gamePanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
+import { dockPanel, gamePanel, ordersPanel, ovenPanel, shopPanel, storagePanel, workshopPanel } from './panels'
 
 interface Spot {
   id: string
@@ -35,6 +36,7 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
       { id: 'workshop', name: '遊戲工坊', art: WORKSHOP_ART, panel: workshopPanel },
       { id: 'shop', name: '麵包小舖', art: SHOP_ART, panel: shopPanel },
       { id: 'storage', name: '倉庫', art: STORAGE_ART, panel: storagePanel },
+      { id: 'orders', name: '訂單板', art: ORDER_BOARD_ART, panel: ordersPanel },
     ],
   },
   farm: {
@@ -54,29 +56,46 @@ const SCENES: Readonly<Record<IslandId, Scene>> = {
   },
 }
 
-// 販售後彈窗保持開啟，回報收入並把焦點放回重繪後的按鈕
+// 販售、交付訂單後彈窗保持開啟：套用新狀態、焦點放回重繪後的同一顆按鈕、回報結果
+function applyInPanel(dialog: HTMLDialogElement, button: HTMLButtonElement, attr: string, next: GameState, message: string): void {
+  const buttons = () => [...dialog.querySelectorAll<HTMLButtonElement>(`[${attr}]`)]
+  const index = buttons().indexOf(button)
+  setState(() => next)
+  const again = buttons()[index]
+  const focus = again && !again.disabled ? again : dialog.querySelector<HTMLButtonElement>('[data-id="close"]')
+  focus?.focus()
+  let status = dialog.querySelector('[data-id="status"]')
+  if (!status) {
+    status = document.createElement('div')
+    status.className = 'panel-status'
+    status.setAttribute('data-id', 'status')
+    status.setAttribute('role', 'status')
+    dialog.append(status)
+  }
+  status.innerHTML = message
+}
+
 function handleSell(dialog: HTMLDialogElement, button: HTMLButtonElement): boolean {
   const target = button.dataset.sell as RecipeId | 'all'
   const count = Number(button.dataset.count)
   const before = getState()
   const next = target === 'all' ? sellAll(before) : sell(before, target, count)
   if (!next) return false
-  const buttons = () => [...dialog.querySelectorAll<HTMLButtonElement>('[data-sell]')]
-  const index = buttons().indexOf(button)
-  setState(() => next)
-  const again = buttons()[index]
-  const focus = again && !again.disabled ? again : dialog.querySelector<HTMLButtonElement>('[data-id="close"]')
-  focus?.focus()
-  let status = dialog.querySelector('[role="status"]')
-  if (!status) {
-    status = document.createElement('p')
-    status.className = 'sell-status'
-    status.setAttribute('role', 'status')
-    dialog.append(status)
-  }
   const sold = target === 'all' ? '全部成品' : `${RECIPES[target].name} ×${count}`
-  status.textContent = `賣出${sold}，獲得 ${next.coins - before.coins} 金幣！`
+  applyInPanel(dialog, button, 'data-sell', next, `賣出${sold}，獲得 ${next.coins - before.coins} 金幣！`)
   return true
+}
+
+function handleOrder(dialog: HTMLDialogElement, button: HTMLButtonElement): void {
+  const index = Number(button.dataset.order)
+  const before = getState()
+  const next = deliverOrder(before, index)
+  if (!next) return
+  const order = before.orders[index]
+  const { coins, exp } = orderReward(order)
+  const { name, thanks } = NPCS[order.npc]
+  const message = `<p>${name}：${thanks}<br>獲得 ${coins} 金幣、經驗 +${exp}</p>${levelUpNotice(before, next)}`
+  applyInPanel(dialog, button, 'data-order', next, message)
 }
 
 // 抵達後畫面由訂閱重繪，焦點放到新島的碼頭
@@ -91,13 +110,14 @@ function openSpot(spot: Spot): void {
   const customer = spot.id === 'shop' ? createCustomer() : null
   const dialog = openModal(spot.name, customer ? (s) => customer.html() + spot.panel(s) : spot.panel)
   dialog.addEventListener('click', (e) => {
-    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-customer], [data-island]')
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-game], [data-recipe], [data-sell], [data-order], [data-customer], [data-island]')
     if (!button) return
     if ('customer' in button.dataset) return customer?.talk(dialog)
     if (button.dataset.sell) {
       if (handleSell(dialog, button)) customer?.thank(dialog)
       return
     }
+    if (button.dataset.order) return handleOrder(dialog, button)
     dialog.close()
     const { game, recipe, island } = button.dataset
     if (island) return sail(island as IslandId)
