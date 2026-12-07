@@ -20,8 +20,30 @@ function applyReward(s: GameState, r: Reward): GameState {
   return next
 }
 
+// 存檔關閉時進度不會保留，另用 sessionStorage 記住本分頁今天已領過（重新整理不再跳出）
+const DAILY_SESSION_KEY = 'warm-bakery-island-daily'
+
+export function markDailyClaimed(today: string): void {
+  try {
+    sessionStorage.setItem(DAILY_SESSION_KEY, today)
+  } catch { /* 無法使用就略過 */ }
+}
+
+function claimedThisSession(today: string): boolean {
+  try {
+    return sessionStorage.getItem(DAILY_SESSION_KEY) === today
+  } catch {
+    return false
+  }
+}
+
 export function canClaimDaily(s: GameState, today: string): boolean {
   return s.dailyDate !== today
+}
+
+// 開啟遊戲時是否自動跳出每日獎勵
+export function shouldAutoShowDaily(s: GameState, today: string): boolean {
+  return canClaimDaily(s, today) && !claimedThisSession(today)
 }
 
 // 領取後的連續天數（中斷就從第 1 天重算）

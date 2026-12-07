@@ -206,3 +206,4 @@
 - [x] Step 46 第十二版回饋（動畫、葡萄、小舖自訂數量、轉盤圖示、氣球提示、ESC 暫停、篩選不保留）
 - [x] Step 47 第十三版回饋（按鈕縮小、真轉盤、烤爐看庫存、雜貨鋪與粉鑽店數量輸入與長按）
 - [x] Step 48 頁面右上角「存檔」開關（設定旁）、設定內「刪除紀錄」按鈕（開關另用 localStorage key `warm-bakery-island-autosave`，只有關閉時寫入 `off`；關閉會刪除存檔、開啟立刻存檔、saveGame 在關閉時不寫入）
+- [x] Step 49 第十四版回饋（每日獎勵領過不再跳出〔存檔關閉時用 sessionStorage 記當日〕、存檔開關與刪除紀錄改用統一風格確認視窗 `ui/confirm.ts`、瀏覽器上一頁先確認是否離開 `ui/leaveGuard.ts`）
