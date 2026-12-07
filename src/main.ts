@@ -5,6 +5,7 @@ import { getState, replaceState, subscribe } from './core/state'
 import { mountIsland } from './scenes/island'
 import { initDevMode } from './ui/dev'
 import { initSound } from './ui/sound'
+import { initLeaveGuard } from './ui/leaveGuard'
 import { initSettings } from './ui/settings'
 
 const SAVE_DEBOUNCE_MS = 1000
@@ -32,3 +33,4 @@ mountIsland(document.querySelector<HTMLDivElement>('#app')!)
 initSettings()
 initSound()
 initDevMode()
+initLeaveGuard()

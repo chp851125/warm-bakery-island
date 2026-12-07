@@ -1,4 +1,4 @@
-import { canClaimDaily, claimDaily, dateKey, spinWheel } from '../core/extras'
+import { claimDaily, dateKey, markDailyClaimed, shouldAutoShowDaily, spinWheel } from '../core/extras'
 import { playChime } from '../ui/sound'
 import { buyMaterial, buyPack, buyPerk, deliverOrder, orderReward, sell, sellAll, travel } from '../core/economy'
 import { getState, setState, subscribe, type GameState } from '../core/state'
@@ -186,6 +186,7 @@ function handleExtra(dialog: HTMLDialogElement, kind: string): void {
     const next = claimDaily(before, dateKey())
     if (!next) return
     setState(() => next)
+    markDailyClaimed(dateKey())
     playChime()
     status.textContent = '領取成功！今天的獎勵已放進背包。'
     return
@@ -363,7 +364,7 @@ export function mountIsland(container: HTMLElement): void {
     toolbar.append(button)
   }
   screen.append(toolbar)
-  if (canClaimDaily(getState(), dateKey())) openSpot(TOOLS.find((x) => x.id === 'daily')!)
+  if (shouldAutoShowDaily(getState(), dateKey())) openSpot(TOOLS.find((x) => x.id === 'daily')!)
   let current = getState().island
   renderIsland(screen, current)
   // 搭船、重新開始、匯入存檔都可能換島

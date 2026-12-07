@@ -1,4 +1,5 @@
 import { clearSave, exportCode, importCode, isAutoSave, saveGame, setAutoSave } from '../core/save'
+import { confirmDialog } from './confirm'
 import { createDefaultState, getState, replaceState, setState } from '../core/state'
 
 const RESET_LABEL = '重新開始'
@@ -73,9 +74,9 @@ export function initSettings(): void {
     autoBtn.textContent = isAutoSave() ? '存檔：開' : '存檔：關'
   }
   showAuto()
-  autoBtn.addEventListener('click', () => {
+  autoBtn.addEventListener('click', async () => {
     if (isAutoSave()) {
-      if (!window.confirm('關閉後會刪除這個瀏覽器中的存檔，之後不再儲存，重新整理就會從頭開始。確定要關閉嗎？')) return
+      if (!(await confirmDialog('關閉後會刪除這個瀏覽器中的存檔，之後不再儲存，重新整理就會從頭開始。確定要關閉嗎？', '關閉並刪除', '取消'))) return
       clearSave()
       setAutoSave(false)
       autoMsg.textContent = '已關閉並刪除紀錄，瀏覽器內已沒有存檔。'
@@ -86,7 +87,8 @@ export function initSettings(): void {
     }
     showAuto()
   })
-  find('delete-save').addEventListener('click', () => {
+  find('delete-save').addEventListener('click', async () => {
+    if (!(await confirmDialog('確定要刪除瀏覽器中的紀錄嗎？刪除後無法復原。', '刪除', '取消'))) return
     clearSave()
     autoMsg.textContent = isAutoSave()
       ? '已刪除瀏覽器中的紀錄；自動儲存仍開啟，下次操作會重新儲存。'
