@@ -55,7 +55,28 @@ export function loadGame(): GameState {
   return createDefaultState()
 }
 
+// 自動儲存開關：預設開；只有明確關閉時才寫入 'off'
+const AUTOSAVE_KEY = 'warm-bakery-island-autosave'
+
+export function isAutoSave(): boolean {
+  try {
+    return localStorage.getItem(AUTOSAVE_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+export function setAutoSave(on: boolean): void {
+  try {
+    if (on) localStorage.removeItem(AUTOSAVE_KEY)
+    else localStorage.setItem(AUTOSAVE_KEY, 'off')
+  } catch {
+    // 靜默忽略
+  }
+}
+
 export function saveGame(state: GameState): void {
+  if (!isAutoSave()) return
   try {
     localStorage.setItem(SAVE_KEY, serialize(state))
   } catch {

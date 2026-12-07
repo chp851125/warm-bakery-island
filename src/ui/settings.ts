@@ -1,4 +1,4 @@
-import { clearSave, exportCode, importCode } from '../core/save'
+import { clearSave, exportCode, importCode, isAutoSave, saveGame, setAutoSave } from '../core/save'
 import { createDefaultState, getState, replaceState, setState } from '../core/state'
 
 const RESET_LABEL = '重新開始'
@@ -18,6 +18,12 @@ export function initSettings(): void {
         <section>
           <h3>音效</h3>
           <button type="button" class="btn" data-id="sound"></button>
+        </section>
+        <section>
+          <h3>瀏覽器儲存</h3>
+          <button type="button" class="btn" data-id="autosave"></button>
+          <button type="button" class="btn btn-danger" data-id="delete-save">刪除紀錄</button>
+          <p data-id="autosave-msg" aria-live="polite"></p>
         </section>
         <section>
           <h3>匯出</h3>
@@ -58,6 +64,31 @@ export function initSettings(): void {
     showSound()
   })
 
+  const autoBtn = find('autosave')
+  const autoMsg = find('autosave-msg')
+  const showAuto = () => {
+    autoBtn.textContent = isAutoSave() ? '自動儲存：開' : '自動儲存：關'
+  }
+  autoBtn.addEventListener('click', () => {
+    if (isAutoSave()) {
+      if (!window.confirm('關閉後會刪除這個瀏覽器中的存檔，之後不再儲存，重新整理就會從頭開始。確定要關閉嗎？')) return
+      clearSave()
+      setAutoSave(false)
+      autoMsg.textContent = '已關閉並刪除紀錄，瀏覽器內已沒有存檔。'
+    } else {
+      setAutoSave(true)
+      saveGame(getState()) // 開啟時立刻存下目前所有紀錄
+      autoMsg.textContent = '已開啟，目前進度已儲存，之後會自動儲存。'
+    }
+    showAuto()
+  })
+  find('delete-save').addEventListener('click', () => {
+    clearSave()
+    autoMsg.textContent = isAutoSave()
+      ? '已刪除瀏覽器中的紀錄；自動儲存仍開啟，下次操作會重新儲存。'
+      : '已刪除瀏覽器中的紀錄。'
+  })
+
   let resetTimer: number | undefined
   const disarmReset = () => {
     clearTimeout(resetTimer)
@@ -76,6 +107,8 @@ export function initSettings(): void {
     exportMsg.textContent = ''
     importMsg.textContent = ''
     showSound()
+    showAuto()
+    autoMsg.textContent = ''
     overlay.hidden = false
   })
   find('close').addEventListener('click', close)
