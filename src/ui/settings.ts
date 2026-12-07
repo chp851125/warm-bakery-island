@@ -7,7 +7,10 @@ const CONFIRM_MS = 3000
 export function initSettings(): void {
   const root = document.createElement('div')
   root.innerHTML = `
-    <button type="button" class="btn settings-open">設定</button>
+    <div class="settings-bar">
+      <button type="button" class="btn" data-id="autosave"></button>
+      <button type="button" class="btn settings-open">設定</button>
+    </div>
     <div class="overlay" hidden>
       <div class="dialog" role="dialog" aria-modal="true" aria-label="設定">
         <div class="dialog-head">
@@ -21,7 +24,7 @@ export function initSettings(): void {
         </section>
         <section>
           <h3>瀏覽器儲存</h3>
-          <button type="button" class="btn" data-id="autosave"></button>
+          <p>頁面右上角的「存檔」開關可決定是否儲存在這個瀏覽器。</p>
           <button type="button" class="btn btn-danger" data-id="delete-save">刪除紀錄</button>
           <p data-id="autosave-msg" aria-live="polite"></p>
         </section>
@@ -67,8 +70,9 @@ export function initSettings(): void {
   const autoBtn = find('autosave')
   const autoMsg = find('autosave-msg')
   const showAuto = () => {
-    autoBtn.textContent = isAutoSave() ? '自動儲存：開' : '自動儲存：關'
+    autoBtn.textContent = isAutoSave() ? '存檔：開' : '存檔：關'
   }
+  showAuto()
   autoBtn.addEventListener('click', () => {
     if (isAutoSave()) {
       if (!window.confirm('關閉後會刪除這個瀏覽器中的存檔，之後不再儲存，重新整理就會從頭開始。確定要關閉嗎？')) return
