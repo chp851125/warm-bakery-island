@@ -572,10 +572,12 @@ textarea {
   background: #e87d5a;
 }
 
-.settings-open {
+.settings-bar {
   position: fixed;
   top: 12px;
   right: 12px;
+  display: flex;
+  gap: 8px;
 }
 
 .overlay {
